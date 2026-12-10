@@ -7,7 +7,11 @@ declare const __DYNLEARN_AUTH_API_ORIGIN__: string;
 const API_ORIGIN = __DYNLEARN_AUTH_API_ORIGIN__;
 
 export class AccountApiError extends Error {
-  constructor(message: string, readonly status: number) { super(message); }
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
 }
 
 async function request<T>(path: string, payload?: Record<string, unknown>): Promise<T> {

@@ -224,7 +224,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   function noTransfer(messageText: string): void {
     handoffRequired.value = false;
     conflictManifest = null;
-    retryCount = retryAt = 0;
+    retryCount = retryAt = dirtyDue = 0;
     retryNeeded = autoPaused = remoteDeferred = false;
     status.value = 'synced';
     lastSyncedAt.value = new Date().toISOString();
@@ -343,7 +343,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     loadCooldown(id);
     status.value = 'loading';
     message.value = 'Loading cloud sync status…';
-    if (workspace.ready.value) void initialize(id);
+    if (workspace.ready.value && online.value && !session.busy.value) void initialize(id);
   }
   function showConflict(remote: RemoteManifest, reason: string): void {
     cancelAutoTimer();
@@ -407,6 +407,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     await workspace.useCloudWorkspace(parseWorkspace(json), local);
     const restored = await workspace.cloudSnapshot();
     const restoredDigest = await digest(restored.json);
+    ensureStillSignedIn(id);
     recordSynced(id, restored, restoredDigest, latest,
       'Cloud workspace loaded on this device. Up to date as of this check.');
   }
@@ -552,7 +553,8 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         recordSynced(id, local, fingerprint, remote, 'No changes needed. Checked just now.');
       } else if (remote.revision === 0 || (linked && linked.remoteRevision === remote.revision &&
           linked.digest === remote.digest)) {
-        if (automatic && nextUploadAt(id, Math.ceil(local.json.length / CHUNK_UNITS)) > Date.now()) {
+        if (automatic && !dirtyDue) dirtyDue = Date.now() + AUTO_SYNC_DELAY;
+        if (automatic && Math.max(dirtyDue, nextUploadAt(id, Math.ceil(local.json.length / CHUNK_UNITS))) > Date.now()) {
           status.value = 'pending';
           message.value = 'Local changes saved. Waiting for the next automatic upload window.';
           return;
@@ -566,7 +568,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       } else {
         showConflict(remote, 'Local and cloud workspaces differ. Choose which copy to keep.');
       }
-      if (status.value !== 'conflict') {
+      if (!handoffRequired.value) {
         retryCount = retryAt = 0;
         retryNeeded = false;
       }
@@ -575,11 +577,10 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         status.value = 'error';
         message.value = (cause instanceof Error ? cause.message : 'Cloud synchronization failed.') +
           ' Your local work remains available.';
-        if (automatic) scheduleRetry(cause);
+        scheduleRetry(cause);
       }
     } finally {
       running = false;
-      if (status.value === 'synced') dirtyDue = 0;
       updatePassiveStatus();
     }
   }
@@ -668,7 +669,9 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       await workspace.useCloudWorkspace(parseWorkspace(json), local);
       localReplaced = true;
       const restored = await workspace.cloudSnapshot();
-      recordSynced(id, restored, await digest(restored.json), afterDownload,
+      const restoredDigest = await digest(restored.json);
+      ensureStillSignedIn(id);
+      recordSynced(id, restored, restoredDigest, afterDownload,
         'Cloud workspace loaded on this device. Up to date as of this check.');
     } catch (cause) {
       if (id === accountId()) {
