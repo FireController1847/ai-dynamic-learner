@@ -21,6 +21,8 @@ type RemoteManifest = {
   protocol?: number;
   automatic?: boolean;
   legacyRevision?: number;
+  legacyDigest?: string | null;
+  migrationDigest?: string | null;
   revision: number;
   uploadId: string | null;
   chunks: number;
@@ -197,6 +199,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   let remoteDeferred = false;
   let preferenceCheckedAt = 0;
   let preferenceChecking = false;
+  let preferenceEpoch = 0;
   let cachedManifest: RemoteManifest | null = null;
   let conflictManifest: RemoteManifest | null = null;
   let baseline: (SavedSnapshot & { digest: string; viewRevision: number }) | null = null;
@@ -218,17 +221,21 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     }
   }
   async function readManifest(id: string): Promise<RemoteManifest> {
+    const epoch=preferenceEpoch;
     const remote = await getManifest(id);
     ensureStillSignedIn(id);
-    preferenceCheckedAt = Date.now();
-    settingsAvailable.value = typeof remote.automatic === 'boolean' && remote.accountId === id;
-    automaticEnabled.value = settingsAvailable.value && remote.automatic === true;
+    if(epoch===preferenceEpoch&&!settingsBusy.value) {
+      preferenceCheckedAt = Date.now();
+      settingsAvailable.value = typeof remote.automatic === 'boolean' && remote.accountId === id;
+      automaticEnabled.value = settingsAvailable.value && remote.automatic === true;
+    }
     return remote;
   }
   async function setAutomatic(enabled: boolean): Promise<void> {
     const id = accountId();
-    if (!id || !settingsAvailable.value || settingsBusy.value || !online.value || running || lockPending) return;
+    if (!id || !settingsAvailable.value || settingsBusy.value || !online.value || (enabled&&(running||lockPending))) return;
     settingsBusy.value = true;
+    preferenceEpoch++;
     settingsError.value = '';
     cancelAutoTimer();
     try {
@@ -236,6 +243,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       ensureStillSignedIn(id);
       if (result.accountId !== id || result.automatic !== enabled) throw new Error('Invalid synchronization preference.');
       automaticEnabled.value = enabled;
+      preferenceCheckedAt=Date.now();
       if (enabled) { autoPaused = false; checkRequested = true; }
       updatePassiveStatus();
     } catch (cause) {
@@ -279,12 +287,19 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   function recordSynced(id: string, snapshot: SavedSnapshot, fingerprint: string,
     manifest: RemoteManifest, messageText: string): void {
     if (manifest.revision < 1) throw new Error('The cloud workspace does not have a published revision.');
-    writeLink(id, snapshot.workspaceId, { remoteRevision: manifest.revision, digest: fingerprint, protocol: manifest.protocol === 2 ? 2 : 1 });
+    // The link represents the published remote content, not edits that may
+    // have arrived immediately after a local pull/merge completed.
+    const linkedDigest=manifest.protocol===2?manifest.digest!:fingerprint;
+    writeLink(id, snapshot.workspaceId, { remoteRevision: manifest.revision, digest: linkedDigest, protocol: manifest.protocol === 2 ? 2 : 1 });
     clearPending(id);
     session.autoSyncAccountId.value = null;
     cachedManifest = manifest;
     updateBaseline(snapshot, fingerprint);
     noTransfer(messageText);
+    if(manifest.protocol===2&&fingerprint!==manifest.digest) {
+      status.value='pending';
+      message.value='Cloud changes loaded. New local changes are waiting to synchronize.';
+    }
     updatePassiveStatus();
   }
   function isLocallyDirty(): boolean {
@@ -308,7 +323,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     const link = readLink(id, baseline.workspaceId);
     if (isLocallyDirty()) {
       status.value = 'pending';
-      message.value = link && autoSupported && automaticEnabled.value && cloud.protocol === 2 && cloud.accountId === id
+      message.value = link?.protocol === 2 && autoSupported && automaticEnabled.value && cloud.protocol === 2 && cloud.accountId === id
         ? 'Local changes saved. Waiting for automatic synchronization.'
         : 'Local changes saved. Press Sync to synchronize this workspace.';
     } else if (cloud.revision === 0) {
@@ -322,7 +337,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       status.value = 'pending';
       message.value = remoteDeferred
         ? 'Cloud changes are available. Sync now or return Home to load them automatically.'
-        : link && autoSupported && automaticEnabled.value && cloud.protocol === 2 && cloud.accountId === id
+        : link?.protocol === 2 && autoSupported && automaticEnabled.value && cloud.protocol === 2 && cloud.accountId === id
           ? 'Workspace changes waiting to sync. You can also press Sync.'
           : 'Local and cloud copies may differ. Press Sync to review.';
     } else {
@@ -347,6 +362,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       if (current !== generation) return;
       ensureStillSignedIn(id);
       cachedManifest = remote;
+      migratedLink(id,local,remote);
       updateBaseline(local, fingerprint);
       status.value = 'pending';
       if (remote.revision > 0 && remote.digest === fingerprint) {
@@ -376,6 +392,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     settingsAvailable.value = false;
     settingsError.value = '';
     preferenceCheckedAt = 0;
+    preferenceEpoch++;
     initialLoadStarted = false;
     cachedManifest = null;
     conflictManifest = null;
@@ -427,10 +444,11 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     const published: RemoteManifest = {
       accountId: remote.accountId, protocol: recordMode ? 2 : 1, automatic: remote.automatic,
       legacyRevision: remote.protocol === 1 ? remote.revision : remote.legacyRevision,
+      legacyDigest:remote.legacyDigest,migrationDigest:remote.migrationDigest,
       revision: result.revision, uploadId: result.uploadId,
       chunks: recordMode ? 0 : Math.ceil(local.json.length / CHUNK_UNITS),
       units: recordMode ? 0 : local.json.length,
-      digest: recordMode ? await digest(local.json,2) : fingerprint, updatedAt: Math.floor(Date.now()/1000),
+      digest: 'digest' in result ? result.digest as string : fingerprint, updatedAt: Math.floor(Date.now()/1000),
     };
     fingerprint = published.digest!;
     recordSynced(id, local, fingerprint, published, 'Workspace uploaded. Cloud sync is up to date as of this check.');
@@ -540,10 +558,11 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     if (!settingsAvailable.value || preferenceChecking || settingsBusy.value ||
         Date.now()-preferenceCheckedAt<60_000) return;
     preferenceChecking=true;
+    const epoch=preferenceEpoch;
     preferenceCheckedAt=Date.now();
     try {
       const result=await syncRequest<{accountId:string;automatic:boolean}>(id,'/v2/sync/settings');
-      if(id!==accountId()||disposed||settingsBusy.value||result.accountId!==id||typeof result.automatic!=='boolean') return;
+      if(id!==accountId()||disposed||settingsBusy.value||epoch!==preferenceEpoch||result.accountId!==id||typeof result.automatic!=='boolean') return;
       if (result.automatic && !automaticEnabled.value) { autoPaused=false; checkRequested=true; }
       automaticEnabled.value=result.automatic;
       updatePassiveStatus();
@@ -604,6 +623,31 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       scheduleAuto();
     }
   }
+  function migratedLink(id:string,local:SavedSnapshot,remote:RemoteManifest):LocalLink|null {
+    const existing=readLink(id,local.workspaceId);
+    if(existing?.protocol===1&&remote.protocol===2&&existing.remoteRevision===remote.legacyRevision&&
+        existing.digest===remote.legacyDigest&&validDigest(remote.migrationDigest)&&
+        typeof remote.legacyRevision==='number'&&remote.legacyRevision>0) {
+      const link={protocol:2,remoteRevision:remote.legacyRevision+1,digest:remote.migrationDigest};
+      writeLink(id,local.workspaceId,link);
+      return link;
+    }
+    return existing;
+  }
+  async function migrateLegacy(id:string,remote:RemoteManifest):Promise<RemoteManifest> {
+    if(remote.protocol!==1||typeof remote.automatic!=='boolean') return remote;
+    status.value='syncing';
+    message.value='Converting the existing cloud workspace to individual records…';
+    const json=await download(id,remote,()=>{},()=>ensureStillSignedIn(id));
+    const converted=await uploadRecords(id,json,remote,false,()=>ensureStillSignedIn(id),()=>{});
+    const next=await readManifest(id);
+    if(next.revision!==converted.revision||next.digest!==converted.digest||next.protocol!==2||
+        next.legacyDigest!==remote.digest||next.migrationDigest!==converted.digest) {
+      throw new Error('The cloud workspace changed during conversion. Retry synchronization.');
+    }
+    cachedManifest=next;
+    return next;
+  }
   async function performSync(id: string, automatic: boolean): Promise<void> {
     running = true;
     if (!automatic) {
@@ -652,26 +696,13 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       const local = await workspace.cloudSnapshot();
       let fingerprint = await digest(local.json,remote.protocol);
       ensureStillSignedIn(id);
-      let linked = readLink(id,local.workspaceId);
-      // Migrate the verified legacy CLOUD copy, not an edited local copy. A
-      // failed conversion leaves the legacy head and all chunks untouched.
-      if (!automatic && remote.protocol === 1 && typeof remote.automatic === 'boolean') {
-        const previous = remote;
-        status.value = 'syncing';
-        message.value = 'Converting the existing cloud workspace to individual records…';
-        const legacyJson = await download(id,previous,()=>{},()=>ensureStillSignedIn(id));
-        const converted = await uploadRecords(id,legacyJson,previous,false,()=>ensureStillSignedIn(id),()=>{});
-        remote = await readManifest(id);
-        if (remote.revision !== converted.revision || remote.digest !== converted.digest || remote.protocol !== 2) {
-          throw new Error('The cloud workspace changed during conversion. Retry synchronization.');
-        }
-        cachedManifest = remote;
-        if (linked?.remoteRevision === previous.revision && linked.digest === previous.digest) {
-          linked = {remoteRevision:remote.revision,digest:converted.digest,protocol:2};
-          writeLink(id,local.workspaceId,linked);
-        }
-        fingerprint = await digest(local.json,2);
+      // Only the verified legacy cloud copy is migrated; old local link
+      // provenance can be translated on every previously linked device.
+      if(!automatic&&remote.protocol===1&&typeof remote.automatic==='boolean') {
+        remote=await migrateLegacy(id,remote);
+        fingerprint=await digest(local.json,2);
       }
+      const linked=migratedLink(id,local,remote);
       if (automatic && (!linked || linked.protocol !== 2 || remote.accountId !== id)) {
         updateBaseline(local, fingerprint);
         status.value = 'pending';
@@ -793,7 +824,8 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         recordSynced(id, local, fingerprint, latest, 'Both copies match. No upload needed.');
         return;
       }
-      await uploadSnapshot(id, local, fingerprint, latest);
+      const converted=await migrateLegacy(id,latest);
+      await uploadSnapshot(id,local,await digest(local.json,converted.protocol),converted);
     } catch (cause) {
       if (id === accountId()) {
         status.value = 'conflict';
@@ -825,16 +857,17 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         showConflict(latest, 'Another device changed the cloud copy. Review your choice and confirm again.');
         return;
       }
-      const json = latest.protocol === 2
-        ? await downloadRecords(id,latest,false,()=>ensureStillSignedIn(id))
-        : await download(id,latest,done=>{
-          message.value='Downloading cloud workspace ('+done+'/'+latest.chunks+' parts)…';
+      const converted=await migrateLegacy(id,latest);
+      const json = converted.protocol === 2
+        ? await downloadRecords(id,converted,false,()=>ensureStillSignedIn(id))
+        : await download(id,converted,done=>{
+          message.value='Downloading cloud workspace ('+done+'/'+converted.chunks+' parts)…';
         },()=>ensureStillSignedIn(id));
       ensureStillSignedIn(id);
       const afterDownload = await readManifest(id);
-      if (afterDownload.revision !== latest.revision ||
-          afterDownload.digest !== latest.digest ||
-          afterDownload.uploadId !== latest.uploadId) {
+      if (afterDownload.revision !== converted.revision ||
+          afterDownload.digest !== converted.digest ||
+          afterDownload.uploadId !== converted.uploadId) {
         showConflict(afterDownload, 'The cloud workspace changed during download. Review your choice again.');
         return;
       }

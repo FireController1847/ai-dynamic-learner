@@ -77,12 +77,17 @@ function request<T>(account: string,path: string,automatic: boolean,payload?:Rec
   return accountApiRequest<T>(pathFor(account,path,automatic),payload);
 }
 
-type CachedIndex = { account: string; revision: number; digest: string; rows: [string,string][] };
+type CachedIndex = { id: string; account: string; revision: number; digest: string; rows: [string,string][] };
 const MEMORY = new Map<string,CachedIndex>();
+const CACHE_GENERATIONS=4;
+function indexId(account:string,revision:number):string { return account+':'+revision; }
 function openIndex(): Promise<IDBDatabase> {
   return new Promise((resolve,reject)=>{
-    const request = indexedDB.open('dynamic-learner-cloud-record-index',1);
-    request.onupgradeneeded = ()=>request.result.createObjectStore('indexes',{keyPath:'account'});
+    const request = indexedDB.open('dynamic-learner-cloud-record-index',2);
+    request.onupgradeneeded = ()=>{
+      if(request.result.objectStoreNames.contains('indexes')) request.result.deleteObjectStore('indexes');
+      request.result.createObjectStore('indexes',{keyPath:'id'}).createIndex('account','account');
+    };
     request.onsuccess=()=>resolve(request.result);
     request.onerror=()=>reject(request.error);
     request.onblocked=()=>reject(new Error('Cloud index upgrade is blocked.'));
@@ -96,13 +101,14 @@ async function getIndex(account: string,head: RecordHead):Promise<Index|null> {
         !Array.isArray(v.rows) || !v.rows.every(row=>Array.isArray(row)&&row.length===2&&typeof row[0]==='string'&&typeof row[1]==='string'&&HEX.test(row[1]))) return null;
     return new Map(v.rows);
   }
-  const memory=validate(MEMORY.get(account));
+  const id=indexId(account,head.revision);
+  const memory=validate(MEMORY.get(id));
   if(memory && await indexDigest(memory)===head.digest) return memory;
   try {
     const db=await openIndex();
     try {
       const value=await new Promise<unknown>((resolve,reject)=>{
-        const req=db.transaction('indexes').objectStore('indexes').get(account);
+        const req=db.transaction('indexes').objectStore('indexes').get(id);
         req.onsuccess=()=>resolve(req.result);
         req.onerror=()=>reject(req.error);
       });
@@ -112,14 +118,24 @@ async function getIndex(account: string,head: RecordHead):Promise<Index|null> {
   } catch { return null; }
 }
 async function saveIndex(account:string,revision:number,digest:string,index:Index):Promise<void> {
-  const value:CachedIndex={account,revision,digest,rows:[...index]};
-  MEMORY.set(account,value);
+  const id=indexId(account,revision);
+  const value:CachedIndex={id,account,revision,digest,rows:[...index]};
+  MEMORY.set(id,value);
+  const old=[...MEMORY.values()].filter(x=>x.account===account).sort((a,b)=>b.revision-a.revision).slice(CACHE_GENERATIONS);
+  for(const row of old) MEMORY.delete(row.id);
   try {
     const db=await openIndex();
     try {
       await new Promise<void>((resolve,reject)=>{
         const tx=db.transaction('indexes','readwrite');
-        tx.objectStore('indexes').put(value);
+        const store=tx.objectStore('indexes');
+        store.put(value);
+        const read=store.index('account').getAllKeys(account);
+        read.onsuccess=()=>{
+          const keys=read.result.filter((key):key is string=>typeof key==='string')
+            .sort((a,b)=>Number(b.slice(b.lastIndexOf(':')+1))-Number(a.slice(a.lastIndexOf(':')+1)));
+          for(const key of keys.slice(CACHE_GENERATIONS)) store.delete(key);
+        };
         tx.oncomplete=()=>resolve();
         tx.onabort=()=>reject(tx.error);
         tx.onerror=()=>reject(tx.error);
@@ -175,6 +191,9 @@ async function remoteIndex(account:string,head:RecordHead,automatic:boolean,guar
 }
 export async function uploadRecords(account:string,json:string,head:RecordHead,
   automatic:boolean,guard:()=>void,onProgress:(done:number,total:number)=>void):Promise<{revision:number;uploadId:string;digest:string}>{
+  if(head.protocol===1&&head.revision>0&&await sha256(json)!==head.digest) {
+    throw new Error('Legacy cloud data must be verified and converted before publishing local changes.');
+  }
   const records=await encode(json);
   const digest=await indexDigest(indexOf(records));
   // Validate the complete candidate before sending any record mutations.
@@ -187,7 +206,8 @@ export async function uploadRecords(account:string,json:string,head:RecordHead,
   for(const key of index.keys()) if(!records.has(key)) updates.push({key,digest:null,data:null});
   if(!updates.length) throw new Error('No record changes were found, but the cloud digest differs. Retry or review the cloud copy.');
   const batchId=crypto.randomUUID();
-  const meta={batchId,expectedRevision:head.revision,digest,count:updates.length};
+  const meta={batchId,expectedRevision:head.revision,digest,count:updates.length,
+    legacyDigest:head.protocol===1&&head.revision>0?head.digest:null};
   const groups:Change[][]=[];
   let group:Change[]=[];
   let size=1024;
