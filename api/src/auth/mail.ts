@@ -49,3 +49,18 @@ export async function sendAccountMail(
   });
   if (!response.ok) throw new ApiError(502, 'Email delivery is temporarily unavailable.');
 }
+
+export async function sendDeletionCode(env: RuntimeEnv, request: Request, email: string, code: string): Promise<void> {
+  if (!configuredEmail(env,request)) throw new ApiError(503,'Email delivery has not been configured.');
+  if (localMailPreview(env,request)) {
+    console.info('[local-auth] account deletion code: '+code);
+    return;
+  }
+  const response = await fetch('https://api.resend.com/emails',{
+    method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({from:env.EMAIL_FROM,to:[email],subject:'Confirm Dynamic Learner account deletion',
+      text:'To permanently delete your Dynamic Learner account, paste this confirmation code into the account deletion dialog:\n\n'+code+
+        '\n\nThis code expires in 15 minutes. If you did not request deletion, ignore this email.'}),
+  });
+  if (!response.ok) throw new ApiError(502,'Email delivery is temporarily unavailable.');
+}

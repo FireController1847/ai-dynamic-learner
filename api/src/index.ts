@@ -1,10 +1,12 @@
-import { ApiError, apiOrigin, assertConfigured, frontendOrigin, requireOrigin, respond, withCors } from './auth/http';
+import { ApiError, apiOrigin, assertConfigured, frontendOrigin, localApi, requireOrigin, respond, withCors } from './auth/http';
 import { completeReset, currentSession, register, requestReset, resendVerification,
   signIn, signOut, verifyEmail } from './auth/password';
 import { oauthCallback, oauthStart } from './auth/oauth';
 import { configuredEmail } from './auth/mail';
 import { syncGetManifest, syncGetChunk, syncStart, syncChunk, syncPublish } from './sync';
+import { recordSyncManifest, recordSyncSettings, recordSyncPage, recordSyncStage, recordSyncCommit } from './record-sync';
 import { getAccountProfile, saveAccountProfile } from './account-profile';
+import { requestDeletionCode, deleteAccount, deleteWorkspaceData } from './account-deletion';
 import type { RuntimeEnv, SocialProvider } from './auth/types';
 
 async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
@@ -28,6 +30,21 @@ async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
       microsoft: ready && !!(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
     });
   }
+  if (path === '/v2/sync' || path.startsWith('/v2/sync/')) {
+    assertConfigured(env);
+    if (request.method === 'GET') {
+      if (path === '/v2/sync/manifest') return recordSyncManifest(request, env);
+      if (path === '/v2/sync/records') return recordSyncPage(request, env);
+      if (path === '/v2/sync/settings') return recordSyncSettings(request, env);
+    }
+    if (request.method === 'POST') {
+      requireOrigin(request, env);
+      if (path === '/v2/sync/settings') return recordSyncSettings(request, env);
+      if (path === '/v2/sync/stage') return recordSyncStage(request, env);
+      if (path === '/v2/sync') return recordSyncCommit(request, env);
+    }
+    return respond({ error: 'Not found.' }, 404);
+  }
   if (path.startsWith('/v1/sync/')) {
     assertConfigured(env);
     if (request.method === 'GET' && path === '/v1/sync/manifest') return syncGetManifest(request, env);
@@ -41,6 +58,13 @@ async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
       }
     }
     return respond({ error: 'Not found.' }, 404);
+  }
+  if (path === '/v1/account/delete-code' || path === '/v1/account/delete' || path === '/v1/account/delete-data') {
+    assertConfigured(env);
+    if (request.method !== 'POST') return respond({error:'Method not allowed.'},405);
+    requireOrigin(request,env);
+    if (path === '/v1/account/delete-code') return requestDeletionCode(request,env);
+    return path === '/v1/account/delete' ? deleteAccount(request,env) : deleteWorkspaceData(request,env);
   }
   if (path === '/v1/account/profile') {
     assertConfigured(env);
@@ -82,7 +106,7 @@ export default {
       return withCors(request, env, result);
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        console.error('Account API request failed:', error instanceof Error ? error.name : 'unknown error');
+        console.error('Account API request failed:', error instanceof Error ? (localApi(env) ? error.message : error.name) : 'unknown error');
       }
       const status = error instanceof ApiError ? error.status : 503;
       const message = error instanceof ApiError ? error.message : 'Account service temporarily unavailable.';

@@ -1,4 +1,4 @@
-import { featureDefinitions } from '../src/features/feature-definitions.ts';
+import { featureDefinitions, homeFolderDefinitions, homeFolderPath } from '../src/features/feature-definitions.ts';
 import type { SiteConfig } from './site-config.mts';
 import { appConfig } from '../src/app/app-config.ts';
 
@@ -15,20 +15,22 @@ function absoluteUrl(path: string, baseUrl: URL | null) {
 function pageMetadata(route: string, baseUrl: URL | null) {
   const canonicalRoute = route === '/study-guide/' ? '/guide/' : route;
   const feature = featureDefinitions.find((candidate) => candidate.path === canonicalRoute);
+  const folder = homeFolderDefinitions.find(candidate => homeFolderPath(candidate.id) === canonicalRoute);
   const overrides = feature?.metadata ?? {};
   const isChangelog = canonicalRoute === '/changelog/';
   const isProfile = canonicalRoute === '/profile/';
   const title = overrides.title ?? (feature ? `${feature.label} · ${appConfig.name}`
+    : folder ? `${folder.label} · ${appConfig.name}`
     : isChangelog ? `Changelog · ${appConfig.name}`
       : isProfile ? `Profile · ${appConfig.name}` : appConfig.name);
-  const description = overrides.description ?? feature?.description ??
+  const description = overrides.description ?? feature?.description ?? folder?.description ??
     (isChangelog ? 'Release notes and improvements across Dynamic Learner and its learning apps.'
       : isProfile ? 'View and edit your locally stored Dynamic Learner profile.' : appConfig.description);
   const canonicalUrl = baseUrl ? new URL(canonicalRoute.slice(1), baseUrl).href : null;
   const siteUrl = baseUrl?.href ?? null;
   const keywords = [...new Set([
     ...appConfig.metadata.keywords,
-    ...(feature ? [feature.label] : []),
+    ...(feature ? [feature.label] : folder ? [folder.label] : []),
     ...(overrides.keywords ?? []),
   ])];
 
@@ -38,7 +40,7 @@ function pageMetadata(route: string, baseUrl: URL | null) {
   };
   const socialImageUrl = absoluteUrl(socialImage.path, baseUrl);
 
-  const structuredData = feature || isChangelog || isProfile ? {
+  const structuredData = feature || folder || isChangelog || isProfile ? {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: title,

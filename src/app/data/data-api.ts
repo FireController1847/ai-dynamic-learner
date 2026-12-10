@@ -564,6 +564,33 @@ export class WorkspaceDataApi {
    * first, and its records replace this selected identity's workspace history
    * atomically. A late local commit or identity switch aborts the transaction.
    */
+  async applyCloudRecords(payload: unknown, expectedWorkspaceId: string, expectedCommitSequence: number): Promise<void> {
+    const parsed = validateWorkspaceValue(payload);
+    const snapshot = await this.initialSnapshot();
+    if (snapshot.compatibility.mode !== 'normal' || snapshot.workspaceId !== expectedWorkspaceId ||
+        snapshot.revisions.commitSequence !== expectedCommitSequence) {
+      throw new DataApiError('conflict', 'Local workspace changed during synchronization.');
+    }
+    const token = (store: DataStoreName, key: IDBValidKey) => store + '|' + JSON.stringify(key);
+    const current = new Map(snapshot.records.map(row => [token(row.store,row.key),row]));
+    const desired = workspaceRows(expectedWorkspaceId,parsed);
+    const operations: DataOperation[] = [];
+    for (const row of desired) {
+      const key=token(row.store,row.key);
+      const previous=current.get(key);
+      current.delete(key);
+      const oldValue=previous ? {...previous.value} : undefined;
+      if(oldValue) delete oldValue.revision;
+      if(!previous || canonical(oldValue)!==canonical(row.value)) {
+        operations.push({...row,expectedRevision:previous?.revision??null});
+      }
+    }
+    for(const row of current.values()) operations.push({store:row.store,key:row.key,type:'delete',expectedRevision:row.revision});
+    if(operations.length) await this.store.commit(expectedWorkspaceId,operations,{
+      authored:true,scopes:['workspace-cloud-sync','library-structure'],expectedCommitSequence,
+    });
+  }
+
   async replaceWorkspaceAndClear(payload: unknown, expectedWorkspaceId: string,
     expectedCommitSequence: number): Promise<void> {
     if (this.compatibility?.mode !== 'normal' && this.compatibility !== null) {

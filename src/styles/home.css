@@ -55,6 +55,11 @@
   text-decoration: none;
   transition: background-color var(--motion-fast), border-color var(--motion-fast);
 }
+.home-folder-card { width: 100%; text-align: left; }
+.home-app-card.home-folder-card > .ui-icon { width: 56px; height: 56px; flex-shrink: 0; }
+.home-folder-title { font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
+.home-folder-description { color: var(--text-secondary); }
+.home-folder-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; flex-shrink: 0; margin-bottom: 8px; text-decoration: none; color: inherit; }
 .home-app-card:hover { background: var(--brand-tint); border-color: var(--brand); }
 .home-app-card h4 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .home-app-card > .ui-icon { width: 28px; height: 28px; color: var(--brand); }

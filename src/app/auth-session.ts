@@ -191,7 +191,16 @@ export function useAccountSession(provider: AuthProvider | null) {
     } finally { busy.value = false; }
   }
 
-  return { state, capabilities, busy, error, notice, autoSyncAccountId, available, restore, beginSignIn,
+  function accountDeleted(id: string): void {
+    if (state.value.status !== 'authenticated' || state.value.account.id !== id) return;
+    ++generation;
+    state.value = { status: 'signed-out' };
+    autoSyncAccountId.value = null;
+    error.value = '';
+    notice.value = 'Your account and cloud data were deleted. Your device-local workspace remains available.';
+  }
+
+  return { state, capabilities, busy, error, notice, autoSyncAccountId, available, restore, beginSignIn, accountDeleted,
     authenticate, requestPasswordReset, resendVerification, verifyEmail, completePasswordReset,
     oauthStart, signOut };
 }
