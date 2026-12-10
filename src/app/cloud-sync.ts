@@ -494,13 +494,18 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       deferRemote();
       return;
     }
+    const contentDigest=await digest(json,latest.protocol);
     ensureStillSignedIn(id);
+    if(contentDigest===localFingerprint) {
+      recordSynced(id,current,localFingerprint,latest,'Learning data matches the cloud. Device preferences were kept.',contentDigest);
+      return;
+    }
     await workspace.useCloudWorkspace(parseWorkspace(json), current, remote.protocol === 2);
     const restored = await workspace.cloudSnapshot();
     const restoredDigest = await digest(restored.json,latest.protocol);
     ensureStillSignedIn(id);
     recordSynced(id, restored, restoredDigest, latest,
-      'Cloud workspace loaded on this device. Up to date as of this check.', await digest(json,latest.protocol));
+      'Cloud workspace loaded on this device. Up to date as of this check.', contentDigest);
   }
   function cancelAutoTimer(): void {
     if (autoTimer !== undefined) window.clearTimeout(autoTimer);
@@ -740,6 +745,16 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         return;
       }
       updateBaseline(local, fingerprint);
+      // An unlinked device may already have identical learning content, with
+      // only old cloud UI preferences differing. Verify before showing conflict.
+      if(!linked && !automatic && remote.protocol===2 && remote.revision>0 && !remote.deleted && remote.digest!==fingerprint && !emptyLearningData(local.json)) {
+        const json=await downloadRecords(id,remote,false,()=>ensureStillSignedIn(id));
+        if(await recordWorkspaceDigest(json)===fingerprint) {
+          ensureStillSignedIn(id);
+          recordSynced(id,local,fingerprint,remote,'Learning data matches the cloud. Device preferences were kept.',fingerprint);
+          return;
+        }
+      }
       if (remote.revision > 0 && (remote.digest === fingerprint || (linked?.remoteRevision===remote.revision && linked.digest===remote.digest && linkContent(linked)===fingerprint))) {
         recordSynced(id, local, fingerprint, remote, 'No changes needed. Checked just now.', fingerprint);
       } else if (remote.deleted || remote.revision === 0 || (linked && linked.remoteRevision === remote.revision &&
@@ -768,9 +783,9 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
             ensureStillSignedIn(id);
             if(automatic&&(!automaticEnabled.value||!canAutoPull())) throw new Error('Automatic merge deferred until Home or Profile.');
           };
-          const merged=await mergeDisjointRecords(id,local.json,{
+          const merged=linked.contentDigest ? await mergeDisjointRecords(id,local.json,{
             protocol:2,revision:linked.remoteRevision,digest:linked.digest,contentDigest:linkContent(linked),
-          },remote,automatic,guard);
+          },remote,automatic,guard) : null;
           if(merged===null) {
             showConflict(remote,'Both workspaces changed the same record or incompatible structure. Choose which copy to keep.');
           } else {

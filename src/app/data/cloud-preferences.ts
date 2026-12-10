@@ -35,6 +35,15 @@ export function cloudWorkspace(workspace: Workspace): Workspace {
   for (const item of entries(copy.features['word-search'].items)) delete item.boardRotation;
   return copy;
 }
+// Cross-tab snapshots may have different object property insertion orders.
+function ordered(value:unknown):unknown {
+  if(Array.isArray(value))return value.map(ordered);
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,item])=>[key,ordered(item)]));
+  return value;
+}
+export function cloudContentEquals(a:Workspace,b:Workspace):boolean {
+  return JSON.stringify(ordered(cloudWorkspace(a)))===JSON.stringify(ordered(cloudWorkspace(b)));
+}
 export function preserveDevicePreferences(incoming: Workspace, local: Workspace): Workspace {
   const copy = cloudWorkspace(incoming);
   for (const app of Object.keys(copy.features) as (keyof Workspace['features'])[]) {

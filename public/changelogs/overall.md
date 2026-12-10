@@ -1,3 +1,15 @@
+## v1.1.1
+
+<small data-utc="2026-12-10T23:29:48Z">December 10, 2026 at 4:29 PM MST</small>
+
+- **Synchronization:** Selecting library entries, changing display preferences, or rotating a Word Search board no longer schedules cloud synchronization. Learning content, progress, statistics, and behavioral settings still synchronize.
+- **Device preferences:** Cloud downloads preserve each device's own selections and display preferences. Existing cloud workspaces remain compatible without a database migration.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/4bee58da0ace35ae35abf3d4585ead31ac9f0c9d">4bee58d</a> — Keep device UI preferences out of cloud synchronization</li></ol>
+</details>
+
 ## v1.1.0
 
 <small data-utc="2026-12-10T23:12:18Z">December 10, 2026 at 4:12 PM MST</small>

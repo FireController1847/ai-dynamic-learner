@@ -6,7 +6,7 @@ import type { IdentityDirectory } from '../core/data/local-identities.ts';
 import { WorkspaceDataApi } from './data/data-api.ts';
 import type { WorkspaceCompatibility } from './data/workspace-compatibility.ts';
 import { observeWorkspace } from './data/workspace-observer.ts';
-import { cloudWorkspace, preserveDevicePreferences } from './data/cloud-preferences.ts';
+import { cloudContentEquals, preserveDevicePreferences } from './data/cloud-preferences.ts';
 import { applyWorkspaceSnapshot } from './data/workspace-live-merge.ts';
 import { subscribeStudySessions } from '../core/study-activity.ts';
 
@@ -119,8 +119,8 @@ export function useWorkspace() {
           state.value = snapshot.workspace;
           compatibility.value = snapshot.compatibility;
           lastSequence = snapshot.revisions.commitSequence;
-      cloudContentSequence.value = snapshot.revisions.commitSequence;
-      committedRevision.value = snapshot.revisions.commitSequence;
+          cloudContentSequence.value = snapshot.revisions.commitSequence;
+          committedRevision.value = snapshot.revisions.commitSequence;
           await startObserver(snapshot.records);
         } else {
           identityDirectory.value = directory;
@@ -174,7 +174,7 @@ export function useWorkspace() {
       } else {
         // The same workspace changed in another tab: update existing Vue
         // objects without remounting editors or interrupting input focus.
-        if (JSON.stringify(cloudWorkspace(state.value)) !== JSON.stringify(cloudWorkspace(snapshot.workspace))) {
+        if (!cloudContentEquals(state.value, snapshot.workspace)) {
           cloudContentSequence.value = snapshot.revisions.commitSequence;
         }
         applyWorkspaceSnapshot(state.value, snapshot.workspace);
