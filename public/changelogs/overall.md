@@ -1,3 +1,16 @@
+## v1.1.2
+
+<small data-utc="2026-12-10T23:42:47Z">December 10, 2026 at 4:42 PM MST</small>
+
+- **Synchronization:** Opening apps or library entries no longer queues an upload. Passive visit statistics remain locally recorded and can travel with meaningful uploads; actual learning activity and edits still schedule synchronization.
+- **Conflict handling:** Overlapping statistics changes favor the cloud copy rather than requiring a workspace conflict decision. Learning-content conflicts retain existing safeguards.
+- **Navigation:** Home and Profile only resume an already deferred cloud pull; navigating between pages does not initiate a new check.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ea5b6bafe56b8afc2f0903995b20c419411adba9">ea5b6ba</a> — Prevent passive navigation from scheduling cloud sync and resolve statistics conflicts</li></ol>
+</details>
+
 ## v1.1.1
 
 <small data-utc="2026-12-10T23:29:48Z">December 10, 2026 at 4:29 PM MST</small>

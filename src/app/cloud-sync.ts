@@ -4,7 +4,7 @@ import { AUTO_SYNC_DELAY, automaticSyncAvailable, nextRemoteCheckAt, nextUploadA
   recordRemoteCheck, recordUploadAttempt, withSyncLock } from './cloud-sync-schedule.ts';
 import type { AccountSessionController } from './auth-session.ts';
 import { parseWorkspace } from './workspace-format.ts';
-import { learningContentEquals } from './data/cloud-preferences.ts';
+import { learningContentEquals, meaningfulCounts } from './data/cloud-preferences.ts';
 import type { WorkspaceController } from './workspace.ts';
 import { clearRecordIndexes, downloadRecords, legacyRecordDigest, mergeDisjointRecords, recordActivityDigest, recordWorkspaceDigest, rememberRecordBase, uploadRecords } from './cloud-sync-records.ts';
 
@@ -79,7 +79,7 @@ function emptyLearningData(text: string): boolean {
   // Never replace a non-empty guest workspace or statistics with cloud data.
   const data = parseWorkspace(text);
   if (Object.values(data.features).some(feature => feature.items.length > 0)) return false;
-  return !data.statistics || Object.keys(data.statistics.apps).length === 0;
+  return !Object.values(data.statistics?.apps??{}).some(app=>app&&(Object.keys(meaningfulCounts(app.counts)).length||Object.values(app.entries).some(entry=>Object.keys(meaningfulCounts(entry.counts)).length)));
 }
 function activityDigest(text:string,protocol=1):Promise<string> { return protocol===2?recordActivityDigest(text):digest(text,protocol); }
 async function digest(text: string, protocol = 1): Promise<string> {
@@ -378,7 +378,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       updateBaseline(local, fingerprint,activity);
       status.value = 'pending';
       if (remote.revision > 0 && (remote.digest === fingerprint || (linked?.remoteRevision===remote.revision && linked.digest===remote.digest && (linked.activityDigest===activity||linkContent(linked)===fingerprint)))) {
-        await recordSynced(id, local, fingerprint, remote, 'Workspace matched the cloud.', linked?.digest===remote.digest?linkContent(linked):fingerprint,activity);
+        await recordSynced(id, local, fingerprint, remote, 'Workspace matched the cloud.', linked && linked.digest===remote.digest?linkContent(linked):fingerprint,activity);
       } else {
         updatePassiveStatus();
         if (readLink(id, local.workspaceId)) checkRequested = true;
@@ -487,8 +487,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     ensureStillSignedIn(id);
     if (latest.revision !== remote.revision ||
         latest.digest !== remote.digest || latest.uploadId !== remote.uploadId) {
-      showConflict(latest, 'The cloud workspace changed while downloading. Choose which copy to keep.');
-      return;
+      throw new AccountApiError('The cloud workspace changed while downloading. Retry synchronization.',409);
     }
     const current = await workspace.cloudSnapshot();
     if (current.workspaceId !== local.workspaceId ||

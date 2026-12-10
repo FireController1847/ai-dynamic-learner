@@ -345,5 +345,15 @@ export async function mergeDisjointRecords(account:string,localJson:string,base:
   if(await indexDigest(remoteIndex)!==remote.digest) throw new Error('Cloud change index failed integrity verification.');
   if(remote.digest) await saveIndex(account,remote.revision,remote.digest,remoteIndex,remoteContent);
   if(overlap) return null;
-  try { return {json:await decode(local),contentDigest:await indexDigest(remoteContent)}; } catch { return null; }
+  const contentDigest=await indexDigest(remoteContent);
+  try { return {json:await decode(local),contentDigest}; } catch {
+    // An app/entry statistics deletion can leave an orphan after a row-wise
+    // union. Retry with verified cloud statistics, not a workspace conflict.
+    const remoteJson=await downloadRecords(account,remote,automatic,guard);
+    const remoteRows=await encode(remoteJson);
+    const isStatistics=(key:string)=>(JSON.parse(key) as string[])[0]?.startsWith('statistics');
+    for(const key of local.keys()) if(isStatistics(key))local.delete(key);
+    for(const [key,row] of remoteRows) if(isStatistics(key))local.set(key,row);
+    try { return {json:await decode(local),contentDigest}; } catch { return null; }
+  }
 }
