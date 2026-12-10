@@ -6,6 +6,7 @@ import type { IdentityDirectory } from '../core/data/local-identities.ts';
 import { WorkspaceDataApi } from './data/data-api.ts';
 import type { WorkspaceCompatibility } from './data/workspace-compatibility.ts';
 import { observeWorkspace } from './data/workspace-observer.ts';
+import { cloudWorkspace, preserveDevicePreferences } from './data/cloud-preferences.ts';
 import { applyWorkspaceSnapshot } from './data/workspace-live-merge.ts';
 import { subscribeStudySessions } from '../core/study-activity.ts';
 
@@ -32,6 +33,7 @@ export function useWorkspace() {
   const needsReconcile = ref(false);
   const revision = ref(0);
   const committedRevision = ref(0);
+  const cloudContentSequence = ref(0);
   const backup = useBackupReminders();
   const identityDirectory = ref<IdentityDirectory | null>(null);
   const api = new WorkspaceDataApi();
@@ -51,7 +53,8 @@ export function useWorkspace() {
   let remoteGeneration = 0;
   let disposed = false;
 
-  const updateBackup = (authoredRevision: number, commitSequence: number) => {
+  const updateBackup = (authoredRevision: number, commitSequence: number, cloudChange: boolean) => {
+    if (cloudChange) cloudContentSequence.value = commitSequence;
     committedRevision.value = commitSequence;
     backup.workspaceChanged(api.workspaceIdentity(), authoredRevision, populated(state.value));
     // Only advance past commits we actually observed. Looking up the latest
@@ -116,6 +119,7 @@ export function useWorkspace() {
           state.value = snapshot.workspace;
           compatibility.value = snapshot.compatibility;
           lastSequence = snapshot.revisions.commitSequence;
+      cloudContentSequence.value = snapshot.revisions.commitSequence;
       committedRevision.value = snapshot.revisions.commitSequence;
           await startObserver(snapshot.records);
         } else {
@@ -166,9 +170,13 @@ export function useWorkspace() {
       if (replaced) {
         state.value = snapshot.workspace;
         revision.value += 1;
+        cloudContentSequence.value = snapshot.revisions.commitSequence;
       } else {
         // The same workspace changed in another tab: update existing Vue
         // objects without remounting editors or interrupting input focus.
+        if (JSON.stringify(cloudWorkspace(state.value)) !== JSON.stringify(cloudWorkspace(snapshot.workspace))) {
+          cloudContentSequence.value = snapshot.revisions.commitSequence;
+        }
         applyWorkspaceSnapshot(state.value, snapshot.workspace);
       }
       lastSequence = snapshot.revisions.commitSequence;
@@ -258,6 +266,7 @@ export function useWorkspace() {
       state.value = snapshot.workspace;
       revision.value += 1;
       lastSequence = snapshot.revisions.commitSequence;
+      cloudContentSequence.value = snapshot.revisions.commitSequence;
       committedRevision.value = snapshot.revisions.commitSequence;
       compatibility.value = snapshot.compatibility;
       await startObserver(snapshot.records);
@@ -300,6 +309,7 @@ export function useWorkspace() {
       state.value = snapshot.workspace;
       revision.value += 1;
       lastSequence = snapshot.revisions.commitSequence;
+      cloudContentSequence.value = snapshot.revisions.commitSequence;
       committedRevision.value = snapshot.revisions.commitSequence;
       remotePending = false;
       needsReconcile.value = false;
@@ -361,6 +371,7 @@ export function useWorkspace() {
       state.value = snapshot.workspace;
       revision.value++;
       lastSequence = snapshot.revisions.commitSequence;
+      cloudContentSequence.value = snapshot.revisions.commitSequence;
       committedRevision.value = snapshot.revisions.commitSequence;
       remotePending = false;
       compatibility.value = snapshot.compatibility;
@@ -428,6 +439,7 @@ export function useWorkspace() {
       state.value = snapshot.workspace;
       revision.value += 1;
       lastSequence = snapshot.revisions.commitSequence;
+      cloudContentSequence.value = snapshot.revisions.commitSequence;
       committedRevision.value = snapshot.revisions.commitSequence;
       compatibility.value = snapshot.compatibility;
       await startObserver(snapshot.records);
@@ -504,13 +516,15 @@ export function useWorkspace() {
       }
       previousObserver?.stop();
       observer = null;
-      if (incremental) await api.applyCloudRecords(replacement,expected.workspaceId,expected.commitSequence);
-      else await api.replaceWorkspaceAndClear(replacement, expected.workspaceId, expected.commitSequence);
+      const deviceCopy = preserveDevicePreferences(replacement, parseWorkspace(current.json));
+      if (incremental) await api.applyCloudRecords(deviceCopy,expected.workspaceId,expected.commitSequence);
+      else await api.replaceWorkspaceAndClear(deviceCopy, expected.workspaceId, expected.commitSequence);
       const snapshot = await api.initialSnapshot();
       identityDirectory.value = await api.identityDirectory();
       state.value = snapshot.workspace;
       revision.value += 1;
       lastSequence = snapshot.revisions.commitSequence;
+      cloudContentSequence.value = snapshot.revisions.commitSequence;
       committedRevision.value = snapshot.revisions.commitSequence;
       remotePending = false;
       needsReconcile.value = false;
@@ -638,7 +652,7 @@ export function useWorkspace() {
     window.removeEventListener('pagehide', flushOnHide);
   });
 
-  return { state, ready, revision, committedRevision, cloudSnapshot, useCloudWorkspace, compatibility, storageProblem, needsReconcile,
+  return { state, ready, revision, committedRevision, cloudContentSequence, cloudSnapshot, useCloudWorkspace, compatibility, storageProblem, needsReconcile,
     readBackup, replaceWorkspace, clearWorkspace, downloadBackup, downloadRawRescue,
     downloadLocalDraft, reloadSavedWorkspace, overwriteSavedWorkspace, backup };
 }
