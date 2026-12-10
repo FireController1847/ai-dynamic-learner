@@ -29,23 +29,18 @@
 .app-header-actions { display: flex; flex-shrink: 0; align-items: center; gap: 4px; margin-left: auto; }
 .app-header-action { border-color: transparent; background: transparent; font-weight: 500; }
 .profile-trigger { flex: 0 0 auto; }
-.cloud-sync-status { position: relative; display: flex; align-items: center; flex: 0 0 auto; gap: 4px; }
-.app-header-title .cloud-sync-trigger { flex: 0 0 auto; gap: 6px; padding-inline: 8px;
+.cloud-sync-status { display: flex; align-items: center; flex: 0 0 auto; gap: 2px; }
+.cloud-sync-divider { flex: 0 0 1px; width: 1px; height: 16px; margin-right: 4px; background: var(--border-color); }
+.app-header-title .cloud-sync-trigger {
+  flex: 0 0 auto; width: auto; min-width: 0; gap: 6px; padding-inline: 4px;
   color: var(--text-secondary); font-size: 12px; font-weight: 400;
-}
-.cloud-sync-status::before {
-  content: ''; position: absolute; left: -4px; width: 1px; height: 16px;
-  background: var(--border-color); pointer-events: none;
 }
 .cloud-sync-trigger .ui-icon { width: 17px; height: 17px; }
 .cloud-sync-trigger--success .ui-icon { color: var(--success); }
 .cloud-sync-trigger--error .ui-icon { color: var(--danger); }
 .cloud-sync-label { white-space: nowrap; }
-.cloud-sync-immediate {
-  flex: 0 0 auto; gap: 5px; padding-inline: 8px; white-space: nowrap;
-  color: var(--brand-text); font-size: 12px; font-weight: 500;
-}
-.cloud-sync-immediate .ui-icon { width: 15px; height: 15px; }
+.cloud-sync-immediate { color: var(--brand-text); }
+.cloud-sync-immediate .ui-icon { width: 16px; height: 16px; }
 .cloud-sync-trigger--busy .ui-icon { animation: profile-session-spin 1s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .cloud-sync-trigger--busy .ui-icon { animation: none; } }
 .profile-trigger .ui-icon { flex-shrink: 0; }
@@ -221,13 +216,12 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 
 @media (max-width: 800px) {
   .app-header-title .cloud-sync-trigger { width: var(--control-height); min-width: var(--control-height); padding-inline: 0; }
-  .cloud-sync-label, .cloud-sync-immediate-label { display: none; }
-  .cloud-sync-immediate { width: var(--control-height); min-width: var(--control-height); padding-inline: 0; }
+  .cloud-sync-label { display: none; }
 }
 @media (max-width: 560px) {
   .app-header-title { gap: 4px; }
   .cloud-sync-status { gap: 2px; }
-  .cloud-sync-status::before { left: -2px; }
+  .cloud-sync-divider { margin-right: 0; }
   .app-header-action {
     width: var(--control-height);
     min-width: var(--control-height);
