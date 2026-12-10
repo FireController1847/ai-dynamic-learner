@@ -272,21 +272,31 @@ const App = defineComponent({
         h('div', { class: 'app-header-title' }, [
           h('h1', isChangelog.value ? 'Changelog' : isProfile.value ? (guestAccount.value ? 'Sign in' : 'Profile')
             : activeFeature.value?.label ?? (currentPath.value === '/' ? appConfig.name : 'Page not found')),
-          accountSession.state.value.status === 'authenticated' ? h('a', {
-            href: pageHref('/profile/'),
-            class: ['quiet-button app-header-action cloud-sync-trigger', 'cloud-sync-trigger--' + syncIndicator.value.tone, {
-              'cloud-sync-trigger--busy': syncIndicator.value.busy,
-            }],
-            title: 'Workspace sync: ' + syncIndicator.value.label + ' — ' + cloudSync.message.value,
-            'aria-label': 'Workspace sync: ' + syncIndicator.value.label + '. Open cloud synchronization settings.',
-            onClick: (event: MouseEvent) => navigate(event, '/profile/'),
-          }, [
-            h(Icon, { name: syncIndicator.value.icon }),
-            h('span', { class: 'cloud-sync-labels' }, [
-              h('span', syncIndicator.value.label),
-              ...['Needs attention', 'Manual sync', 'Checking…'].map(label =>
-                h('span', { class: 'cloud-sync-measure', 'aria-hidden': 'true' }, label)),
+          accountSession.state.value.status === 'authenticated' ? h('div', { class: 'cloud-sync-status' }, [
+            h('a', {
+              href: pageHref('/profile/'),
+              class: ['quiet-button app-header-action cloud-sync-trigger', 'cloud-sync-trigger--' + syncIndicator.value.tone, {
+                'cloud-sync-trigger--busy': syncIndicator.value.busy,
+              }],
+              title: 'Workspace sync: ' + syncIndicator.value.label + ' — ' + cloudSync.message.value,
+              'aria-label': 'Workspace sync: ' + syncIndicator.value.label + '. Open cloud synchronization settings.',
+              onClick: (event: MouseEvent) => navigate(event, '/profile/'),
+            }, [
+              h(Icon, { name: syncIndicator.value.icon }),
+              h('span', { class: 'cloud-sync-label' }, syncIndicator.value.label),
             ]),
+            cloudSync.status.value === 'pending' && cloudSync.online.value &&
+              cloudSync.cooldownSeconds.value === 0 && !accountSession.busy.value &&
+              !cloudSync.settingsBusy.value && workspace.ready.value && !workspace.needsReconcile.value &&
+              workspace.compatibility.value?.mode === 'normal'
+              ? h('button', {
+                type: 'button', class: 'quiet-button cloud-sync-immediate',
+                title: 'Sync immediately', 'aria-label': 'Sync immediately',
+                onClick: () => { void cloudSync.sync(); },
+              }, [
+                h(Icon, { name: 'refresh-cw' }),
+                h('span', { class: 'cloud-sync-immediate-label' }, 'Sync immediately'),
+              ]) : null,
           ]) : null,
         ]),
         h('div', { class: 'app-header-actions' }, [
