@@ -10,10 +10,30 @@ export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'master', label: 'Master' },
 ];
 
+// Home-only containers are not features: they have no route, renderer, or version.
+export interface HomeFolderDefinition {
+  id: string;
+  group: FeatureGroup;
+  label: string;
+  description: string;
+}
+
+export const homeFolderDefinitions = [
+  {
+    id: 'formal-languages',
+    group: 'tools',
+    label: 'Formal Languages',
+    description: 'Explore formal languages and automata.',
+  },
+] as const satisfies readonly HomeFolderDefinition[];
+
+export type HomeFolderId = typeof homeFolderDefinitions[number]['id'];
+
 export interface FeatureDefinition {
   hidden?: boolean;
   id: FeatureId;
   group: FeatureGroup;
+  homeFolder?: HomeFolderId;
   label: string;
   version: `${number}.${number}.${number}`;
   path: `/${string}/`;
