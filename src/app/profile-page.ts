@@ -293,6 +293,12 @@ export const ProfilePage = defineComponent({
             }, 'Sign out'),
           ]),
           profileCard(),
+          ['checking', 'syncing'].includes(sync.status.value) ? h('div', {
+            class: 'profile-sync-warning', role: 'alert',
+          }, [
+            h('strong', 'Synchronization in progress'),
+            h('span', 'Do not navigate away, refresh this page, or close your browser until synchronization finishes.'),
+          ]) : null,
           h('section', { class: 'profile-identities profile-cloud-sync', 'aria-label': 'Cloud synchronization' }, [
             h('div', { class: 'profile-cloud-sync-heading' }, [
               h('span', { class: 'profile-cloud-sync-icon' }, h(Icon, {

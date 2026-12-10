@@ -196,3 +196,12 @@
 .profile-delete-form p { margin: 0; line-height: 1.5; }
 .profile-delete-actions { justify-content: flex-end; }
 .profile-delete-form [aria-pressed='true'] { color: var(--brand-text); background: var(--brand-tint); border-color: var(--brand); }
+
+.profile-sync-warning {
+  display: grid; gap: 5px; padding: 14px 18px; margin-bottom: -10px;
+  color: var(--danger); border: 2px solid var(--danger);
+  border-radius: var(--radius-dialog);
+  background: color-mix(in srgb, var(--danger) 9%, var(--page-background));
+  line-height: 1.5; font-size: 14px;
+}
+.profile-sync-warning strong { font-size: 15px; font-weight: 700; }
