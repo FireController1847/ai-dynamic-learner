@@ -1,3 +1,18 @@
+## v1.1.0
+
+<small data-utc="2026-12-10T23:12:18Z">December 10, 2026 at 4:12 PM MST</small>
+
+- **Synchronization:** Added optional automatic workspace synchronization across devices, disabled by default, with changes batched after a 30-second delay.
+- **Efficiency:** Replaced whole-workspace snapshot transfers with incremental record changes, reducing unnecessary uploads and downloads.
+- **Data safety:** Added verified legacy snapshot conversion, atomic cloud updates, independent-edit merging, and explicit conflict resolution when edits overlap.
+- **Interface:** Added a live synchronization indicator beside the current page title, an immediate sync action, and account-wide automatic synchronization controls in Profile.
+- **Offline:** Local work remains available without a connection; automatic synchronization retries when connectivity returns.
+
+<details>
+<summary>View 11 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ce23731b869d3a84eaa66fa53f798137401269f9">ce23731</a> — Add bounded automatic cloud workspace synchronization</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/8edfe8233c3c17d1b98223bdd0a96f8b796d8ea3">8edfe82</a> — Harden sync timing, authentication guards, and TypeScript compatibility</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ee3bffc557268d0a8bb2927bf7f236b11ef29d85">ee3bffc</a> — Add D1 record synchronization migration and transactional batch API</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/cd8a9ab072020c5c148dc19f2f9102d98729be1f">cd8a9ab</a> — Use incremental cloud records and opt-in account synchronization</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/0bcbae83aac973559e81386998b9c6233f131324">0bcbae8</a> — Verify record digests, optimize delta queries, and merge independent edits safely</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/3b12bb8e6faef713b91c0342b0c3b7f7e5f25e8c">3b12bb8</a> — Preserve legacy link provenance and recent sync baselines across devices</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/3bfa55356e80ab44e9360155022d29dff51e976d">3bfa553</a> — Polish profile synchronization controls and relocate status beside page title</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/d0c3c4deabe5475e406744e06cf1af6a3ea7a68f">d0c3c4d</a> — Preserve applied D1 migration and add separate sync provenance migration</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/0743e903ff7c4099cf09a38446ebd1d7813badba">0743e90</a> — Fit navbar sync status to content and expose immediate manual sync</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/96fa7945f3eca8f0ecb847cd0cd5809571f88683">96fa794</a> — Use icon-only immediate sync and align navbar separator</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/7df5041d8293ba96cd2b974f21c110d7d14b9eb9">7df5041</a> — Merge automatic-cloud-sync into next and bump platform to v1.1.0</li></ol>
+</details>
+
 ## v1.0.0
 
 <small data-utc="2026-12-10T22:51:55Z">December 10, 2026 at 3:51 PM MST</small>
