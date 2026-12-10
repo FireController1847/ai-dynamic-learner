@@ -1,3 +1,16 @@
+## v1.2.0
+
+<small data-utc="2026-12-10T23:17:06Z">December 10, 2026 at 4:17 PM MST</small>
+
+- **Privacy:** Added a dedicated Account and data section with direct workspace backup downloads.
+- **Data management:** Added confirmed deletion of cloud and current-device workspace data while retaining the account and disabling automatic sync.
+- **Account security:** Added permanent account deletion with a time-limited email confirmation code or current password, including revocation of account sessions.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/fdc01b019697345af1502baab1028b02cfd5c201">fdc01b0</a> — Add confirmed account and workspace deletion with reset safeguards</li></ol>
+</details>
+
 ## v1.1.0
 
 <small data-utc="2026-12-10T23:12:18Z">December 10, 2026 at 4:12 PM MST</small>
