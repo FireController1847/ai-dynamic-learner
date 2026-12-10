@@ -18,14 +18,8 @@ export interface HomeFolderDefinition {
   description: string;
 }
 
-export const homeFolderDefinitions = [
-  {
-    id: 'formal-languages',
-    group: 'tools',
-    label: 'Formal Languages',
-    description: 'Explore formal languages and automata.',
-  },
-] as const satisfies readonly HomeFolderDefinition[];
+// Register production folders here when they have applications to organize.
+export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [];
 
 export type HomeFolderId = typeof homeFolderDefinitions[number]['id'];
 
