@@ -301,7 +301,7 @@ export const ProfilePage = defineComponent({
               })),
               h('h3', 'Cloud sync'),
               sync.status.value === 'synced' ? null : h('button', { type: 'button', class: 'quiet-button profile-cloud-sync-action',
-                disabled: ['loading', 'checking', 'syncing', 'conflict', 'off'].includes(sync.status.value) ||
+                disabled: !sync.online.value || ['loading', 'checking', 'syncing', 'conflict', 'off'].includes(sync.status.value) ||
                   sync.cooldownSeconds.value > 0,
                 title: sync.cooldownSeconds.value > 0
                   ? 'Synchronization available in ' + sync.cooldownSeconds.value + ' seconds'
@@ -309,7 +309,8 @@ export const ProfilePage = defineComponent({
                 onClick: () => { void sync.sync(); },
               }, sync.cooldownSeconds.value > 0 ? 'Sync (' + sync.cooldownSeconds.value + 's)' : 'Sync'),
             ]),
-            h('p', { role: 'status' }, sync.message.value),
+            h('p', { role: 'status' }, sync.online.value ? sync.message.value :
+              'Offline. Changes remain saved on this device and linked workspaces resume syncing when online.'),
           ]),
           props.session.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
             props.session.notice.value) : null,

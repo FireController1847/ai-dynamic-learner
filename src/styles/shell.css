@@ -28,6 +28,9 @@
 .app-header-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .app-header-action { border-color: transparent; background: transparent; font-weight: 500; }
 .profile-trigger { flex: 0 0 auto; }
+.cloud-sync-trigger { flex: 0 0 var(--control-height); width: var(--control-height); min-width: var(--control-height); padding-inline: 0; justify-content: center; }
+.cloud-sync-trigger--busy .ui-icon { animation: profile-session-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .cloud-sync-trigger--busy .ui-icon { animation: none; } }
 .profile-trigger .ui-icon { flex-shrink: 0; }
 .profile-trigger-labels { display: grid; }
 .profile-trigger-labels > span { grid-area: 1 / 1; white-space: nowrap; }

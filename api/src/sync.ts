@@ -25,6 +25,10 @@ function uploadId(value: unknown): string {
 async function accountId(request: Request, env: RuntimeEnv): Promise<string> {
   const session = await activeSession(env, request);
   if (!session) throw new ApiError(401, 'Sign in to synchronize your workspace.');
+  const expected = new URL(request.url).searchParams.get('account');
+  if (expected !== null && expected !== session.account.id) {
+    throw new ApiError(403, 'The signed-in account changed. Sign in again before synchronizing.');
+  }
   return session.account.id;
 }
 type Head = {
@@ -44,14 +48,14 @@ export async function syncGetManifest(request: Request, env: RuntimeEnv): Promis
   const account = await accountId(request, env);
   const current = await head(env, account);
   if (!current.upload_id) {
-    return respond({ revision: current.revision, uploadId: null, chunks: 0, units: 0, digest: null,
+    return respond({ accountId: account, revision: current.revision, uploadId: null, chunks: 0, units: 0, digest: null,
       updatedAt: current.updated_at });
   }
   const upload = await db(env).prepare(
     'SELECT chunk_count,total_units,digest FROM cloud_sync_uploads WHERE id=? AND account_id=?'
   ).bind(current.upload_id, account).first<{ chunk_count: number; total_units: number; digest: string }>();
   if (!upload) throw new ApiError(503, 'The published cloud workspace is missing.');
-  return respond({ revision: current.revision, uploadId: current.upload_id,
+  return respond({ accountId: account, revision: current.revision, uploadId: current.upload_id,
     chunks: upload.chunk_count, units: upload.total_units, digest: upload.digest, updatedAt: current.updated_at });
 }
 export async function syncGetChunk(request: Request, env: RuntimeEnv): Promise<Response> {
