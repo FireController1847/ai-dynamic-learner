@@ -6,9 +6,11 @@
 - **Conflict handling:** Overlapping statistics changes favor the cloud copy rather than requiring a workspace conflict decision. Learning-content conflicts retain existing safeguards.
 - **Navigation:** Home and Profile only resume an already deferred cloud pull; navigating between pages does not initiate a new check.
 
+- **Interface:** Added a prominent warning on Profile while synchronization is active, reminding users not to navigate away or close their browser.
+
 <details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ea5b6bafe56b8afc2f0903995b20c419411adba9">ea5b6ba</a> — Prevent passive navigation from scheduling cloud sync and resolve statistics conflicts</li></ol>
+<summary>View 3 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ea5b6bafe56b8afc2f0903995b20c419411adba9">ea5b6ba</a> — Prevent passive navigation from scheduling cloud sync and resolve statistics conflicts</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/286aa222ed21151771eba86f640b6817114b28fd">286aa22</a> — Finalize v1.1.2 statistics reconciliation and release notes</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/04185d70c0dd8b4b95fdef567a2e67161fe67a48">04185d7</a> — Warn users not to leave Profile during active synchronization</li></ol>
 </details>
 
 ## v1.1.1
