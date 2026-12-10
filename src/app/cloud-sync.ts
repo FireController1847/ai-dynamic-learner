@@ -4,8 +4,9 @@ import { AUTO_SYNC_DELAY, automaticSyncAvailable, nextRemoteCheckAt, nextUploadA
   recordRemoteCheck, recordUploadAttempt, withSyncLock } from './cloud-sync-schedule.ts';
 import type { AccountSessionController } from './auth-session.ts';
 import { parseWorkspace } from './workspace-format.ts';
+import { learningContentEquals } from './data/cloud-preferences.ts';
 import type { WorkspaceController } from './workspace.ts';
-import { clearRecordIndexes, downloadRecords, legacyRecordDigest, mergeDisjointRecords, recordWorkspaceDigest, rememberRecordBase, uploadRecords } from './cloud-sync-records.ts';
+import { clearRecordIndexes, downloadRecords, legacyRecordDigest, mergeDisjointRecords, recordActivityDigest, recordWorkspaceDigest, rememberRecordBase, uploadRecords } from './cloud-sync-records.ts';
 
 // Snapshots are immutable after publication. The server advances a per-account
 // revision with CAS; a conflicting device never silently overwrites another.
@@ -31,7 +32,7 @@ type RemoteManifest = {
   digest: string | null;
   updatedAt: number;
 };
-type LocalLink = { remoteRevision: number; digest: string; protocol?: number; contentDigest?: string };
+type LocalLink = { remoteRevision: number; digest: string; protocol?: number; contentDigest?: string; activityDigest?: string };
 const linkContent = (link:LocalLink) => link.contentDigest ?? link.digest;
 type SavedSnapshot = {
   json: string; workspaceId: string; authoredRevision: number; commitSequence: number
@@ -56,7 +57,7 @@ function readLink(accountId: string, workspaceId: string): LocalLink | null {
     if (typeof value.remoteRevision !== 'number' ||
       !Number.isSafeInteger(value.remoteRevision) || value.remoteRevision < 1 ||
       !validDigest(value.digest)) return null;
-    return { remoteRevision: value.remoteRevision, digest: value.digest, protocol: value.protocol === 2 ? 2 : 1, contentDigest: validDigest(value.contentDigest) ? value.contentDigest : undefined };
+    return { remoteRevision: value.remoteRevision, digest: value.digest, protocol: value.protocol === 2 ? 2 : 1, contentDigest: validDigest(value.contentDigest) ? value.contentDigest : undefined, activityDigest: validDigest(value.activityDigest) ? value.activityDigest : undefined };
   } catch { return null; }
 }
 function writeLink(accountId: string, workspaceId: string, link: LocalLink): void {
@@ -80,6 +81,7 @@ function emptyLearningData(text: string): boolean {
   if (Object.values(data.features).some(feature => feature.items.length > 0)) return false;
   return !data.statistics || Object.keys(data.statistics.apps).length === 0;
 }
+function activityDigest(text:string,protocol=1):Promise<string> { return protocol===2?recordActivityDigest(text):digest(text,protocol); }
 async function digest(text: string, protocol = 1): Promise<string> {
   if (protocol === 2) return recordWorkspaceDigest(text);
   const bytes = new TextEncoder().encode(text);
@@ -204,7 +206,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   let preferenceEpoch = 0;
   let cachedManifest: RemoteManifest | null = null;
   let conflictManifest: RemoteManifest | null = null;
-  let baseline: (SavedSnapshot & { digest: string; viewRevision: number }) | null = null;
+  let baseline: (SavedSnapshot & { digest: string; activity: string; viewRevision: number }) | null = null;
   let activeAccount: string | null = null;
   let initialLoadStarted = false;
   let generation = 0;
@@ -274,8 +276,8 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     catch { /* Still enforce cooldown in memory. */ }
     updateCooldown();
   }
-  function updateBaseline(snapshot: SavedSnapshot, fingerprint: string): void {
-    baseline = { ...snapshot, digest: fingerprint, viewRevision: workspace.revision.value };
+  function updateBaseline(snapshot: SavedSnapshot, fingerprint: string, activity: string): void {
+    baseline = { ...snapshot, digest: fingerprint, activity, viewRevision: workspace.revision.value };
   }
   function noTransfer(messageText: string): void {
     handoffRequired.value = false;
@@ -286,19 +288,22 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     lastSyncedAt.value = new Date().toISOString();
     message.value = messageText;
   }
-  function recordSynced(id: string, snapshot: SavedSnapshot, fingerprint: string,
-    manifest: RemoteManifest, messageText: string, contentDigest = manifest.digest ?? fingerprint): void {
+  async function recordSynced(id: string, snapshot: SavedSnapshot, fingerprint: string,
+    manifest: RemoteManifest, messageText: string, contentDigest = manifest.digest ?? fingerprint, remoteActivity?:string): Promise<void> {
+    const activity=await activityDigest(snapshot.json,manifest.protocol);
+    const linkedActivity=remoteActivity??activity;
+    ensureStillSignedIn(id);
     if (manifest.revision < 1) throw new Error('The cloud workspace does not have a published revision.');
     // The link represents the published remote content, not edits that may
     // have arrived immediately after a local pull/merge completed.
     const linkedDigest=manifest.protocol===2?manifest.digest!:fingerprint;
-    writeLink(id, snapshot.workspaceId, { remoteRevision: manifest.revision, digest: linkedDigest, protocol: manifest.protocol === 2 ? 2 : 1, contentDigest });
+    writeLink(id, snapshot.workspaceId, { remoteRevision: manifest.revision, digest: linkedDigest, protocol: manifest.protocol === 2 ? 2 : 1, contentDigest, activityDigest:linkedActivity });
     clearPending(id);
     session.autoSyncAccountId.value = null;
     cachedManifest = manifest;
-    updateBaseline(snapshot, fingerprint);
+    updateBaseline(snapshot, fingerprint, activity);
     noTransfer(messageText);
-    if(manifest.protocol===2&&fingerprint!==contentDigest) {
+    if(manifest.protocol===2&&activity!==linkedActivity) {
       status.value='pending';
       message.value='Cloud changes loaded. New local changes are waiting to synchronize.';
     }
@@ -334,11 +339,11 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     } else if (cloud.revision === 0) {
       status.value = 'pending';
       message.value = 'No cloud workspace yet. Press Sync to upload this device’s data.';
-    } else if (baseline.digest === cloud.digest || (link?.remoteRevision===cloud.revision && link.digest===cloud.digest && baseline.digest===linkContent(link))) {
+    } else if (baseline.digest === cloud.digest || (link?.remoteRevision===cloud.revision && link.digest===cloud.digest && baseline.activity===(link.activityDigest??linkContent(link)))) {
       status.value = 'synced';
       message.value = 'Workspace matched the cloud at the last check.';
     } else if (!link || link.remoteRevision !== cloud.revision ||
-               linkContent(link) !== baseline.digest) {
+               (link.activityDigest??linkContent(link)) !== baseline.activity) {
       status.value = 'pending';
       message.value = remoteDeferred
         ? 'Cloud changes are available. Sync now or return Home to load them automatically.'
@@ -364,15 +369,16 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       ensureStillSignedIn(id);
       const local = await workspace.cloudSnapshot();
       const fingerprint = await digest(local.json, remote.protocol);
+      const activity=await activityDigest(local.json,remote.protocol);
       if (current !== generation) return;
       ensureStillSignedIn(id);
       cachedManifest = remote;
-      const linked = await verifiedLink(id,local,remote,fingerprint);
+      const linked = await verifiedLink(id,local,remote,fingerprint,activity);
       ensureStillSignedIn(id);
-      updateBaseline(local, fingerprint);
+      updateBaseline(local, fingerprint,activity);
       status.value = 'pending';
-      if (remote.revision > 0 && (remote.digest === fingerprint || (linked?.remoteRevision===remote.revision && linked.digest===remote.digest && linkContent(linked)===fingerprint))) {
-        recordSynced(id, local, fingerprint, remote, 'Workspace matched the cloud.', fingerprint);
+      if (remote.revision > 0 && (remote.digest === fingerprint || (linked?.remoteRevision===remote.revision && linked.digest===remote.digest && (linked.activityDigest===activity||linkContent(linked)===fingerprint)))) {
+        await recordSynced(id, local, fingerprint, remote, 'Workspace matched the cloud.', linked?.digest===remote.digest?linkContent(linked):fingerprint,activity);
       } else {
         updatePassiveStatus();
         if (readLink(id, local.workspaceId)) checkRequested = true;
@@ -457,10 +463,10 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       digest: 'digest' in result ? result.digest as string : fingerprint, updatedAt: Math.floor(Date.now()/1000),
     };
     fingerprint = published.digest!;
-    recordSynced(id, local, fingerprint, published, 'Workspace uploaded. Cloud sync is up to date as of this check.');
+    await recordSynced(id, local, fingerprint, published, 'Workspace uploaded. Cloud sync is up to date as of this check.');
   }
   async function downloadSnapshot(id: string, local: SavedSnapshot,
-    remote: RemoteManifest, localFingerprint: string, automatic = false): Promise<void> {
+    remote: RemoteManifest, localFingerprint: string, automatic = false, verifiedJson?:string): Promise<void> {
     status.value = 'syncing';
     message.value = 'Downloading cloud workspace…';
     const link = readLink(id,local.workspaceId);
@@ -468,13 +474,13 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       ensureStillSignedIn(id);
       if (automatic && !automaticEnabled.value) throw new Error('Automatic synchronization is disabled.');
     };
-    const json = remote.protocol === 2
+    const json = verifiedJson ?? (remote.protocol === 2
       ? await downloadRecords(id,remote,automatic,guard,
         link?.protocol === 2 && linkContent(link) === localFingerprint
           ? {json:local.json,revision:link.remoteRevision,digest:link.digest} : undefined)
       : await download(id,remote,done=>{
         message.value = 'Downloading cloud workspace ('+done+'/'+remote.chunks+' parts)…';
-      },guard);
+      },guard));
     ensureStillSignedIn(id);
     // After downloading, recheck the live head before local replacement.
     const latest = await readManifest(id);
@@ -486,7 +492,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     }
     const current = await workspace.cloudSnapshot();
     if (current.workspaceId !== local.workspaceId ||
-        (await digest(current.json, remote.protocol)) !== localFingerprint) {
+        (await activityDigest(current.json, remote.protocol)) !== (await activityDigest(local.json,remote.protocol))) {
       showConflict(latest, 'Local changes appeared during download. Choose which copy to keep.');
       return;
     }
@@ -495,17 +501,19 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       return;
     }
     const contentDigest=await digest(json,latest.protocol);
+    const remoteActivity=await activityDigest(json,latest.protocol);
+    const currentFingerprint=await digest(current.json,latest.protocol);
     ensureStillSignedIn(id);
-    if(contentDigest===localFingerprint) {
-      recordSynced(id,current,localFingerprint,latest,'Learning data matches the cloud. Device preferences were kept.',contentDigest);
+    if(contentDigest===currentFingerprint) {
+      await recordSynced(id,current,currentFingerprint,latest,'Learning data matches the cloud. Device preferences were kept.',contentDigest,remoteActivity);
       return;
     }
     await workspace.useCloudWorkspace(parseWorkspace(json), current, remote.protocol === 2);
     const restored = await workspace.cloudSnapshot();
     const restoredDigest = await digest(restored.json,latest.protocol);
     ensureStillSignedIn(id);
-    recordSynced(id, restored, restoredDigest, latest,
-      'Cloud workspace loaded on this device. Up to date as of this check.', contentDigest);
+    await recordSynced(id, restored, restoredDigest, latest,
+      'Cloud workspace loaded on this device. Up to date as of this check.', contentDigest,remoteActivity);
   }
   function cancelAutoTimer(): void {
     if (autoTimer !== undefined) window.clearTimeout(autoTimer);
@@ -531,7 +539,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   function autoDirty(id: string): boolean {
     if (!baseline) return false;
     const link = readLink(id, baseline.workspaceId);
-    return !!link && (isLocallyDirty() || baseline.digest !== linkContent(link));
+    return !!link && (isLocallyDirty() || baseline.activity !== (link.activityDigest??linkContent(link)));
   }
   function scheduleAuto(): void {
     cancelAutoTimer();
@@ -587,6 +595,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     if (activeAccount) void refreshPreference(activeAccount);
     scheduleAuto();
   }
+  function resumeDeferred(): void { if(remoteDeferred&&canAutoPull()) scheduleAuto(); }
   function connectionChanged(): void {
     online.value = navigator.onLine;
     if (online.value) checkSoon();
@@ -646,21 +655,24 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   }
   // Upgrade older links without interpreting a legacy wire hash as a
   // content hash. Verify the old snapshot before trusting its projection.
-  async function verifiedLink(id:string,local:SavedSnapshot,remote:RemoteManifest,fingerprint:string):Promise<LocalLink|null> {
+  async function verifiedLink(id:string,local:SavedSnapshot,remote:RemoteManifest,fingerprint:string,activity:string):Promise<LocalLink|null> {
     const link=migratedLink(id,local,remote);
-    if(!link||link.protocol!==2||remote.protocol!==2||link.contentDigest||remote.deleted)return link;
-    let content:string|undefined;
-    if(link.digest===fingerprint) content=fingerprint;
-    else if(await legacyRecordDigest(local.json)===link.digest) {
-      content=fingerprint;
+    if(!link||link.protocol!==2||remote.protocol!==2||link.activityDigest||remote.deleted)return link;
+    let content=link.contentDigest;
+    let linkedActivity:string|undefined;
+    if(link.digest===fingerprint||content===fingerprint) {
+      content=fingerprint; linkedActivity=activity;
+    } else if(await legacyRecordDigest(local.json)===link.digest) {
+      content=fingerprint; linkedActivity=activity;
       await rememberRecordBase(id,{protocol:2,revision:link.remoteRevision,digest:link.digest},local.json);
     } else if(link.remoteRevision===remote.revision&&link.digest===remote.digest) {
       const json=await downloadRecords(id,remote,false,()=>ensureStillSignedIn(id));
       content=await recordWorkspaceDigest(json);
+      linkedActivity=await activityDigest(json,2);
     }
     ensureStillSignedIn(id);
-    if(!content)return link;
-    const updated={...link,contentDigest:content};
+    if(!content||!linkedActivity)return link;
+    const updated={...link,contentDigest:content,activityDigest:linkedActivity};
     writeLink(id,local.workspaceId,updated);
     return updated;
   }
@@ -685,6 +697,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       autoPaused = retryNeeded = false;
       retryAt = 0;
     }
+    const requestedCheck=checkRequested;
     checkRequested = false;
     status.value = 'checking';
     message.value = 'Checking the latest cloud workspace…';
@@ -697,8 +710,13 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         const link=readLink(id,local.workspaceId);
         if(link?.protocol===2 && link.remoteRevision===cached.revision && link.digest===cached.digest) {
           const fingerprint=await digest(local.json,2);
+          const activity=await activityDigest(local.json,2);
           ensureStillSignedIn(id);
-          if(link.contentDigest && fingerprint!==linkContent(link)) {
+          if(automatic&&!requestedCheck&&!remoteDeferred&&link.activityDigest===activity) {
+            await recordSynced(id,local,fingerprint,cached,'No learning changes to synchronize.',linkContent(link),activity);
+            return;
+          }
+          if(!remoteDeferred&&link.activityDigest && activity!==link.activityDigest) {
             try {
               await uploadSnapshot(id,local,fingerprint,cached,automatic);
               return;
@@ -724,39 +742,45 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       }
       // For clean devices, identical manifests require no full snapshot read.
       if (automatic && baseline && !autoDirty(id) && !isLocallyDirty() &&
-          remote.accountId === id && (remote.digest === baseline.digest || (cached?.revision===remote.revision && cached.digest===remote.digest))) {
-        recordSynced(id, baseline, baseline.digest, remote, 'Workspace matched the cloud.', baseline.digest);
+          remote.accountId === id && !remoteDeferred && (remote.digest === baseline.digest || (readLink(id,baseline.workspaceId)?.remoteRevision===remote.revision && readLink(id,baseline.workspaceId)?.digest===remote.digest))) {
+        await recordSynced(id, baseline, baseline.digest, remote, 'Workspace matched the cloud.', linkContent(readLink(id,baseline.workspaceId)!),baseline.activity);
         return;
       }
       const local = await workspace.cloudSnapshot();
       let fingerprint = await digest(local.json,remote.protocol);
+      let activity=await activityDigest(local.json,remote.protocol);
       ensureStillSignedIn(id);
       // Only the verified legacy cloud copy is migrated; old local link
       // provenance can be translated on every previously linked device.
       if(!automatic&&remote.protocol===1&&typeof remote.automatic==='boolean') {
         remote=await migrateLegacy(id,remote);
         fingerprint=await digest(local.json,2);
+        activity=await activityDigest(local.json,2);
       }
-      const linked=await verifiedLink(id,local,remote,fingerprint);
+      const linked=await verifiedLink(id,local,remote,fingerprint,activity);
       if (automatic && (!linked || linked.protocol !== 2 || remote.accountId !== id)) {
-        updateBaseline(local, fingerprint);
+        updateBaseline(local, fingerprint,activity);
         status.value = 'pending';
         message.value = 'Press Sync to link this workspace to your account.';
         return;
       }
-      updateBaseline(local, fingerprint);
+      updateBaseline(local, fingerprint,activity);
       // An unlinked device may already have identical learning content, with
       // only old cloud UI preferences differing. Verify before showing conflict.
       if(!linked && !automatic && remote.protocol===2 && remote.revision>0 && !remote.deleted && remote.digest!==fingerprint && !emptyLearningData(local.json)) {
         const json=await downloadRecords(id,remote,false,()=>ensureStillSignedIn(id));
-        if(await recordWorkspaceDigest(json)===fingerprint) {
-          ensureStillSignedIn(id);
-          recordSynced(id,local,fingerprint,remote,'Learning data matches the cloud. Device preferences were kept.',fingerprint);
+        if(learningContentEquals(parseWorkspace(local.json),parseWorkspace(json))) {
+          await downloadSnapshot(id,local,remote,fingerprint,false,json);
           return;
         }
       }
       if (remote.revision > 0 && (remote.digest === fingerprint || (linked?.remoteRevision===remote.revision && linked.digest===remote.digest && linkContent(linked)===fingerprint))) {
-        recordSynced(id, local, fingerprint, remote, 'No changes needed. Checked just now.', fingerprint);
+        await recordSynced(id, local, fingerprint, remote, 'No changes needed. Checked just now.', fingerprint);
+      } else if(remote.protocol===2&&!remote.deleted&&linked?.remoteRevision===remote.revision&&linked.digest===remote.digest&&linked.activityDigest===activity) {
+        // Only passive statistics differ. A manual check adopts cloud counters;
+        // a background check of an unchanged head need not fetch or write them.
+        if(automatic) await recordSynced(id,local,fingerprint,remote,'Learning data matches the cloud.',linkContent(linked),activity);
+        else await downloadSnapshot(id,local,remote,fingerprint,false);
       } else if (remote.deleted || remote.revision === 0 || (linked && linked.remoteRevision === remote.revision &&
           linked.digest === remote.digest)) {
         if (automatic && !dirtyDue) dirtyDue = Date.now() + AUTO_SYNC_DELAY;
@@ -767,7 +791,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         }
         await uploadSnapshot(id, local, fingerprint, remote, automatic);
       } else if ((linked && remote.revision > linked.remoteRevision &&
-                  fingerprint === linkContent(linked)) ||
+                  (linked.activityDigest===activity||fingerprint === linkContent(linked))) ||
                 (!linked && emptyLearningData(local.json))) {
         if (automatic && !canAutoPull()) deferRemote();
         else await downloadSnapshot(id, local, remote, fingerprint, automatic);
@@ -787,11 +811,16 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
             protocol:2,revision:linked.remoteRevision,digest:linked.digest,contentDigest:linkContent(linked),
           },remote,automatic,guard) : null;
           if(merged===null) {
-            showConflict(remote,'Both workspaces changed the same record or incompatible structure. Choose which copy to keep.');
+            // A missing merge base or incompatible statistics rows must not
+            // turn identical learning data into a whole-workspace conflict.
+            const json=await downloadRecords(id,remote,automatic,guard);
+            if(learningContentEquals(parseWorkspace(local.json),parseWorkspace(json))) {
+              await downloadSnapshot(id,local,remote,fingerprint,automatic,json);
+            } else showConflict(remote,'Both workspaces changed the same record or incompatible structure. Choose which copy to keep.');
           } else {
             guard();
             const current=await workspace.cloudSnapshot();
-            if(current.workspaceId!==local.workspaceId||await digest(current.json,2)!==fingerprint) {
+            if(current.workspaceId!==local.workspaceId||await activityDigest(current.json,2)!==activity) {
               showConflict(remote,'Local changes appeared while merging. Choose which copy to keep.');
             } else {
               // Apply the validated union locally first with a durable CAS.
@@ -802,8 +831,8 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
               const mergedDigest=await digest(installed.json,2);
               ensureStillSignedIn(id);
               writeLink(id,installed.workspaceId,{protocol:2,remoteRevision:remote.revision,digest:remote.digest!,contentDigest:merged.contentDigest});
-              updateBaseline(installed,mergedDigest);
-              if(mergedDigest===merged.contentDigest) recordSynced(id,installed,mergedDigest,remote,'Independent changes merged.',merged.contentDigest);
+              updateBaseline(installed,mergedDigest,await activityDigest(installed.json,2));
+              if(mergedDigest===merged.contentDigest) await recordSynced(id,installed,mergedDigest,remote,'Independent changes merged.',merged.contentDigest);
               else await uploadSnapshot(id,installed,mergedDigest,remote,automatic);
             }
           }
@@ -866,7 +895,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         return;
       }
       if (latest.revision > 0 && latest.digest === fingerprint) {
-        recordSynced(id, local, fingerprint, latest, 'Both copies match. No upload needed.');
+        await recordSynced(id, local, fingerprint, latest, 'Both copies match. No upload needed.');
         return;
       }
       const converted=await migrateLegacy(id,latest);
@@ -922,8 +951,8 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       const restored = await workspace.cloudSnapshot();
       const restoredDigest = await digest(restored.json,afterDownload.protocol);
       ensureStillSignedIn(id);
-      recordSynced(id, restored, restoredDigest, afterDownload,
-        'Cloud workspace loaded on this device. Up to date as of this check.', await digest(json,afterDownload.protocol));
+      await recordSynced(id, restored, restoredDigest, afterDownload,
+        'Cloud workspace loaded on this device. Up to date as of this check.', await digest(json,afterDownload.protocol),await activityDigest(json,afterDownload.protocol));
     } catch (cause) {
       if (id === accountId()) {
         status.value = localReplaced ? 'error' : 'conflict';
@@ -1044,7 +1073,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     if (cooldownTimer !== undefined) clearInterval(cooldownTimer);
   });
   return {
-    status, message, lastSyncedAt, handoffRequired, cooldownSeconds, online, checkSoon,
+    status, message, lastSyncedAt, handoffRequired, cooldownSeconds, online, checkSoon, resumeDeferred,
     automaticEnabled, settingsAvailable, settingsBusy, settingsError, setAutomatic,
     sync, downloadLocal, keepLocalWorkspace, useCloudWorkspace, eraseAccountData,
   };

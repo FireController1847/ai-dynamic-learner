@@ -197,7 +197,7 @@ const App = defineComponent({
     const isHome = computed(() => currentPath.value === '/' || activeFolder.value !== undefined);
     watch(currentPath, path => {
       safePullRoute = isHome.value || path === '/profile/';
-      if (safePullRoute) cloudSync.checkSoon();
+      if (safePullRoute) cloudSync.resumeDeferred();
     }, { immediate: true });
     const syncIndicator = computed(() => {
       const status = cloudSync.status.value;

@@ -1,6 +1,6 @@
 import { accountApiRequest } from './auth-provider.ts';
 import { parseWorkspace } from './workspace-format.ts';
-import { cloudRecordValue, cloudWorkspace } from './data/cloud-preferences.ts';
+import { activityRepresentation, cloudRecordValue, cloudWorkspace } from './data/cloud-preferences.ts';
 import { workspaceRows, hydrateWorkspace, WORKSPACE_RECORD_STORES } from './data/workspace-mapping.ts';
 import type { DataStoreName, IndexedRow } from '../core/data/indexeddb.ts';
 
@@ -28,6 +28,7 @@ export async function sha256(text: string): Promise<string> {
   const result = await crypto.subtle.digest('SHA-256',bytes);
   return [...new Uint8Array(result)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
 }
+export function recordActivityDigest(json:string):Promise<string> { return sha256(activityRepresentation(parseWorkspace(json))); }
 export async function recordWorkspaceDigest(json: string): Promise<string> {
   return indexDigest(indexOf(await encode(json)));
 }
@@ -334,7 +335,10 @@ export async function mergeDisjointRecords(account:string,localJson:string,base:
     }
     const next=projected?.digest??null;
     if(next===before)return;
-    if(localDigest!==before&&localDigest!==next){overlap=true;return;}
+    // Statistics are advisory; the server wins overlapping statistics rows.
+    // All learning records retain the ordinary three-way conflict check.
+    const statistics=(JSON.parse(row.key) as string[])[0]?.startsWith('statistics');
+    if(localDigest!==before&&localDigest!==next&&!statistics){overlap=true;return;}
     if(!projected) local.delete(row.key);
     else local.set(row.key,projected);
   });

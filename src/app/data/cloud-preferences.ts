@@ -41,8 +41,38 @@ function ordered(value:unknown):unknown {
   if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,item])=>[key,ordered(item)]));
   return value;
 }
+// Visits and their timestamps are passive. Keep them in the actual records
+// and backups, but never let them make a workspace dirty by themselves.
+export function meaningfulCounts(value:unknown):Fields {
+  if(!value||typeof value!=='object')return {};
+  return Object.fromEntries(Object.entries(value).filter(([key,count])=>key!=='views'&&typeof count==='number'&&count!==0));
+}
+export function cloudChangeEquals(store:DataStoreName, before:Fields|undefined, after:Fields|undefined):boolean {
+  if(store==='statisticsMeta')return true;
+  if(store==='statisticsApps'||store==='statisticsEntries')
+    return JSON.stringify(ordered(meaningfulCounts(before?.counts)))===JSON.stringify(ordered(meaningfulCounts(after?.counts)));
+  if(!before||!after)return before===after;
+  return JSON.stringify(ordered(cloudRecordValue(store,before)))===JSON.stringify(ordered(cloudRecordValue(store,after)));
+}
+export function activityRepresentation(workspace:Workspace):string {
+  const copy=cloudWorkspace(workspace);
+  const statistics=copy.statistics;
+  const apps=Object.fromEntries(Object.entries(statistics?.apps??{}).flatMap(([app,record])=>{
+    if(!record)return [];
+    const counts=meaningfulCounts(record.counts);
+    const entries=Object.fromEntries(Object.entries(record.entries).flatMap(([id,entry])=>{
+      const counts=meaningfulCounts(entry.counts);
+      return Object.keys(counts).length?[[id,counts]]:[];
+    }));
+    return Object.keys(counts).length||Object.keys(entries).length?[[app,{counts,entries}]]:[];
+  }));
+  return JSON.stringify(ordered({features:copy.features,statistics:apps}));
+}
 export function cloudContentEquals(a:Workspace,b:Workspace):boolean {
-  return JSON.stringify(ordered(cloudWorkspace(a)))===JSON.stringify(ordered(cloudWorkspace(b)));
+  return activityRepresentation(a)===activityRepresentation(b);
+}
+export function learningContentEquals(a:Workspace,b:Workspace):boolean {
+  return JSON.stringify(ordered(cloudWorkspace(a).features))===JSON.stringify(ordered(cloudWorkspace(b).features));
 }
 export function preserveDevicePreferences(incoming: Workspace, local: Workspace): Workspace {
   const copy = cloudWorkspace(incoming);

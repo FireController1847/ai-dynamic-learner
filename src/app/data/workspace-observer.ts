@@ -1,7 +1,7 @@
 import { nextTick, toRaw, watch, watchEffect, type Ref, type WatchStopHandle } from 'vue';
 import type { Workspace } from '../workspace-format.ts';
 import { workspaceRows } from './workspace-mapping.ts';
-import { cloudRecordValue } from './cloud-preferences.ts';
+import { cloudChangeEquals } from './cloud-preferences.ts';
 import { WorkspaceDataApi } from './data-api.ts';
 import { TASK_CATEGORIES } from '../../features/solve-it-grid/task-model.ts';
 import { rowIsUnknown } from './workspace-compatibility.ts';
@@ -138,12 +138,11 @@ export async function observeWorkspace(
       return JSON.stringify(withoutSelection(asObject(JSON.parse(previous.serialized)))) !==
         JSON.stringify(withoutSelection(op.value));
     });
-    const cloudChange = operations.some(op => {
-      if (op.type !== 'put' || (op.store !== 'featureState' && op.store !== 'wordSearches')) return true;
-      const previous = known.get(token(op.store,op.key));
-      if (!previous) return true;
-      return JSON.stringify(cloudRecordValue(op.store,asObject(JSON.parse(previous.serialized)))) !==
-        JSON.stringify(cloudRecordValue(op.store,op.value));
+    const cloudChange = touched.some(change => {
+      const previous=known.get(change.id);
+      return !cloudChangeEquals(change.op.store,
+        previous?asObject(JSON.parse(previous.serialized)):undefined,
+        change.next===null?undefined:asObject(JSON.parse(change.next)));
     });
     const commit = await api.commit(operations, [...new Set(operations.map(op => op.store))], authored && contentChange);
     for (const change of touched) {
