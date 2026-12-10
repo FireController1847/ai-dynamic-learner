@@ -22,7 +22,7 @@ function uploadId(value: unknown): string {
   }
   return value;
 }
-async function accountId(request: Request, env: RuntimeEnv): Promise<string> {
+export async function syncAccountId(request: Request, env: RuntimeEnv): Promise<string> {
   const session = await activeSession(env, request);
   if (!session) throw new ApiError(401, 'Sign in to synchronize your workspace.');
   const expected = new URL(request.url).searchParams.get('account');
@@ -45,7 +45,10 @@ async function head(env: RuntimeEnv, account: string): Promise<Head> {
   return found ?? { revision: 0, upload_id: null, updated_at: 0 };
 }
 export async function syncGetManifest(request: Request, env: RuntimeEnv): Promise<Response> {
-  const account = await accountId(request, env);
+  const account = await syncAccountId(request, env);
+  if (await db(env).prepare('SELECT 1 FROM cloud_record_heads WHERE account_id=?').bind(account).first()) {
+    throw new ApiError(409, 'Cloud synchronization was upgraded. Reload Dynamic Learner to continue.');
+  }
   const current = await head(env, account);
   if (!current.upload_id) {
     return respond({ accountId: account, revision: current.revision, uploadId: null, chunks: 0, units: 0, digest: null,
@@ -59,7 +62,7 @@ export async function syncGetManifest(request: Request, env: RuntimeEnv): Promis
     chunks: upload.chunk_count, units: upload.total_units, digest: upload.digest, updatedAt: current.updated_at });
 }
 export async function syncGetChunk(request: Request, env: RuntimeEnv): Promise<Response> {
-  const account = await accountId(request, env);
+  const account = await syncAccountId(request, env);
   const url = new URL(request.url);
   const id = uploadId(url.searchParams.get('id'));
   const index = integer(Number(url.searchParams.get('index')), 0, MAX_CHUNKS - 1);
@@ -79,7 +82,10 @@ export async function syncGetChunk(request: Request, env: RuntimeEnv): Promise<R
   return respond({ data: chunk.data });
 }
 export async function syncStart(request: Request, env: RuntimeEnv): Promise<Response> {
-  const account = await accountId(request, env);
+  const account = await syncAccountId(request, env);
+  if (await db(env).prepare('SELECT 1 FROM cloud_record_heads WHERE account_id=?').bind(account).first()) {
+    throw new ApiError(409, 'Cloud synchronization was upgraded. Reload Dynamic Learner to continue.');
+  }
   const input = await readJson(request);
   const expected = integer(input.expectedRevision, 0, Number.MAX_SAFE_INTEGER - 1);
   const chunks = integer(input.chunks, 1, MAX_CHUNKS);
@@ -104,7 +110,7 @@ export async function syncStart(request: Request, env: RuntimeEnv): Promise<Resp
   return respond({ uploadId: id }, 201);
 }
 export async function syncChunk(request: Request, env: RuntimeEnv): Promise<Response> {
-  const account = await accountId(request, env);
+  const account = await syncAccountId(request, env);
   const input = await readJson(request, 512 * 1024);
   const id = uploadId(input.uploadId);
   const index = integer(input.index, 0, MAX_CHUNKS - 1);
@@ -128,7 +134,10 @@ export async function syncChunk(request: Request, env: RuntimeEnv): Promise<Resp
   return respond({ stored: true });
 }
 export async function syncPublish(request: Request, env: RuntimeEnv): Promise<Response> {
-  const account = await accountId(request, env);
+  const account = await syncAccountId(request, env);
+  if (await db(env).prepare('SELECT 1 FROM cloud_record_heads WHERE account_id=?').bind(account).first()) {
+    throw new ApiError(409, 'Cloud synchronization was upgraded. Reload Dynamic Learner to continue.');
+  }
   const input = await readJson(request);
   const id = uploadId(input.uploadId);
   const upload = await db(env).prepare(

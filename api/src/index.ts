@@ -4,6 +4,7 @@ import { completeReset, currentSession, register, requestReset, resendVerificati
 import { oauthCallback, oauthStart } from './auth/oauth';
 import { configuredEmail } from './auth/mail';
 import { syncGetManifest, syncGetChunk, syncStart, syncChunk, syncPublish } from './sync';
+import { recordSyncManifest, recordSyncSettings, recordSyncPage, recordSyncStage, recordSyncCommit } from './record-sync';
 import { getAccountProfile, saveAccountProfile } from './account-profile';
 import type { RuntimeEnv, SocialProvider } from './auth/types';
 
@@ -27,6 +28,21 @@ async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
       google: ready && !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
       microsoft: ready && !!(env.MICROSOFT_CLIENT_ID && env.MICROSOFT_CLIENT_SECRET),
     });
+  }
+  if (path === '/v2/sync' || path.startsWith('/v2/sync/')) {
+    assertConfigured(env);
+    if (request.method === 'GET') {
+      if (path === '/v2/sync/manifest') return recordSyncManifest(request, env);
+      if (path === '/v2/sync/records') return recordSyncPage(request, env);
+      if (path === '/v2/sync/settings') return recordSyncSettings(request, env);
+    }
+    if (request.method === 'POST') {
+      requireOrigin(request, env);
+      if (path === '/v2/sync/settings') return recordSyncSettings(request, env);
+      if (path === '/v2/sync/stage') return recordSyncStage(request, env);
+      if (path === '/v2/sync') return recordSyncCommit(request, env);
+    }
+    return respond({ error: 'Not found.' }, 404);
   }
   if (path.startsWith('/v1/sync/')) {
     assertConfigured(env);
