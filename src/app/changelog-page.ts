@@ -5,9 +5,12 @@ import { Icon } from '../components/icon.ts';
 import { pageHref } from './navigation.ts';
 
 // Static release notes are not learning features or workspace records.
-const tabs = featureDefinitions
-  .filter(feature => !feature.hidden)
-  .map(feature => ({ id: feature.id, label: feature.label }));
+const tabs = [
+  { id: 'overall', label: 'Overall' },
+  ...featureDefinitions
+    .filter(feature => !feature.hidden)
+    .map(feature => ({ id: feature.id, label: feature.label })),
+];
 
 interface VersionedRelease {
   version: string;
@@ -111,7 +114,7 @@ export const ChangelogPage = defineComponent({
         h('h2', 'Development changelogs'),
         h('p', 'Updates and improvements across Dynamic Learner.'),
       ]),
-      h('div', { class: 'changelog-tabs', role: 'tablist', 'aria-label': 'Choose an app' },
+      h('div', { class: 'changelog-tabs', role: 'tablist', 'aria-label': 'Choose a changelog' },
         tabs.map((tab, index) => h('button', {
           key: tab.id,
           id: 'changelog-tab-' + tab.id,

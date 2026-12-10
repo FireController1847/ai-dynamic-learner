@@ -450,9 +450,9 @@ const App = defineComponent({
         apps: features.flatMap(feature => feature.id === 'solve-it-grid' ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
         onClose: () => { statisticsOpen.value = false; },
       }) : null,
-      activeFeature.value ? h('span', {
+      activeFeature.value || isHome.value ? h('span', {
         class: 'app-version',
-      }, `v${activeFeature.value.version}`) : null,
+      }, `v${activeFeature.value?.version ?? appConfig.version}`) : null,
     ]);
   },
 });
