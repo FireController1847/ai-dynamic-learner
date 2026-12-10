@@ -6,7 +6,7 @@ Cloudflare Worker for authenticated Dynamic Learner accounts and **cloud synchro
 
 The v2 protocol stores logical IndexedDB records in D1 and transfers only changed records and deletion tombstones. The account-level automatic synchronization preference defaults to disabled; first-time linking and migration from legacy snapshots require manual Sync. Existing cloud data is retained during the additive migration; a verified legacy snapshot is converted and published atomically on the first manual synchronization. Older clients cannot publish a v1 revision after conversion.
 
-See [record-based synchronization](../docs/cloud-sync.md) for architecture, limits and verification requirements. Apply migration `0004_record_cloud_sync.sql` locally and verify it before any remote rollout. The Worker and frontend deployments are independent; the production migration and deployment must be performed explicitly by the account owner. This is account-authenticated D1 storage, not end-to-end encryption.
+See [record-based synchronization](../docs/cloud-sync.md) for architecture, limits and verification requirements. Apply migrations `0004_record_cloud_sync.sql` and `0005_record_sync_provenance.sql` locally and verify it before any remote rollout. The Worker and frontend deployments are independent; the production migration and deployment must be performed explicitly by the account owner. This is account-authenticated D1 storage, not end-to-end encryption.
 
 ## Local development: one command
 

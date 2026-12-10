@@ -1,4 +1,4 @@
-import { ApiError, apiOrigin, assertConfigured, frontendOrigin, requireOrigin, respond, withCors } from './auth/http';
+import { ApiError, apiOrigin, assertConfigured, frontendOrigin, localApi, requireOrigin, respond, withCors } from './auth/http';
 import { completeReset, currentSession, register, requestReset, resendVerification,
   signIn, signOut, verifyEmail } from './auth/password';
 import { oauthCallback, oauthStart } from './auth/oauth';
@@ -98,7 +98,7 @@ export default {
       return withCors(request, env, result);
     } catch (error) {
       if (!(error instanceof ApiError)) {
-        console.error('Account API request failed:', error instanceof Error ? error.name : 'unknown error');
+        console.error('Account API request failed:', error instanceof Error ? (localApi(env) ? error.message : error.name) : 'unknown error');
       }
       const status = error instanceof ApiError ? error.status : 503;
       const message = error instanceof ApiError ? error.message : 'Account service temporarily unavailable.';

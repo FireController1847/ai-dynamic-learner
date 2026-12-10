@@ -11,9 +11,7 @@ CREATE TABLE cloud_record_heads (
   last_batch TEXT NOT NULL,
   write_token TEXT NOT NULL,
   updated_at INTEGER NOT NULL,
-  legacy_revision INTEGER NOT NULL DEFAULT 0,
-  legacy_digest TEXT,
-  migration_digest TEXT
+  legacy_revision INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE cloud_records (
   account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -34,7 +32,6 @@ CREATE TABLE cloud_record_stages (
   expected_revision INTEGER NOT NULL,
   digest TEXT NOT NULL,
   record_count INTEGER NOT NULL,
-  legacy_digest TEXT,
   stored_count INTEGER NOT NULL DEFAULT 0,
   automatic INTEGER NOT NULL CHECK(automatic IN (0,1)),
   created_at INTEGER NOT NULL,
