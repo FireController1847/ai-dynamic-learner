@@ -28,7 +28,7 @@ export async function sha256(text: string): Promise<string> {
   return [...new Uint8Array(result)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 export async function recordWorkspaceDigest(json: string): Promise<string> {
-  return sha256(canonical(parseWorkspace(json)));
+  return indexDigest(indexOf(await encode(json)));
 }
 async function encode(json: string): Promise<Map<string,WireRecord>> {
   const rows = workspaceRows(LOGICAL_WORKSPACE,parseWorkspace(json));
@@ -97,7 +97,7 @@ async function getIndex(account: string,head: RecordHead):Promise<Index|null> {
     return new Map(v.rows);
   }
   const memory=validate(MEMORY.get(account));
-  if(memory) return memory;
+  if(memory && await indexDigest(memory)===head.digest) return memory;
   try {
     const db=await openIndex();
     try {
@@ -106,7 +106,8 @@ async function getIndex(account: string,head: RecordHead):Promise<Index|null> {
         req.onsuccess=()=>resolve(req.result);
         req.onerror=()=>reject(req.error);
       });
-      return validate(value);
+      const saved=validate(value);
+      return saved && await indexDigest(saved)===head.digest ? saved : null;
     } finally { db.close(); }
   } catch { return null; }
 }
@@ -129,14 +130,18 @@ async function saveIndex(account:string,revision:number,digest:string,index:Inde
 function indexOf(records:Map<string,WireRecord>):Index {
   return new Map([...records].map(([key,row])=>[key,row.digest]));
 }
+function indexDigest(index:Index):Promise<string> {
+  return sha256(JSON.stringify([...index].sort(([a],[b])=>a<b?-1:a>b?1:0)));
+}
 type PageRow={key:string;revision:number;digest:string|null;data?:string|null};
 async function pages(account:string,head:RecordHead,since:number,indexOnly:boolean,automatic:boolean,
   guard:()=>void,visit:(row:PageRow)=>Promise<void>):Promise<void> {
   let cursor='';
+  let cursorRevision=since;
   for (;;) {
     guard();
-    const response=await request<{revision:number;records:PageRow[];next:string|null}>(account,
-      '/v2/sync/records?revision='+head.revision+'&since='+since+'&index='+(indexOnly?'1':'0')+'&cursor='+encodeURIComponent(cursor),automatic);
+    const response=await request<{revision:number;records:PageRow[];next:{key:string;revision:number}|null}>(account,
+      '/v2/sync/records?revision='+head.revision+'&since='+since+'&index='+(indexOnly?'1':'0')+'&cursorRevision='+cursorRevision+'&cursor='+encodeURIComponent(cursor),automatic);
     if(response.revision!==head.revision || !Array.isArray(response.records) || response.records.length>128) throw new Error('Invalid cloud record page.');
     const seen=new Set<string>();
     for(const row of response.records) {
@@ -147,8 +152,12 @@ async function pages(account:string,head:RecordHead,since:number,indexOnly:boole
       await visit(row);
     }
     if(response.next===null) break;
-    if(typeof response.next!=='string'||response.next===cursor||response.next!==response.records.at(-1)?.key) throw new Error('Invalid cloud record cursor.');
-    cursor=response.next;
+    const last=response.records.at(-1);
+    if(!response.next || typeof response.next.key!=='string'||response.next.key!==last?.key||
+        response.next.revision!==last.revision||response.next.revision<cursorRevision||
+        (response.next.revision===cursorRevision&&response.next.key===cursor)) throw new Error('Invalid cloud record cursor.');
+    cursor=response.next.key;
+    cursorRevision=response.next.revision;
   }
 }
 async function remoteIndex(account:string,head:RecordHead,automatic:boolean,guard:()=>void):Promise<Index>{
@@ -160,15 +169,18 @@ async function remoteIndex(account:string,head:RecordHead,automatic:boolean,guar
     if(!row.digest||index.has(row.key)) throw new Error('Invalid cloud record index.');
     index.set(row.key,row.digest);
   });
+  if(await indexDigest(index)!==head.digest) throw new Error('Cloud record index failed integrity verification.');
   if(head.digest) await saveIndex(account,head.revision,head.digest,index);
   return index;
 }
 export async function uploadRecords(account:string,json:string,head:RecordHead,
   automatic:boolean,guard:()=>void,onProgress:(done:number,total:number)=>void):Promise<{revision:number;uploadId:string;digest:string}>{
   const records=await encode(json);
-  const digest=await recordWorkspaceDigest(json);
+  const digest=await indexDigest(indexOf(records));
   // Validate the complete candidate before sending any record mutations.
-  if(await recordWorkspaceDigest(await decode(records))!==digest) throw new Error('Workspace record conversion failed.');
+  // decode checks a record round trip; the canonical workspace comparison
+  // additionally detects unsupported fields that the mapping could omit.
+  if(canonical(parseWorkspace(await decode(records)))!==canonical(parseWorkspace(json))) throw new Error('Workspace record conversion failed.');
   const index=await remoteIndex(account,head,automatic,guard);
   const updates:Change[]=[];
   for(const [key,row] of records) if(index.get(key)!==row.digest) updates.push(row);
@@ -216,7 +228,37 @@ export async function downloadRecords(account:string,head:RecordHead,automatic:b
     records.set(row.key,{key:row.key,digest:row.digest,data:row.data});
   });
   const json=await decode(records);
-  if(await recordWorkspaceDigest(json)!==head.digest) throw new Error('Cloud workspace failed integrity verification; local data is unchanged.');
+  if(await indexDigest(indexOf(records))!==head.digest) throw new Error('Cloud workspace failed integrity verification; local data is unchanged.');
   await saveIndex(account,head.revision,head.digest!,indexOf(records));
   return json;
+}
+
+// Merge only independently modified record identities. A shared record with
+// different final values (including a delete vs edit) is a genuine conflict.
+// Structural merges must also survive the canonical workspace validators.
+export async function mergeDisjointRecords(account:string,localJson:string,base:RecordHead,remote:RecordHead,
+  automatic:boolean,guard:()=>void):Promise<string|null>{
+  if(base.protocol!==2||base.revision<=(remote.legacyRevision??0)||base.revision>=remote.revision) return null;
+  const original=await getIndex(account,base);
+  if(!original) return null;
+  const local=await encode(localJson);
+  const localIndex=indexOf(local);
+  const remoteIndex=new Map(original);
+  let overlap=false;
+  await pages(account,remote,base.revision,false,automatic,guard,async row=>{
+    const before=original.get(row.key)??null;
+    const localDigest=localIndex.get(row.key)??null;
+    if(row.digest===null&&row.data===null) remoteIndex.delete(row.key);
+    else {
+      if(typeof row.data!=='string'||typeof row.digest!=='string'||await sha256(row.data)!==row.digest) throw new Error('Cloud record failed integrity verification.');
+      remoteIndex.set(row.key,row.digest);
+    }
+    if(localDigest!==before&&localDigest!==row.digest){overlap=true;return;}
+    if(row.digest===null) local.delete(row.key);
+    else local.set(row.key,{key:row.key,digest:row.digest,data:row.data!});
+  });
+  if(await indexDigest(remoteIndex)!==remote.digest) throw new Error('Cloud change index failed integrity verification.');
+  if(remote.digest) await saveIndex(account,remote.revision,remote.digest,remoteIndex);
+  if(overlap) return null;
+  try { return await decode(local); } catch { return null; }
 }

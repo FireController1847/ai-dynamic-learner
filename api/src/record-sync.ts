@@ -34,8 +34,8 @@ function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(400,'Invalid record.');
   return value as Record<string, unknown>;
 }
-async function hash(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
+async function hash(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes));
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2,'0')).join('');
 }
 async function changes(value: unknown): Promise<Change[]> {
@@ -131,6 +131,7 @@ export async function recordSyncPage(request: Request, env: RuntimeEnv): Promise
   const revision = number(Number(url.searchParams.get('revision')),1);
   const since = number(Number(url.searchParams.get('since') ?? 0),0,revision);
   const cursor = url.searchParams.get('cursor') ?? '';
+  const cursorRevision = number(Number(url.searchParams.get('cursorRevision') ?? since),since,revision);
   if (cursor.length > 4096) throw new ApiError(400,'Invalid record cursor.');
   const indexOnly = url.searchParams.get('index') === '1';
   const head = await current(env,account);
@@ -140,23 +141,23 @@ export async function recordSyncPage(request: Request, env: RuntimeEnv): Promise
   // contains up to 128 records; large documents reduce its size.
   const rows = await db(env).prepare(
     'WITH page AS (SELECT record_key,revision,digest,data_bytes FROM cloud_records ' +
-    'WHERE account_id=? AND record_key>? AND revision>? AND (? > 0 OR data IS NOT NULL) ORDER BY record_key LIMIT ?), ' +
-    'sized AS (SELECT *, SUM(data_bytes) OVER (ORDER BY record_key) AS total, ROW_NUMBER() OVER (ORDER BY record_key) AS n FROM page) ' +
+    'WHERE account_id=? AND (revision,record_key)>(?,?) AND revision>? AND revision<=? AND (? > 0 OR data IS NOT NULL) ORDER BY revision,record_key LIMIT ?), ' +
+    'sized AS (SELECT *, SUM(data_bytes) OVER (ORDER BY revision,record_key) AS total, ROW_NUMBER() OVER (ORDER BY revision,record_key) AS n FROM page) ' +
     'SELECT s.record_key,s.revision,s.digest,s.data_bytes,' +
     (indexOnly ? 'NULL AS data' : 'r.data AS data') +
     ' FROM sized s JOIN cloud_records r ON r.account_id=? AND r.record_key=s.record_key ' +
-    'WHERE s.n<=? AND (?=1 OR s.total<=? OR s.n=1) ORDER BY s.record_key'
-  ).bind(account,cursor,since,since,PAGE_SIZE+1,account,PAGE_SIZE,indexOnly?1:0,PAGE_BYTES).all<Row>();
+    'WHERE s.n<=? AND (?=1 OR s.total<=? OR s.n=1) ORDER BY s.revision,s.record_key'
+  ).bind(account,cursorRevision,cursor,since,revision,since,PAGE_SIZE+1,account,PAGE_SIZE,indexOnly?1:0,PAGE_BYTES).all<Row>();
   const result = rows.results;
   // A second head check avoids presenting records from different revisions.
   if ((await current(env,account))?.revision !== revision) throw new ApiError(409,'The cloud workspace changed. Retry synchronization.');
   // Only a genuinely exhausted page terminates. For a byte-limited page,
   // determine whether there are further rows using its last key.
-  const last = result.at(-1)?.record_key;
-  const more = last && await db(env).prepare('SELECT 1 FROM cloud_records WHERE account_id=? AND record_key>? AND revision>? AND (? > 0 OR data IS NOT NULL) LIMIT 1')
-    .bind(account,last,since,since).first();
+  const last = result.at(-1);
+  const more = last && await db(env).prepare('SELECT 1 FROM cloud_records WHERE account_id=? AND (revision,record_key)>(?,?) AND revision<=? AND (? > 0 OR data IS NOT NULL) LIMIT 1')
+    .bind(account,last.revision,last.record_key,revision,since).first();
   return respond({revision,records:result.map(row=>({key:row.record_key,revision:row.revision,digest:row.digest,
-    ...(indexOnly?{}:{data:row.data})})),next:more?last:null});
+    ...(indexOnly?{}:{data:row.data})})),next:more&&last?{key:last.record_key,revision:last.revision}:null});
 }
 async function checkExpected(env: RuntimeEnv, account: string, b: Batch): Promise<Head|null> {
   const h = await current(env,account);
@@ -203,7 +204,7 @@ export async function recordSyncCommit(request: Request, env: RuntimeEnv): Promi
   // record write is conditional on this unique batch winning the head CAS.
   const permission = '(?=0 OR EXISTS(SELECT 1 FROM cloud_sync_preferences WHERE account_id=? AND automatic=1))';
   const complete = staged ?
-    ' AND EXISTS(SELECT 1 FROM cloud_record_stages s WHERE s.account_id=? AND s.batch_id=? AND s.expected_revision=? AND s.digest=? AND s.record_count=? AND s.automatic=? AND s.record_count=(SELECT COUNT(*) FROM cloud_record_stage_rows r WHERE r.account_id=s.account_id AND r.batch_id=s.batch_id))' : '';
+    ' AND EXISTS(SELECT 1 FROM cloud_record_stages s WHERE s.account_id=? AND s.batch_id=? AND s.expected_revision=? AND s.digest=? AND s.record_count=? AND s.automatic=? AND s.record_count=s.stored_count)' : '';
   const stageArgs = staged ? [account,b.id,b.expected,b.digest,b.count,b.automatic?1:0] : [];
   const timestamp = now();
   const token = crypto.randomUUID();

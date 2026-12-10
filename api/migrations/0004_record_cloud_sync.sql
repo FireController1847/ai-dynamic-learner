@@ -32,6 +32,7 @@ CREATE TABLE cloud_record_stages (
   expected_revision INTEGER NOT NULL,
   digest TEXT NOT NULL,
   record_count INTEGER NOT NULL,
+  stored_count INTEGER NOT NULL DEFAULT 0,
   automatic INTEGER NOT NULL CHECK(automatic IN (0,1)),
   created_at INTEGER NOT NULL,
   PRIMARY KEY(account_id,batch_id)
@@ -53,4 +54,17 @@ CREATE TRIGGER cloud_sync_legacy_frozen BEFORE UPDATE OF revision ON cloud_sync_
 WHEN EXISTS (SELECT 1 FROM cloud_record_heads WHERE account_id=OLD.account_id)
 BEGIN
   SELECT RAISE(ABORT,'Cloud synchronization was upgraded; reload the application');
+END;
+
+-- A staging client cannot exceed the declared record count, even across calls.
+CREATE TRIGGER cloud_record_stage_count BEFORE INSERT ON cloud_record_stage_rows
+WHEN NOT EXISTS (SELECT 1 FROM cloud_record_stage_rows WHERE account_id=NEW.account_id AND batch_id=NEW.batch_id AND record_key=NEW.record_key)
+ AND (SELECT stored_count FROM cloud_record_stages WHERE account_id=NEW.account_id AND batch_id=NEW.batch_id)
+ >= (SELECT record_count FROM cloud_record_stages WHERE account_id=NEW.account_id AND batch_id=NEW.batch_id)
+BEGIN
+ SELECT RAISE(ABORT,'Staged record count exceeded');
+END;
+CREATE TRIGGER cloud_record_stage_added AFTER INSERT ON cloud_record_stage_rows
+BEGIN
+ UPDATE cloud_record_stages SET stored_count=stored_count+1 WHERE account_id=NEW.account_id AND batch_id=NEW.batch_id;
 END;

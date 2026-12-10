@@ -313,7 +313,7 @@ export const ProfilePage = defineComponent({
               h('span', { class: 'profile-field-title' }, 'Automatic synchronization'),
               h('span', { class: 'profile-field-hint' }, 'Off by default. When enabled, linked workspaces automatically synchronize across your devices.'),
               h('input', { type: 'checkbox', checked: sync.automaticEnabled.value,
-                disabled: sync.settingsBusy.value || !sync.online.value,
+                disabled: sync.settingsBusy.value || !sync.online.value || ['checking','syncing','loading'].includes(sync.status.value),
                 onChange: (event: Event) => {
                   if (event.target instanceof HTMLInputElement) {
                     const enabled = event.target.checked;

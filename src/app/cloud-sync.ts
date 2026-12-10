@@ -3,9 +3,9 @@ import { AccountApiError, accountApiRequest } from './auth-provider.ts';
 import { AUTO_SYNC_DELAY, automaticSyncAvailable, nextRemoteCheckAt, nextUploadAt,
   recordRemoteCheck, recordUploadAttempt, withSyncLock } from './cloud-sync-schedule.ts';
 import type { AccountSessionController } from './auth-session.ts';
-import { emptyWorkspace, parseWorkspace } from './workspace-format.ts';
+import { parseWorkspace } from './workspace-format.ts';
 import type { WorkspaceController } from './workspace.ts';
-import { downloadRecords, recordWorkspaceDigest, uploadRecords } from './cloud-sync-records.ts';
+import { downloadRecords, mergeDisjointRecords, recordWorkspaceDigest, uploadRecords } from './cloud-sync-records.ts';
 
 // Snapshots are immutable after publication. The server advances a per-account
 // revision with CAS; a conflicting device never silently overwrites another.
@@ -74,7 +74,7 @@ function emptyLearningData(text: string): boolean {
   // Never replace a non-empty guest workspace or statistics with cloud data.
   const data = parseWorkspace(text);
   if (Object.values(data.features).some(feature => feature.items.length > 0)) return false;
-  return JSON.stringify(data.statistics) === JSON.stringify(emptyWorkspace().statistics);
+  return !data.statistics || Object.keys(data.statistics.apps).length === 0;
 }
 async function digest(text: string, protocol = 1): Promise<string> {
   if (protocol === 2) return recordWorkspaceDigest(text);
@@ -227,7 +227,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   }
   async function setAutomatic(enabled: boolean): Promise<void> {
     const id = accountId();
-    if (!id || !settingsAvailable.value || settingsBusy.value || !online.value) return;
+    if (!id || !settingsAvailable.value || settingsBusy.value || !online.value || running || lockPending) return;
     settingsBusy.value = true;
     settingsError.value = '';
     cancelAutoTimer();
@@ -472,7 +472,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       return;
     }
     ensureStillSignedIn(id);
-    await workspace.useCloudWorkspace(parseWorkspace(json), local);
+    await workspace.useCloudWorkspace(parseWorkspace(json), local, remote.protocol === 2);
     const restored = await workspace.cloudSnapshot();
     const restoredDigest = await digest(restored.json,latest.protocol);
     ensureStillSignedIn(id);
@@ -526,6 +526,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     if (dirty && !dirtyDue) dirtyDue = now + AUTO_SYNC_DELAY;
     if (!dirty) dirtyDue = 0;
     const check = checkRequested || (remoteDeferred && canAutoPull());
+    if (remoteDeferred && !canAutoPull()) return;
     if (!dirty && !check && !retryNeeded) return;
     let due = dirty ? Math.max(dirtyDue, nextUploadAt(id, 1)) :
       Math.max(now, nextRemoteCheckAt(id));
@@ -543,6 +544,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     try {
       const result=await syncRequest<{accountId:string;automatic:boolean}>(id,'/v2/sync/settings');
       if(id!==accountId()||disposed||settingsBusy.value||result.accountId!==id||typeof result.automatic!=='boolean') return;
+      if (result.automatic && !automaticEnabled.value) { autoPaused=false; checkRequested=true; }
       automaticEnabled.value=result.automatic;
       updatePassiveStatus();
       scheduleAuto();
@@ -613,6 +615,26 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     status.value = 'checking';
     message.value = 'Checking the latest cloud workspace…';
     try {
+      // A dirty linked record workspace can publish against its cached head
+      // in one request. The server CAS doubles as a fresh revision check.
+      const cached=cachedManifest;
+      if (cached?.protocol===2 && autoDirty(id) && baseline) {
+        const local=await workspace.cloudSnapshot();
+        const link=readLink(id,local.workspaceId);
+        if(link?.protocol===2 && link.remoteRevision===cached.revision && link.digest===cached.digest) {
+          const fingerprint=await digest(local.json,2);
+          ensureStillSignedIn(id);
+          if(fingerprint!==cached.digest) {
+            try {
+              await uploadSnapshot(id,local,fingerprint,cached,automatic);
+              return;
+            } catch(cause) {
+              if(!(cause instanceof AccountApiError)||cause.status!==409) throw cause;
+              // Another device won the revision. Read its head and reconcile.
+            }
+          }
+        }
+      }
       let remote = await readManifest(id);
       ensureStillSignedIn(id);
       cachedManifest = remote;
@@ -673,6 +695,43 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
                 (!linked && emptyLearningData(local.json))) {
         if (automatic && !canAutoPull()) deferRemote();
         else await downloadSnapshot(id, local, remote, fingerprint, automatic);
+      } else if (remote.protocol===2 && linked?.protocol===2 && remote.revision>linked.remoteRevision) {
+        if (automatic && !canAutoPull()) {
+          deferRemote();
+          // No repeated transfers while an active editor is open.
+          dirtyDue=Date.now()+AUTO_SYNC_DELAY;
+        } else {
+          status.value='syncing';
+          message.value='Checking for independent record changes…';
+          const guard=()=>{
+            ensureStillSignedIn(id);
+            if(automatic&&(!automaticEnabled.value||!canAutoPull())) throw new Error('Automatic merge deferred until Home or Profile.');
+          };
+          const merged=await mergeDisjointRecords(id,local.json,{
+            protocol:2,revision:linked.remoteRevision,digest:linked.digest,
+          },remote,automatic,guard);
+          if(merged===null) {
+            showConflict(remote,'Both workspaces changed the same record or incompatible structure. Choose which copy to keep.');
+          } else {
+            guard();
+            const current=await workspace.cloudSnapshot();
+            if(current.workspaceId!==local.workspaceId||current.commitSequence!==local.commitSequence||current.json!==local.json) {
+              showConflict(remote,'Local changes appeared while merging. Choose which copy to keep.');
+            } else {
+              // Apply the validated union locally first with a durable CAS.
+              // If the subsequent cloud publication loses its CAS, the merged
+              // local copy remains saved and the newer remote head is not erased.
+              await workspace.useCloudWorkspace(parseWorkspace(merged),local,true);
+              const installed=await workspace.cloudSnapshot();
+              const mergedDigest=await digest(installed.json,2);
+              ensureStillSignedIn(id);
+              writeLink(id,installed.workspaceId,{protocol:2,remoteRevision:remote.revision,digest:remote.digest!});
+              updateBaseline(installed,mergedDigest);
+              if(mergedDigest===remote.digest) recordSynced(id,installed,mergedDigest,remote,'Independent changes merged.');
+              else await uploadSnapshot(id,installed,mergedDigest,remote,automatic);
+            }
+          }
+        }
       } else {
         showConflict(remote, 'Local and cloud workspaces differ. Choose which copy to keep.');
       }
@@ -682,6 +741,10 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       }
     } catch (cause) {
       if (id === accountId()) {
+        if (automatic && cause instanceof AccountApiError && cause.status === 403) {
+          automaticEnabled.value = false;
+          void refreshPreference(id);
+        }
         status.value = 'error';
         message.value = (cause instanceof Error ? cause.message : 'Cloud synchronization failed.') +
           ' Your local work remains available.';

@@ -4,19 +4,9 @@ Cloudflare Worker for authenticated Dynamic Learner accounts and **cloud synchro
 
 ## Cloud workspace synchronization
 
-Cloud workspace synchronization is temporarily **manual-only**. Signing in retrieves a small cloud manifest exactly **once per account load** and reads one local snapshot. Changes saved to IndexedDB are then indicated using local commit counters and the cached manifest—there is **no background cloud polling, upload, or download**, and no need to reread cloud data to display pending changes. The **Sync** button retrieves a fresh manifest, checks for conflicts, and transfers data only when necessary. A **30-second client-side cooldown**, retained in the tab through reloads, limits manual requests. Since another device can edit cloud data after the initial fetch, a passive "synced" label means "matched as of the last check"; only pressing Sync verifies the latest remote revision. First-time email/OAuth account creation does not automatically upload a workspace.
+The v2 protocol stores logical IndexedDB records in D1 and transfers only changed records and deletion tombstones. The account-level automatic synchronization preference defaults to disabled; first-time linking and migration from legacy snapshots require manual Sync. Existing cloud data is retained during the additive migration; a verified legacy snapshot is converted and published atomically on the first manual synchronization. Older clients cannot publish a v1 revision after conversion.
 
-The API stores validated client workspace snapshots in D1 chunks and publishes a per-account revision only after every chunk is present. Uploads use conditional revisions to avoid overwriting concurrent edits. Different local and cloud edits **are not automatically merged**. If an account already has a saved cloud workspace and this browser has separate local data, the Profile page offers **Keep my workspace** (upload local to replace cloud), **Replace my workspace** (download cloud to replace local), **Sign out**, and **Download local workspace**, after a manual Sync check. Both choices require explicit confirmation. Keeping local data publishes the entire workspace with a conditional D1 revision check, preserving device data. Replacing local data verifies the cloud revision and downloaded contents before atomically replacing the selected local workspace and its saved generations. Cloud changes made while confirming are detected and rejected rather than force-overwritten. Other legacy local identities remain untouched but are no longer exposed in Profile. Display name, avatar, contact email, phone and bio are saved to D1 per account and sync across devices. Do not assume an unverified account or a session with connection errors has synchronized anything.
-
-**Required production migration before enabling the new UI:**
-
-```powershell
-Set-Location api
-npx wrangler d1 migrations apply dynlearn-data --remote
-npx wrangler deploy
-```
-
-Review migrations `api/migrations/0002_cloud_sync.sql` and `api/migrations/0003_account_profiles.sql` before applying them. Account profile updates use optimistic revisions to reject stale writes from other devices. The Worker and frontend deployments are independent. Local `npm start` applies the migration only to local SQLite. No remote data is migrated automatically. Snapshot size is limited to 128 MiB; large uploads are split into 64 KiB units and may take time or hit hosting quotas. A failed sync does not delete local data. Cloud snapshots are stored as account-authenticated data in D1; this is not end-to-end encrypted.
+See [record-based synchronization](../docs/cloud-sync.md) for architecture, limits and verification requirements. Apply migration `0004_record_cloud_sync.sql` locally and verify it before any remote rollout. The Worker and frontend deployments are independent; the production migration and deployment must be performed explicitly by the account owner. This is account-authenticated D1 storage, not end-to-end encryption.
 
 ## Local development: one command
 
@@ -124,6 +114,11 @@ https://api.dynlearn.org/v1/auth/config
 | GET | `/v1/auth/oauth/{google|microsoft}/callback` | Verify callback and create server session |
 | GET | `/v1/account/profile` | Read the signed-in account's profile stored in D1 |
 | POST | `/v1/account/profile` | Update an account profile using a conditional revision |
+| GET | `/v2/sync/manifest` | Current record head or legacy manifest and account preference |
+| GET/POST | `/v2/sync/settings` | Read or update account-wide automatic sync preference |
+| GET | `/v2/sync/records` | Paginated record changes or hash-only index |
+| POST | `/v2/sync/stage` | Stage large batches without publishing |
+| POST | `/v2/sync` | CAS and publish record mutations atomically |
 | GET | `/v1/sync/manifest` | Read the signed-in account's current cloud revision and snapshot manifest |
 | GET | `/v1/sync/chunk?id=…&index=…` | Read one published snapshot chunk, account-scoped |
 | POST | `/v1/sync/start` | Start a chunked upload against an expected cloud revision |
@@ -138,6 +133,6 @@ All credentialed POST requests require the exact configured frontend Origin. Coo
 - Large password hashing workloads may require a paid Workers CPU allocation. Do **not** lower password hashing strength merely to fit a free tier.
 - Resend and Google/Microsoft may have their own provider quotas, email-domain validation, consent-screen review and subscription costs.
 - Password reset revokes existing sessions. Browser local workspaces remain stored regardless of login or logout.
-- Auth email changes, account deletion, merging OAuth identities with password accounts, MFA, and automatic merging of concurrent workspace changes have not been built. Never merge account identities by unverified email addresses.
+- Auth email changes, account deletion, merging OAuth identities with password accounts, MFA, have not been built; conflicting record edits require explicit resolution. Never merge account identities by unverified email addresses.
 - Keep `AUTH_PEPPER` secure and backed up: losing it makes existing password hashes unverifiable. Rotating it needs a planned migration.
-- Cloudflare account-level D1 is not the same as per-device IndexedDB. No server-side data API exists for learning records yet.
+- Cloudflare account-level D1 is not the same as per-device IndexedDB. The record sync API is account-scoped and only exposes supported logical learning records.
