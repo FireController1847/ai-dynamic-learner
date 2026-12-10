@@ -10,7 +10,7 @@ export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'master', label: 'Master' },
 ];
 
-// Home-only containers are not features: they have no route, renderer, or version.
+// Folders organize app routes and home cards, but have no app renderer or version.
 export interface HomeFolderDefinition {
   id: string;
   group: FeatureGroup;
@@ -29,6 +29,10 @@ export const homeFolderDefinitions = [
 
 export type HomeFolderId = typeof homeFolderDefinitions[number]['id'];
 
+export function homeFolderPath(id: string): `/${string}/` {
+  return `/${id}/`;
+}
+
 export interface FeatureDefinition {
   hidden?: boolean;
   id: FeatureId;
@@ -43,9 +47,9 @@ export interface FeatureDefinition {
   metadata?: PageMetadataOverrides;
 }
 
-export const featureDefinitions: readonly FeatureDefinition[] = [
+const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
-    id: 'calculator', label: 'Calculator', path: '/calculator/', icon: 'calculator',
+    id: 'calculator', label: 'Calculator', icon: 'calculator',
     group: 'tools',
     version: '1.9.4',
     image: 'assets/app-icons/calculator.png',
@@ -62,14 +66,14 @@ export const featureDefinitions: readonly FeatureDefinition[] = [
     },
   },
   {
-    id: 'notebook', label: 'Notebook', path: '/notebook/', icon: 'document',
+    id: 'notebook', label: 'Notebook', icon: 'document',
     group: 'work',
     version: '1.8.0',
     image: 'assets/app-icons/notebook.png',
     description: 'Organize notes into groups and keep your documents together in one notebook.',
   },
   {
-    id: 'todo-list', label: 'Todo List', path: '/todo-list/', icon: 'checklist',
+    id: 'todo-list', label: 'Todo List', icon: 'checklist',
     group: 'work',
     version: '1.6.4',
     image: 'assets/app-icons/todo-list.png',
@@ -86,7 +90,7 @@ export const featureDefinitions: readonly FeatureDefinition[] = [
     },
   },
   {
-    id: 'solve-it-grid', label: 'Solve-It Grid', path: '/solve-it-grid/', icon: 'grid',
+    id: 'solve-it-grid', label: 'Solve-It Grid', icon: 'grid',
     group: 'work',
     version: '1.3.2',
     image: 'assets/app-icons/solve-it-grid.png',
@@ -103,21 +107,21 @@ export const featureDefinitions: readonly FeatureDefinition[] = [
     },
   },
   {
-    id: 'index-cards', label: 'Index Cards', path: '/index-cards/', icon: 'cards',
+    id: 'index-cards', label: 'Index Cards', icon: 'cards',
     group: 'study',
     version: '1.28.6',
     image: 'assets/app-icons/index-cards.png',
     description: 'Create flash cards or fill-in-the-blanks sets, then review or view them at your own pace.',
   },
   {
-    id: 'word-search', label: 'Word Search', path: '/word-search/', icon: 'word-search',
+    id: 'word-search', label: 'Word Search', icon: 'word-search',
     group: 'study',
     version: '1.18.6',
     image: 'assets/app-icons/word-search.png',
     description: 'Create your own word searches, find every word, and pick up where you left off.'
   },
   {
-    id: 'crossword', label: 'Crossword', path: '/crossword/', icon: 'crossword',
+    id: 'crossword', label: 'Crossword', icon: 'crossword',
     group: 'study',
     version: '1.13.6',
     image: 'assets/app-icons/crossword.png',
@@ -134,7 +138,7 @@ export const featureDefinitions: readonly FeatureDefinition[] = [
     },
   },
   {
-    id: 'guide', label: 'Guide', path: '/guide/', icon: 'document',
+    id: 'guide', label: 'Guide', icon: 'document',
     group: 'master',
     version: '2.21.2',
     image: 'assets/app-icons/guide.png',
@@ -151,7 +155,7 @@ export const featureDefinitions: readonly FeatureDefinition[] = [
     },
   },
   {
-    id: 'knowledge-check', label: 'Review', path: '/knowledge-check/', icon: 'checklist',
+    id: 'knowledge-check', label: 'Review', icon: 'checklist',
     group: 'master',
     version: '1.54.8',
     image: 'assets/app-icons/knowledge-check.png',
@@ -168,3 +172,9 @@ export const featureDefinitions: readonly FeatureDefinition[] = [
     },
   },
 ];
+
+// Derive canonical paths once for both the browser and static page generation.
+export const featureDefinitions: readonly FeatureDefinition[] = featureEntries.map((feature): FeatureDefinition => ({
+  ...feature,
+  path: feature.homeFolder ? `${homeFolderPath(feature.homeFolder)}${feature.id}/` : `/${feature.id}/`,
+}));

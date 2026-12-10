@@ -2,6 +2,7 @@ import type { TipsHandle } from '../../packages/tips/src/index.ts';
 import '../styles/index.css';
 import { appConfig } from './app-config.ts';
 import { features } from '../features/feature-registry.ts';
+import { homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
 import { NavigationDrawer } from './navigation-drawer.ts';
 import { pageHref, useNavigation } from './navigation.ts';
 import { useWorkspace } from './workspace.ts';
@@ -187,6 +188,8 @@ const App = defineComponent({
     let focusContentOnClose = false;
     const { currentPath, navigate } = useNavigation(onNavigate);
     const activeFeature = computed(() => features.find((feature) => feature.path === currentPath.value));
+    const activeFolder = computed(() => homeFolderDefinitions.find(folder => homeFolderPath(folder.id) === currentPath.value));
+    const isHome = computed(() => currentPath.value === '/' || activeFolder.value !== undefined);
     const isChangelog = computed(() => currentPath.value === '/changelog/');
     const isProfile = computed(() => currentPath.value === '/profile/');
     const accountChecking = computed(() => accountSession.state.value.status === 'checking');
@@ -246,11 +249,12 @@ const App = defineComponent({
           ? activeFeature.value.image
             ? h(AppIcon, { name: activeFeature.value.id, imageClass: 'app-logo app-header-logo' })
             : h(Icon, { name: activeFeature.value.icon, class: 'app-logo app-header-logo' })
+          : activeFolder.value ? h(Icon, { name: 'folder', class: 'app-logo app-header-logo' })
           : currentPath.value === '/'
             ? h(AppIcon, { name: 'dynamic-learner', imageClass: 'app-logo app-header-logo' })
             : h(Icon, { name: isChangelog.value ? 'history-settings' : isProfile.value ? (guestAccount.value ? 'log-in' : 'user-round') : 'document' }),
         h('h1', isChangelog.value ? 'Changelog' : isProfile.value ? (guestAccount.value ? 'Sign in' : 'Profile')
-          : activeFeature.value?.label ?? (currentPath.value === '/' ? appConfig.name : 'Page not found')),
+          : activeFeature.value?.label ?? activeFolder.value?.label ?? (currentPath.value === '/' ? appConfig.name : 'Page not found')),
         h('div', { class: 'app-header-actions' }, [
           compatibilityNoticeHidden.value ? h('button', {
             type: 'button', class: 'quiet-button app-header-action compatibility-status-button',
@@ -416,7 +420,7 @@ const App = defineComponent({
         h('main', {
           ref: main,
           class: ['app-content', {
-            'app-content--home': currentPath.value === '/',
+            'app-content--home': isHome.value,
             'app-content--workspace': ['notebook', 'todo-list', 'solve-it-grid', 'index-cards', 'word-search', 'crossword', 'guide', 'knowledge-check'].includes(activeFeature.value?.id ?? ''),
           }],
           tabindex: -1,
@@ -435,7 +439,7 @@ const App = defineComponent({
               ])
               : h('span', { class: 'visually-hidden', role: 'status' }, 'Opening your workspace…')
             : [
-              currentPath.value === '/' ? h(HomePage, { onNavigate: navigate }) : null,
+              isHome.value ? h(HomePage, { folder: activeFolder.value, onNavigate: navigate }) : null,
               h(KeepAlive, { key: workspace.revision.value }, {
                 default: () => activeFeature.value?.render(workspace.state.value.features) ?? null,
               }),
