@@ -204,7 +204,7 @@ const App = defineComponent({
       }
       if (status === 'synced') return { icon: 'cloud-check', label: 'Synced', busy: false };
       if (status === 'conflict' || status === 'error') return { icon: 'cloud-alert', label: 'Sync needs attention', busy: false };
-      return { icon: 'cloud-pending', label: 'Sync pending', busy: false };
+      return { icon: 'cloud-pending', label: cloudSync.automaticEnabled.value ? 'Sync pending' : 'Manual sync', busy: false };
     });
     const activeFeature = computed(() => features.find((feature) => feature.path === currentPath.value));
     const isChangelog = computed(() => currentPath.value === '/changelog/');

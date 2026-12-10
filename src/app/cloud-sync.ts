@@ -5,6 +5,7 @@ import { AUTO_SYNC_DELAY, automaticSyncAvailable, nextRemoteCheckAt, nextUploadA
 import type { AccountSessionController } from './auth-session.ts';
 import { emptyWorkspace, parseWorkspace } from './workspace-format.ts';
 import type { WorkspaceController } from './workspace.ts';
+import { downloadRecords, recordWorkspaceDigest, uploadRecords } from './cloud-sync-records.ts';
 
 // Snapshots are immutable after publication. The server advances a per-account
 // revision with CAS; a conflicting device never silently overwrites another.
@@ -17,6 +18,9 @@ export type CloudSyncStatus = 'loading' | 'off' | 'pending' | 'checking' | 'sync
 
 type RemoteManifest = {
   accountId?: string;
+  protocol?: number;
+  automatic?: boolean;
+  legacyRevision?: number;
   revision: number;
   uploadId: string | null;
   chunks: number;
@@ -24,7 +28,7 @@ type RemoteManifest = {
   digest: string | null;
   updatedAt: number;
 };
-type LocalLink = { remoteRevision: number; digest: string };
+type LocalLink = { remoteRevision: number; digest: string; protocol?: number };
 type SavedSnapshot = {
   json: string; workspaceId: string; authoredRevision: number; commitSequence: number
 };
@@ -48,7 +52,7 @@ function readLink(accountId: string, workspaceId: string): LocalLink | null {
     if (typeof value.remoteRevision !== 'number' ||
       !Number.isSafeInteger(value.remoteRevision) || value.remoteRevision < 1 ||
       !validDigest(value.digest)) return null;
-    return { remoteRevision: value.remoteRevision, digest: value.digest };
+    return { remoteRevision: value.remoteRevision, digest: value.digest, protocol: value.protocol === 2 ? 2 : 1 };
   } catch { return null; }
 }
 function writeLink(accountId: string, workspaceId: string, link: LocalLink): void {
@@ -72,14 +76,17 @@ function emptyLearningData(text: string): boolean {
   if (Object.values(data.features).some(feature => feature.items.length > 0)) return false;
   return JSON.stringify(data.statistics) === JSON.stringify(emptyWorkspace().statistics);
 }
-async function digest(text: string): Promise<string> {
+async function digest(text: string, protocol = 1): Promise<string> {
+  if (protocol === 2) return recordWorkspaceDigest(text);
   const bytes = new TextEncoder().encode(text);
   const result = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(result)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
 function validManifest(value: RemoteManifest): void {
   if (!Number.isSafeInteger(value.revision) || value.revision < 0 ||
-    (value.revision > 0 && (
+    (value.revision > 0 && value.protocol === 2 && (!validDigest(value.digest) || !value.uploadId ||
+      !/^[a-f0-9-]{36}$/.test(value.uploadId))) ||
+    (value.revision > 0 && value.protocol !== 2 && (
       !value.uploadId || !/^[a-f0-9-]{36}$/.test(value.uploadId) ||
       !Number.isSafeInteger(value.chunks) || value.chunks < 1 || value.chunks > MAX_CHUNKS ||
       !Number.isSafeInteger(value.units) || value.units < 1 ||
@@ -93,7 +100,12 @@ function syncRequest<T>(id: string, path: string, payload?: Record<string, unkno
     'account=' + encodeURIComponent(id), payload);
 }
 async function getManifest(id: string): Promise<RemoteManifest> {
-  const manifest = await syncRequest<RemoteManifest>(id, '/v1/sync/manifest');
+  let manifest: RemoteManifest;
+  try { manifest = await syncRequest<RemoteManifest>(id, '/v2/sync/manifest'); }
+  catch (cause) {
+    if (!(cause instanceof AccountApiError) || cause.status !== 404) throw cause;
+    manifest = await syncRequest<RemoteManifest>(id, '/v1/sync/manifest');
+  }
   validManifest(manifest);
   if (manifest.accountId !== undefined && manifest.accountId !== id) {
     throw new Error('The signed-in account changed during synchronization.');
@@ -170,6 +182,10 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   const cooldownSeconds = ref(0);
   const online = ref(navigator.onLine);
   const autoSupported = automaticSyncAvailable();
+  const automaticEnabled = ref(false);
+  const settingsAvailable = ref(false);
+  const settingsBusy = ref(false);
+  const settingsError = ref('');
   let autoTimer: number | undefined;
   let dirtyDue = 0;
   let retryAt = 0;
@@ -179,6 +195,8 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   let checkRequested = false;
   let lockPending = false;
   let remoteDeferred = false;
+  let preferenceCheckedAt = 0;
+  let preferenceChecking = false;
   let cachedManifest: RemoteManifest | null = null;
   let conflictManifest: RemoteManifest | null = null;
   let baseline: (SavedSnapshot & { digest: string; viewRevision: number }) | null = null;
@@ -197,6 +215,34 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   function ensureStillSignedIn(id: string): void {
     if (disposed || id !== accountId() || id !== activeAccount || session.busy.value) {
       throw new Error('The signed-in account changed during synchronization.');
+    }
+  }
+  async function readManifest(id: string): Promise<RemoteManifest> {
+    const remote = await getManifest(id);
+    ensureStillSignedIn(id);
+    preferenceCheckedAt = Date.now();
+    settingsAvailable.value = typeof remote.automatic === 'boolean' && remote.accountId === id;
+    automaticEnabled.value = settingsAvailable.value && remote.automatic === true;
+    return remote;
+  }
+  async function setAutomatic(enabled: boolean): Promise<void> {
+    const id = accountId();
+    if (!id || !settingsAvailable.value || settingsBusy.value || !online.value) return;
+    settingsBusy.value = true;
+    settingsError.value = '';
+    cancelAutoTimer();
+    try {
+      const result = await syncRequest<{accountId:string;automatic:boolean}>(id,'/v2/sync/settings',{automatic:enabled});
+      ensureStillSignedIn(id);
+      if (result.accountId !== id || result.automatic !== enabled) throw new Error('Invalid synchronization preference.');
+      automaticEnabled.value = enabled;
+      if (enabled) { autoPaused = false; checkRequested = true; }
+      updatePassiveStatus();
+    } catch (cause) {
+      if (id === accountId()) settingsError.value = cause instanceof Error ? cause.message : 'Could not save synchronization preference.';
+    } finally {
+      settingsBusy.value = false;
+      scheduleAuto();
     }
   }
   function cooldownKey(id: string): string {
@@ -233,7 +279,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   function recordSynced(id: string, snapshot: SavedSnapshot, fingerprint: string,
     manifest: RemoteManifest, messageText: string): void {
     if (manifest.revision < 1) throw new Error('The cloud workspace does not have a published revision.');
-    writeLink(id, snapshot.workspaceId, { remoteRevision: manifest.revision, digest: fingerprint });
+    writeLink(id, snapshot.workspaceId, { remoteRevision: manifest.revision, digest: fingerprint, protocol: manifest.protocol === 2 ? 2 : 1 });
     clearPending(id);
     session.autoSyncAccountId.value = null;
     cachedManifest = manifest;
@@ -262,7 +308,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     const link = readLink(id, baseline.workspaceId);
     if (isLocallyDirty()) {
       status.value = 'pending';
-      message.value = link && autoSupported && cloud.accountId === id
+      message.value = link && autoSupported && automaticEnabled.value && cloud.protocol === 2 && cloud.accountId === id
         ? 'Local changes saved. Waiting for automatic synchronization.'
         : 'Local changes saved. Press Sync to synchronize this workspace.';
     } else if (cloud.revision === 0) {
@@ -276,7 +322,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       status.value = 'pending';
       message.value = remoteDeferred
         ? 'Cloud changes are available. Sync now or return Home to load them automatically.'
-        : link && autoSupported && cloud.accountId === id
+        : link && autoSupported && automaticEnabled.value && cloud.protocol === 2 && cloud.accountId === id
           ? 'Workspace changes waiting to sync. You can also press Sync.'
           : 'Local and cloud copies may differ. Press Sync to review.';
     } else {
@@ -294,10 +340,10 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     message.value = 'Loading cloud sync status…';
     try {
       // Only one cloud GET and one local durable snapshot per account load.
-      const remote = await getManifest(id);
+      const remote = await readManifest(id);
       ensureStillSignedIn(id);
       const local = await workspace.cloudSnapshot();
-      const fingerprint = await digest(local.json);
+      const fingerprint = await digest(local.json, remote.protocol);
       if (current !== generation) return;
       ensureStillSignedIn(id);
       cachedManifest = remote;
@@ -326,6 +372,10 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     dirtyDue = retryAt = retryCount = 0;
     retryNeeded = autoPaused = checkRequested = remoteDeferred = false;
     activeAccount = id;
+    automaticEnabled.value = false;
+    settingsAvailable.value = false;
+    settingsError.value = '';
+    preferenceCheckedAt = 0;
     initialLoadStarted = false;
     cachedManifest = null;
     conflictManifest = null;
@@ -362,30 +412,48 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     try { recordUploadAttempt(id); }
     catch (cause) { if (automatic) throw cause; }
     startCooldown(id);
-    const publishedResult = await upload(id, local.json, remote.revision, fingerprint, (done, total) => {
-      message.value = 'Uploading workspace (' + done + '/' + total + ' parts)…';
-    }, () => ensureStillSignedIn(id));
-    ensureStillSignedIn(id);
-    // The server's published revision is authoritative; we already know all
-    // other manifest fields for the immutable snapshot we just uploaded.
-    const published: RemoteManifest = {
-      accountId: remote.accountId,
-      revision: publishedResult.revision, uploadId: publishedResult.uploadId,
-      chunks: Math.ceil(local.json.length / CHUNK_UNITS),
-      units: local.json.length, digest: fingerprint, updatedAt: Math.floor(Date.now() / 1000),
+    const guard = () => {
+      ensureStillSignedIn(id);
+      if (automatic && !automaticEnabled.value) throw new Error('Automatic synchronization is disabled.');
     };
+    const progress = (done:number,total:number) => {
+      message.value = 'Uploading workspace (' + done + '/' + total + ' records or parts)…';
+    };
+    const recordMode = remote.protocol === 2 || typeof remote.automatic === 'boolean';
+    const result = recordMode
+      ? await uploadRecords(id,local.json,remote,automatic,guard,progress)
+      : await upload(id,local.json,remote.revision,fingerprint,progress,guard);
+    ensureStillSignedIn(id);
+    const published: RemoteManifest = {
+      accountId: remote.accountId, protocol: recordMode ? 2 : 1, automatic: remote.automatic,
+      legacyRevision: remote.protocol === 1 ? remote.revision : remote.legacyRevision,
+      revision: result.revision, uploadId: result.uploadId,
+      chunks: recordMode ? 0 : Math.ceil(local.json.length / CHUNK_UNITS),
+      units: recordMode ? 0 : local.json.length,
+      digest: recordMode ? await digest(local.json,2) : fingerprint, updatedAt: Math.floor(Date.now()/1000),
+    };
+    fingerprint = published.digest!;
     recordSynced(id, local, fingerprint, published, 'Workspace uploaded. Cloud sync is up to date as of this check.');
   }
   async function downloadSnapshot(id: string, local: SavedSnapshot,
     remote: RemoteManifest, localFingerprint: string, automatic = false): Promise<void> {
     status.value = 'syncing';
     message.value = 'Downloading cloud workspace…';
-    const json = await download(id, remote, done => {
-      message.value = 'Downloading cloud workspace (' + done + '/' + remote.chunks + ' parts)…';
-    }, () => ensureStillSignedIn(id));
+    const link = readLink(id,local.workspaceId);
+    const guard = () => {
+      ensureStillSignedIn(id);
+      if (automatic && !automaticEnabled.value) throw new Error('Automatic synchronization is disabled.');
+    };
+    const json = remote.protocol === 2
+      ? await downloadRecords(id,remote,automatic,guard,
+        link?.protocol === 2 && link.digest === localFingerprint
+          ? {json:local.json,revision:link.remoteRevision} : undefined)
+      : await download(id,remote,done=>{
+        message.value = 'Downloading cloud workspace ('+done+'/'+remote.chunks+' parts)…';
+      },guard);
     ensureStillSignedIn(id);
     // After downloading, recheck the live head before local replacement.
-    const latest = await getManifest(id);
+    const latest = await readManifest(id);
     ensureStillSignedIn(id);
     if (latest.revision !== remote.revision ||
         latest.digest !== remote.digest || latest.uploadId !== remote.uploadId) {
@@ -395,18 +463,18 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     const current = await workspace.cloudSnapshot();
     if (current.workspaceId !== local.workspaceId ||
         current.commitSequence !== local.commitSequence ||
-        (await digest(current.json)) !== localFingerprint) {
+        (await digest(current.json, remote.protocol)) !== localFingerprint) {
       showConflict(latest, 'Local changes appeared during download. Choose which copy to keep.');
       return;
     }
-    if (automatic && !canAutoPull()) {
+    if (automatic && (!canAutoPull() || !automaticEnabled.value)) {
       deferRemote();
       return;
     }
     ensureStillSignedIn(id);
     await workspace.useCloudWorkspace(parseWorkspace(json), local);
     const restored = await workspace.cloudSnapshot();
-    const restoredDigest = await digest(restored.json);
+    const restoredDigest = await digest(restored.json,latest.protocol);
     ensureStillSignedIn(id);
     recordSynced(id, restored, restoredDigest, latest,
       'Cloud workspace loaded on this device. Up to date as of this check.');
@@ -441,6 +509,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     cancelAutoTimer();
     const id = accountId();
     if (!id || disposed || running || lockPending || !autoSupported || !online.value ||
+        !automaticEnabled.value || settingsBusy.value ||
         session.busy.value || autoPaused || handoffRequired.value ||
         !workspace.ready.value || workspace.needsReconcile.value ||
         workspace.compatibility.value?.mode !== 'normal') return;
@@ -452,13 +521,13 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       }, Math.max(0, retryAt - now));
       return;
     }
-    if (cachedManifest?.accountId !== id || !readLink(id, baseline.workspaceId)) return;
+    if (cachedManifest?.accountId !== id || cachedManifest.protocol !== 2 || readLink(id, baseline.workspaceId)?.protocol !== 2) return;
     const dirty = autoDirty(id);
     if (dirty && !dirtyDue) dirtyDue = now + AUTO_SYNC_DELAY;
     if (!dirty) dirtyDue = 0;
     const check = checkRequested || (remoteDeferred && canAutoPull());
     if (!dirty && !check && !retryNeeded) return;
-    let due = dirty ? Math.max(dirtyDue, nextUploadAt(id, Math.ceil(baseline.json.length / CHUNK_UNITS))) :
+    let due = dirty ? Math.max(dirtyDue, nextUploadAt(id, 1)) :
       Math.max(now, nextRemoteCheckAt(id));
     due = Math.max(due, retryAt);
     autoTimer = window.setTimeout(() => {
@@ -466,10 +535,25 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       void sync(true);
     }, Math.max(0, due - now));
   }
+  async function refreshPreference(id: string): Promise<void> {
+    if (!settingsAvailable.value || preferenceChecking || settingsBusy.value ||
+        Date.now()-preferenceCheckedAt<60_000) return;
+    preferenceChecking=true;
+    preferenceCheckedAt=Date.now();
+    try {
+      const result=await syncRequest<{accountId:string;automatic:boolean}>(id,'/v2/sync/settings');
+      if(id!==accountId()||disposed||settingsBusy.value||result.accountId!==id||typeof result.automatic!=='boolean') return;
+      automaticEnabled.value=result.automatic;
+      updatePassiveStatus();
+      scheduleAuto();
+    } catch { /* No transfers are enabled from an unverified preference. */ }
+    finally { preferenceChecking=false; }
+  }
   function checkSoon(): void {
     if (!online.value || document.visibilityState !== 'visible' || !accountId()) return;
     if (!initialLoadStarted && activeAccount) { void initialize(activeAccount); return; }
     checkRequested = true;
+    if (activeAccount) void refreshPreference(activeAccount);
     scheduleAuto();
   }
   function connectionChanged(): void {
@@ -494,11 +578,11 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     try {
       const acquired = await withSyncLock(id, async () => {
         if (id !== accountId() || disposed || session.busy.value || !online.value) return;
-        if (automatic && (autoPaused || handoffRequired.value || cachedManifest?.accountId !== id ||
+        if (automatic && (!automaticEnabled.value || autoPaused || handoffRequired.value || cachedManifest?.accountId !== id ||
             !baseline || !readLink(id, baseline.workspaceId))) return;
         if (automatic && baseline) {
           const dirty = autoDirty(id);
-          if (dirty && nextUploadAt(id, Math.ceil(baseline.json.length / CHUNK_UNITS)) > Date.now()) return;
+          if (dirty && nextUploadAt(id, 1) > Date.now()) return;
           if (!dirty && nextRemoteCheckAt(id) > Date.now()) return;
         }
         await performSync(id, automatic);
@@ -529,9 +613,14 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     status.value = 'checking';
     message.value = 'Checking the latest cloud workspace…';
     try {
-      const remote = await getManifest(id);
+      let remote = await readManifest(id);
       ensureStillSignedIn(id);
       cachedManifest = remote;
+      if (automatic && (!automaticEnabled.value || remote.protocol !== 2)) {
+        status.value = 'pending';
+        message.value = 'Automatic synchronization is disabled or requires an initial manual sync.';
+        return;
+      }
       // For clean devices, identical manifests require no full snapshot read.
       if (automatic && baseline && !autoDirty(id) && !isLocallyDirty() &&
           remote.accountId === id && remote.digest === baseline.digest) {
@@ -539,10 +628,29 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         return;
       }
       const local = await workspace.cloudSnapshot();
-      const fingerprint = await digest(local.json);
+      let fingerprint = await digest(local.json,remote.protocol);
       ensureStillSignedIn(id);
-      const linked = readLink(id, local.workspaceId);
-      if (automatic && (!linked || remote.accountId !== id)) {
+      let linked = readLink(id,local.workspaceId);
+      // Migrate the verified legacy CLOUD copy, not an edited local copy. A
+      // failed conversion leaves the legacy head and all chunks untouched.
+      if (!automatic && remote.protocol === 1 && typeof remote.automatic === 'boolean') {
+        const previous = remote;
+        status.value = 'syncing';
+        message.value = 'Converting the existing cloud workspace to individual records…';
+        const legacyJson = await download(id,previous,()=>{},()=>ensureStillSignedIn(id));
+        const converted = await uploadRecords(id,legacyJson,previous,false,()=>ensureStillSignedIn(id),()=>{});
+        remote = await readManifest(id);
+        if (remote.revision !== converted.revision || remote.digest !== converted.digest || remote.protocol !== 2) {
+          throw new Error('The cloud workspace changed during conversion. Retry synchronization.');
+        }
+        cachedManifest = remote;
+        if (linked?.remoteRevision === previous.revision && linked.digest === previous.digest) {
+          linked = {remoteRevision:remote.revision,digest:converted.digest,protocol:2};
+          writeLink(id,local.workspaceId,linked);
+        }
+        fingerprint = await digest(local.json,2);
+      }
+      if (automatic && (!linked || linked.protocol !== 2 || remote.accountId !== id)) {
         updateBaseline(local, fingerprint);
         status.value = 'pending';
         message.value = 'Press Sync to link this workspace to your account.';
@@ -554,7 +662,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       } else if (remote.revision === 0 || (linked && linked.remoteRevision === remote.revision &&
           linked.digest === remote.digest)) {
         if (automatic && !dirtyDue) dirtyDue = Date.now() + AUTO_SYNC_DELAY;
-        if (automatic && Math.max(dirtyDue, nextUploadAt(id, Math.ceil(local.json.length / CHUNK_UNITS))) > Date.now()) {
+        if (automatic && Math.max(dirtyDue, nextUploadAt(id, 1)) > Date.now()) {
           status.value = 'pending';
           message.value = 'Local changes saved. Waiting for the next automatic upload window.';
           return;
@@ -610,8 +718,8 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     try {
       const expected = conflictManifest;
       const local = await workspace.cloudSnapshot();
-      const fingerprint = await digest(local.json);
-      const latest = await getManifest(id);
+      const latest = await readManifest(id);
+      const fingerprint = await digest(local.json,latest.protocol);
       ensureStillSignedIn(id);
       if (latest.revision !== expected.revision ||
           latest.digest !== expected.digest || latest.uploadId !== expected.uploadId) {
@@ -646,19 +754,21 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     let localReplaced = false;
     try {
       const local = await workspace.cloudSnapshot();
-      const fingerprint = await digest(local.json);
-      const latest = await getManifest(id);
+      const latest = await readManifest(id);
+      const fingerprint = await digest(local.json,latest.protocol);
       ensureStillSignedIn(id);
       if (latest.revision !== expected.revision ||
           latest.digest !== expected.digest || latest.uploadId !== expected.uploadId) {
         showConflict(latest, 'Another device changed the cloud copy. Review your choice and confirm again.');
         return;
       }
-      const json = await download(id, latest, done => {
-        message.value = 'Downloading cloud workspace (' + done + '/' + latest.chunks + ' parts)…';
-      }, () => ensureStillSignedIn(id));
+      const json = latest.protocol === 2
+        ? await downloadRecords(id,latest,false,()=>ensureStillSignedIn(id))
+        : await download(id,latest,done=>{
+          message.value='Downloading cloud workspace ('+done+'/'+latest.chunks+' parts)…';
+        },()=>ensureStillSignedIn(id));
       ensureStillSignedIn(id);
-      const afterDownload = await getManifest(id);
+      const afterDownload = await readManifest(id);
       if (afterDownload.revision !== latest.revision ||
           afterDownload.digest !== latest.digest ||
           afterDownload.uploadId !== latest.uploadId) {
@@ -669,7 +779,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       await workspace.useCloudWorkspace(parseWorkspace(json), local);
       localReplaced = true;
       const restored = await workspace.cloudSnapshot();
-      const restoredDigest = await digest(restored.json);
+      const restoredDigest = await digest(restored.json,afterDownload.protocol);
       ensureStillSignedIn(id);
       recordSynced(id, restored, restoredDigest, afterDownload,
         'Cloud workspace loaded on this device. Up to date as of this check.');
@@ -748,6 +858,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   });
   return {
     status, message, lastSyncedAt, handoffRequired, cooldownSeconds, online, checkSoon,
+    automaticEnabled, settingsAvailable, settingsBusy, settingsError, setAutomatic,
     sync, downloadLocal, keepLocalWorkspace, useCloudWorkspace,
   };
 }

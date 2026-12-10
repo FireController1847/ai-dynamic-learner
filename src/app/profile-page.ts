@@ -300,7 +300,7 @@ export const ProfilePage = defineComponent({
                   sync.status.value === 'syncing' ? 'profile-cloud-sync-spinner' : '',
               })),
               h('h3', 'Cloud sync'),
-              sync.status.value === 'synced' ? null : h('button', { type: 'button', class: 'quiet-button profile-cloud-sync-action',
+              h('button', { type: 'button', class: 'quiet-button profile-cloud-sync-action',
                 disabled: !sync.online.value || ['loading', 'checking', 'syncing', 'conflict', 'off'].includes(sync.status.value) ||
                   sync.cooldownSeconds.value > 0,
                 title: sync.cooldownSeconds.value > 0
@@ -309,8 +309,23 @@ export const ProfilePage = defineComponent({
                 onClick: () => { void sync.sync(); },
               }, sync.cooldownSeconds.value > 0 ? 'Sync (' + sync.cooldownSeconds.value + 's)' : 'Sync'),
             ]),
+            sync.settingsAvailable.value ? h('label', { class: 'profile-field' }, [
+              h('span', { class: 'profile-field-title' }, 'Automatic synchronization'),
+              h('span', { class: 'profile-field-hint' }, 'Off by default. When enabled, linked workspaces automatically synchronize across your devices.'),
+              h('input', { type: 'checkbox', checked: sync.automaticEnabled.value,
+                disabled: sync.settingsBusy.value || !sync.online.value,
+                onChange: (event: Event) => {
+                  if (event.target instanceof HTMLInputElement) {
+                    const enabled = event.target.checked;
+                    event.target.checked = sync.automaticEnabled.value;
+                    void sync.setAutomatic(enabled);
+                  }
+                },
+              }),
+              sync.settingsError.value ? h('span', { role: 'alert', class: 'profile-error' }, sync.settingsError.value) : null,
+            ]) : null,
             h('p', { role: 'status' }, sync.online.value ? sync.message.value :
-              'Offline. Changes remain saved on this device and linked workspaces resume syncing when online.'),
+              'Offline. Changes remain saved on this device. Automatic synchronization resumes when enabled and online.'),
           ]),
           props.session.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
             props.session.notice.value) : null,

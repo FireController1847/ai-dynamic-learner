@@ -24,11 +24,11 @@ function write(account: string, budget: Budget): void {
 }
 export function nextUploadAt(account: string, chunks: number): number {
   const { uploads } = read(account);
-  // Reserve capacity below the API's 20 starts/hour; larger complete snapshots
-  // also need proportionally longer spacing to bound chunk traffic.
+  // The incremental endpoint accepts up to 120 commits/hour. Reserve headroom
+  // for manual synchronization and other devices.
   const last = uploads.at(-1);
   const spacing = Math.max(AUTO_SYNC_DELAY, chunks * 5000);
-  const limit = uploads.length >= 12 ? uploads[uploads.length - 12]! + HOUR + 1000 : 0;
+  const limit = uploads.length >= 60 ? uploads[uploads.length - 60]! + HOUR + 1000 : 0;
   return Math.max(last === undefined ? 0 : last + spacing, limit);
 }
 export function recordUploadAttempt(account: string): void {
