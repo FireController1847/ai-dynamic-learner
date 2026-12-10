@@ -24,11 +24,25 @@
   border-bottom: 1px solid var(--border-color);
   background: var(--page-background);
 }
+.app-header-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .app-header h1 { min-width: 0; overflow: hidden; font-size: 16px; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
-.app-header-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.app-header-actions { display: flex; flex-shrink: 0; align-items: center; gap: 4px; margin-left: auto; }
 .app-header-action { border-color: transparent; background: transparent; font-weight: 500; }
 .profile-trigger { flex: 0 0 auto; }
-.cloud-sync-trigger { flex: 0 0 var(--control-height); width: var(--control-height); min-width: var(--control-height); padding-inline: 0; justify-content: center; }
+.app-header-title .cloud-sync-trigger {
+  position: relative; flex: 0 0 auto; gap: 6px; padding-inline: 8px;
+  color: var(--text-secondary); font-size: 12px; font-weight: 400;
+}
+.cloud-sync-trigger::before {
+  content: ''; position: absolute; left: -4px; width: 1px; height: 16px;
+  background: var(--border-color); pointer-events: none;
+}
+.cloud-sync-trigger .ui-icon { width: 17px; height: 17px; }
+.cloud-sync-trigger--success .ui-icon { color: var(--success); }
+.cloud-sync-trigger--error .ui-icon { color: var(--danger); }
+.cloud-sync-labels { display: grid; white-space: nowrap; }
+.cloud-sync-labels > span { grid-area: 1 / 1; }
+.cloud-sync-measure { visibility: hidden; }
 .cloud-sync-trigger--busy .ui-icon { animation: profile-session-spin 1s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .cloud-sync-trigger--busy .ui-icon { animation: none; } }
 .profile-trigger .ui-icon { flex-shrink: 0; }
@@ -202,7 +216,13 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 .workspace-message:empty { display: none; }
 .workspace-error { color: var(--danger); }
 
+@media (max-width: 800px) {
+  .app-header-title .cloud-sync-trigger { width: var(--control-height); min-width: var(--control-height); padding-inline: 0; }
+  .cloud-sync-labels { display: none; }
+}
 @media (max-width: 560px) {
+  .app-header-title { gap: 4px; }
+  .cloud-sync-trigger::before { left: -2px; }
   .app-header-action {
     width: var(--control-height);
     min-width: var(--control-height);

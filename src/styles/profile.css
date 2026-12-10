@@ -57,9 +57,45 @@
 .profile-cloud-sync-spinner { animation: profile-sync-spin 1s linear infinite; }
 @keyframes profile-sync-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .profile-cloud-sync-spinner { animation: none; } }
-.profile-cloud-sync-action { margin-left: auto; min-width: 80px; }
+.profile-cloud-sync-action { margin-left: auto; min-width: 122px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.profile-cloud-sync-action .ui-icon { width: 16px; height: 16px; }
 .profile-cloud-sync-action:disabled { opacity: .55; cursor: default; }
 .profile-cloud-sync > p { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.profile-sync-preference {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-color);
+}
+.profile-sync-preference-copy { display: grid; flex: 1 1 200px; min-width: 0; gap: 4px; }
+.profile-sync-toggle {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--control-height); flex-shrink: 0; cursor: pointer;
+}
+.profile-sync-toggle input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+}
+.profile-sync-toggle-track {
+  position: relative; display: block; width: 40px; height: 22px;
+  flex: 0 0 40px; border: 1px solid var(--text-secondary); border-radius: 12px;
+  background: var(--page-background); pointer-events: none;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+.profile-sync-toggle-track::after {
+  content: ''; position: absolute; width: 14px; height: 14px; top: 3px; left: 3px;
+  border-radius: 50%; background: var(--text-secondary); transition: transform var(--motion-fast);
+}
+.profile-sync-toggle input:checked + .profile-sync-toggle-track { background: var(--brand); border-color: var(--brand); }
+.profile-sync-toggle input:checked + .profile-sync-toggle-track::after { transform: translateX(18px); background: var(--on-accent); }
+.profile-sync-toggle input:focus-visible + .profile-sync-toggle-track { outline: 2px solid var(--brand-text); outline-offset: 3px; }
+.profile-sync-toggle input:disabled { cursor: default; }
+.profile-sync-toggle input:disabled ~ span { opacity: .55; }
+.profile-sync-toggle-state { min-width: 44px; color: var(--text-secondary); font-size: 12px; pointer-events: none; }
+.profile-sync-preference-error { flex-basis: 100%; font-size: 12px; }
+@media (forced-colors: active) {
+  .profile-sync-toggle-track { border-color: ButtonText; }
+  .profile-sync-toggle-track::after { background: ButtonText; }
+  .profile-sync-toggle input:checked + .profile-sync-toggle-track { background: Highlight; border-color: Highlight; }
+  .profile-sync-toggle input:checked + .profile-sync-toggle-track::after { background: HighlightText; }
+}
 .profile-account-access {
   gap: 11px; padding: clamp(16px, 2.5vw, 22px);
   box-shadow: 0 6px 28px rgba(0, 0, 0, .025);
