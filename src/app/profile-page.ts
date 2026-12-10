@@ -300,16 +300,44 @@ export const ProfilePage = defineComponent({
                   sync.status.value === 'syncing' ? 'profile-cloud-sync-spinner' : '',
               })),
               h('h3', 'Cloud sync'),
-              sync.status.value === 'synced' ? null : h('button', { type: 'button', class: 'quiet-button profile-cloud-sync-action',
-                disabled: ['loading', 'checking', 'syncing', 'conflict', 'off'].includes(sync.status.value) ||
+              h('button', { type: 'button', class: 'card-primary-button profile-cloud-sync-action',
+                disabled: !sync.online.value || ['loading', 'checking', 'syncing', 'conflict', 'off'].includes(sync.status.value) ||
                   sync.cooldownSeconds.value > 0,
                 title: sync.cooldownSeconds.value > 0
                   ? 'Synchronization available in ' + sync.cooldownSeconds.value + ' seconds'
                   : 'Check the latest cloud copy and synchronize manually',
                 onClick: () => { void sync.sync(); },
-              }, sync.cooldownSeconds.value > 0 ? 'Sync (' + sync.cooldownSeconds.value + 's)' : 'Sync'),
+              }, [
+                h(Icon, { name: 'refresh-cw' }),
+                h('span', sync.cooldownSeconds.value > 0 ? 'Sync (' + sync.cooldownSeconds.value + 's)' : 'Sync now'),
+              ]),
             ]),
-            h('p', { role: 'status' }, sync.message.value),
+            h('p', { role: 'status' }, sync.online.value ? sync.message.value :
+              'Offline. Changes remain saved on this device. Automatic synchronization resumes when enabled and online.'),
+            sync.settingsAvailable.value ? h('div', { class: 'profile-sync-preference' }, [
+              h('div', { class: 'profile-sync-preference-copy' }, [
+                h('label', { for: 'profile-auto-sync', class: 'profile-field-title' }, 'Automatic synchronization'),
+                h('span', { id: 'profile-auto-sync-help', class: 'profile-field-hint' },
+                  'Automatically sync changes across your devices. This setting applies to your account.'),
+              ]),
+              h('label', { class: 'profile-sync-toggle' }, [
+                h('input', { id: 'profile-auto-sync', type: 'checkbox', role: 'switch',
+                  'aria-describedby': 'profile-auto-sync-help', checked: sync.automaticEnabled.value,
+                  disabled: sync.settingsBusy.value || !sync.online.value || (!sync.automaticEnabled.value && ['checking','syncing','loading'].includes(sync.status.value)),
+                  onChange: (event: Event) => {
+                    if (event.target instanceof HTMLInputElement) {
+                      const enabled = event.target.checked;
+                      event.target.checked = sync.automaticEnabled.value;
+                      void sync.setAutomatic(enabled);
+                    }
+                  },
+                }),
+                h('span', { class: 'profile-sync-toggle-track', 'aria-hidden': 'true' }),
+                h('span', { class: 'profile-sync-toggle-state', 'aria-hidden': 'true' },
+                  sync.settingsBusy.value ? 'Saving…' : sync.automaticEnabled.value ? 'On' : 'Off'),
+              ]),
+              sync.settingsError.value ? h('p', { role: 'alert', class: 'profile-error profile-sync-preference-error' }, sync.settingsError.value) : null,
+            ]) : null,
           ]),
           props.session.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
             props.session.notice.value) : null,

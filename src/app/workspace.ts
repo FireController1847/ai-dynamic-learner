@@ -481,7 +481,7 @@ export function useWorkspace() {
    */
   async function useCloudWorkspace(value: unknown, expected: {
     json: string; workspaceId: string; commitSequence: number
-  }): Promise<void> {
+  }, incremental = false): Promise<void> {
     if (!ready.value || disposed || refreshing || needsReconcile.value ||
         compatibility.value?.mode !== 'normal') {
       throw new Error('The local workspace is not safe to replace.');
@@ -504,7 +504,8 @@ export function useWorkspace() {
       }
       previousObserver?.stop();
       observer = null;
-      await api.replaceWorkspaceAndClear(replacement, expected.workspaceId, expected.commitSequence);
+      if (incremental) await api.applyCloudRecords(replacement,expected.workspaceId,expected.commitSequence);
+      else await api.replaceWorkspaceAndClear(replacement, expected.workspaceId, expected.commitSequence);
       const snapshot = await api.initialSnapshot();
       identityDirectory.value = await api.identityDirectory();
       state.value = snapshot.workspace;

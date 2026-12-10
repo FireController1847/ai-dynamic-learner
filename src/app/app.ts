@@ -18,6 +18,7 @@ import { ProfilePage } from './profile-page.ts';
 import { configuredAuthProvider } from './auth-provider.ts';
 import { useAccountSession } from './auth-session.ts';
 import { useCloudSync } from './cloud-sync.ts';
+import { subscribeStudySessions } from '../core/study-activity.ts';
 import { TipsExperience } from '../../packages/tips/src/index.ts';
 import { tipsCatalog } from './tips-content.ts';
 import { Icon } from '../components/icon.ts';
@@ -47,7 +48,12 @@ const App = defineComponent({
     const oauthNewAccount = new URL(window.location.href).searchParams.get('auth') === 'created';
     onMounted(() => { void accountSession.restore(oauthNewAccount); });
     const workspace = useWorkspace();
-    const cloudSync = useCloudSync(accountSession, workspace);
+    let safePullRoute = false;
+    let studyActive = false;
+    const unsubscribeStudy = subscribeStudySessions(active => { studyActive = active; });
+    onBeforeUnmount(unsubscribeStudy);
+    const cloudSync = useCloudSync(accountSession, workspace, () =>
+      safePullRoute && !studyActive && document.visibilityState === 'visible');
     // Reminder delivery lives in the app shell, not in the grid view, so
     // navigating to another Dynamic Learner app does not stop notifications.
     function checkDueReminders() {
@@ -187,9 +193,23 @@ const App = defineComponent({
     const main = ref<HTMLElement | null>(null);
     let focusContentOnClose = false;
     const { currentPath, navigate } = useNavigation(onNavigate);
-    const activeFeature = computed(() => features.find((feature) => feature.path === currentPath.value));
     const activeFolder = computed(() => homeFolderDefinitions.find(folder => homeFolderPath(folder.id) === currentPath.value));
     const isHome = computed(() => currentPath.value === '/' || activeFolder.value !== undefined);
+    watch(currentPath, path => {
+      safePullRoute = isHome.value || path === '/profile/';
+      if (safePullRoute) cloudSync.checkSoon();
+    }, { immediate: true });
+    const syncIndicator = computed(() => {
+      const status = cloudSync.status.value;
+      if (!cloudSync.online.value) return { icon: 'cloud-off', label: 'Offline', tone: 'neutral', busy: false };
+      if (status === 'loading' || status === 'checking' || status === 'syncing') {
+        return { icon: 'refresh-cw', label: status === 'syncing' ? 'Syncing…' : 'Checking…', tone: 'neutral', busy: true };
+      }
+      if (status === 'synced') return { icon: 'cloud-check', label: 'Synced', tone: 'success', busy: false };
+      if (status === 'conflict' || status === 'error') return { icon: 'cloud-alert', label: 'Needs attention', tone: 'error', busy: false };
+      return { icon: 'cloud-pending', label: cloudSync.automaticEnabled.value ? 'Pending' : 'Manual sync', tone: 'neutral', busy: false };
+    });
+    const activeFeature = computed(() => features.find((feature) => feature.path === currentPath.value));
     const isChangelog = computed(() => currentPath.value === '/changelog/');
     const isProfile = computed(() => currentPath.value === '/profile/');
     const accountChecking = computed(() => accountSession.state.value.status === 'checking');
@@ -253,8 +273,34 @@ const App = defineComponent({
           : currentPath.value === '/'
             ? h(AppIcon, { name: 'dynamic-learner', imageClass: 'app-logo app-header-logo' })
             : h(Icon, { name: isChangelog.value ? 'history-settings' : isProfile.value ? (guestAccount.value ? 'log-in' : 'user-round') : 'document' }),
-        h('h1', isChangelog.value ? 'Changelog' : isProfile.value ? (guestAccount.value ? 'Sign in' : 'Profile')
-          : activeFeature.value?.label ?? activeFolder.value?.label ?? (currentPath.value === '/' ? appConfig.name : 'Page not found')),
+        h('div', { class: 'app-header-title' }, [
+          h('h1', isChangelog.value ? 'Changelog' : isProfile.value ? (guestAccount.value ? 'Sign in' : 'Profile')
+            : activeFeature.value?.label ?? activeFolder.value?.label ?? (currentPath.value === '/' ? appConfig.name : 'Page not found')),
+          accountSession.state.value.status === 'authenticated' ? h('div', { class: 'cloud-sync-status' }, [
+            h('span', { class: 'cloud-sync-divider', 'aria-hidden': 'true' }),
+            h('a', {
+              href: pageHref('/profile/'),
+              class: ['quiet-button app-header-action cloud-sync-trigger', 'cloud-sync-trigger--' + syncIndicator.value.tone, {
+                'cloud-sync-trigger--busy': syncIndicator.value.busy,
+              }],
+              title: 'Workspace sync: ' + syncIndicator.value.label + ' — ' + cloudSync.message.value,
+              'aria-label': 'Workspace sync: ' + syncIndicator.value.label + '. Open cloud synchronization settings.',
+              onClick: (event: MouseEvent) => navigate(event, '/profile/'),
+            }, [
+              h(Icon, { name: syncIndicator.value.icon }),
+              h('span', { class: 'cloud-sync-label' }, syncIndicator.value.label),
+            ]),
+            cloudSync.status.value === 'pending' && cloudSync.online.value &&
+              cloudSync.cooldownSeconds.value === 0 && !accountSession.busy.value &&
+              !cloudSync.settingsBusy.value && !cloudSync.handoffRequired.value && workspace.ready.value && !workspace.needsReconcile.value &&
+              workspace.compatibility.value?.mode === 'normal'
+              ? h('button', {
+                type: 'button', class: 'icon-button cloud-sync-immediate',
+                title: 'Sync immediately', 'aria-label': 'Sync immediately',
+                onClick: () => { void cloudSync.sync(); },
+              }, [h(Icon, { name: 'refresh-cw' })]) : null,
+          ]) : null,
+        ]),
         h('div', { class: 'app-header-actions' }, [
           compatibilityNoticeHidden.value ? h('button', {
             type: 'button', class: 'quiet-button app-header-action compatibility-status-button',

@@ -906,7 +906,7 @@ export class IndexedDataStore {
    * so async pauses cannot cause an auto-committed transaction.
    */
   async commit(workspaceId: string, operations: readonly DataOperation[],
-    options: { authored: boolean; scopes: readonly string[] }): Promise<DataCommit> {
+    options: { authored: boolean; scopes: readonly string[]; expectedCommitSequence?: number }): Promise<DataCommit> {
     if (this.databaseVersion > DATABASE_VERSION) {
       throw new DataApiError('validation', 'This database was upgraded by a newer build; editing is disabled.');
     }
@@ -963,6 +963,9 @@ export class IndexedDataStore {
         metaRequest.onsuccess = () => {
         const meta = metaRequest.result as { id: string; commitSequence: number; authoredRevision: number } | undefined;
         if (!meta) { abort(new DataApiError('not-found', 'Workspace metadata is missing.')); return; }
+        if (options.expectedCommitSequence !== undefined && meta.commitSequence !== options.expectedCommitSequence) {
+          abort(new DataApiError('conflict', 'Local changes were saved during synchronization. Nothing was replaced.')); return;
+        }
         const run = (index: number) => {
           if (index === operations.length) {
             const commitSequence = meta.commitSequence + 1;

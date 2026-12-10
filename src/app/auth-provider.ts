@@ -6,6 +6,14 @@ import type { AuthProvider, AuthCapabilities, AuthResult, RestoreResult, EmailCr
 declare const __DYNLEARN_AUTH_API_ORIGIN__: string;
 const API_ORIGIN = __DYNLEARN_AUTH_API_ORIGIN__;
 
+export class AccountApiError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function request<T>(path: string, payload?: Record<string, unknown>): Promise<T> {
   const response = await fetch(API_ORIGIN + path, {
     method: payload ? 'POST' : 'GET',
@@ -21,7 +29,7 @@ async function request<T>(path: string, payload?: Record<string, unknown>): Prom
   if (!response.ok) {
     const error = body && typeof body === 'object' && 'error' in body &&
       typeof body.error === 'string' ? body.error : 'The account request could not be completed.';
-    throw new Error(error);
+    throw new AccountApiError(error, response.status);
   }
   return body as T;
 }
