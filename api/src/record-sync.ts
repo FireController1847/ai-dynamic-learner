@@ -20,7 +20,7 @@ const KEY_FIELDS: Record<string, readonly string[]> = {
   solveItTaskSets: ['id'], solveItTasks: ['setId','id'],
   statisticsMeta: [], statisticsApps: ['app'], statisticsEntries: ['app','id'],
 };
-type Head = { revision: number; digest: string; last_batch: string; updated_at: number; legacy_revision: number; legacy_digest: string | null; migration_digest: string | null };
+type Head = { revision: number; digest: string; last_batch: string; updated_at: number; legacy_revision: number; legacy_digest: string | null; migration_digest: string | null; deleted: number };
 type Row = { record_key: string; collection: string; revision: number; digest: string | null; data: string | null; data_bytes: number };
 type Change = { key: string; collection: string; digest: string | null; data: string | null; bytes: number };
 type Batch = { expected: number; digest: string; id: string; count: number; automatic: boolean; legacyDigest: string | null };
@@ -90,7 +90,7 @@ async function guardAutomatic(request: Request, env: RuntimeEnv, account: string
   }
 }
 async function current(env: RuntimeEnv, account: string): Promise<Head | null> {
-  return db(env).prepare('SELECT revision,digest,last_batch,updated_at,legacy_revision,legacy_digest,migration_digest FROM cloud_record_heads WHERE account_id=?')
+  return db(env).prepare('SELECT revision,digest,last_batch,updated_at,legacy_revision,legacy_digest,migration_digest,deleted FROM cloud_record_heads WHERE account_id=?')
     .bind(account).first<Head>();
 }
 async function legacy(env: RuntimeEnv, account: string) {
@@ -104,8 +104,9 @@ export async function recordSyncSettings(request: Request, env: RuntimeEnv): Pro
     const input = await readJson(request);
     if (typeof input.automatic !== 'boolean') throw new ApiError(400,'Invalid automatic synchronization preference.');
     await rateLimit(env,request,'record-sync-settings',account,60,3600);
-    await db(env).prepare('INSERT INTO cloud_sync_preferences(account_id,automatic) VALUES(?,?) ' +
-      'ON CONFLICT(account_id) DO UPDATE SET automatic=excluded.automatic').bind(account,input.automatic?1:0).run();
+    const changed = await db(env).prepare('INSERT INTO cloud_sync_preferences(account_id,automatic) SELECT ?,? WHERE (?=0 OR NOT EXISTS(SELECT 1 FROM cloud_record_heads WHERE account_id=? AND deleted=1)) ' +
+      'ON CONFLICT(account_id) DO UPDATE SET automatic=excluded.automatic').bind(account,input.automatic?1:0,input.automatic?1:0,account).run();
+    if (!changed.meta.changes) throw new ApiError(409,'Manually synchronize a new workspace before enabling automatic synchronization.');
     return respond({accountId:account,automatic:input.automatic});
   }
   return respond({accountId:account,automatic:await automaticEnabled(env,account)});
@@ -116,7 +117,7 @@ export async function recordSyncManifest(request: Request, env: RuntimeEnv): Pro
   const head = await current(env,account);
   if (head) return respond({accountId:account,automatic:auto,protocol:2,revision:head.revision,
     digest:head.digest,uploadId:head.last_batch,chunks:0,units:0,updatedAt:head.updated_at,
-    legacyRevision:head.legacy_revision,legacyDigest:head.legacy_digest,migrationDigest:head.migration_digest});
+    legacyRevision:head.legacy_revision,legacyDigest:head.legacy_digest,migrationDigest:head.migration_digest,deleted:head.deleted===1});
   const old = await legacy(env,account);
   if (old && old.revision > 0) {
     if (!old.upload_id || !old.digest || !old.chunk_count || !old.total_units) throw new ApiError(503,'Legacy cloud snapshot is incomplete.');
@@ -163,6 +164,7 @@ export async function recordSyncPage(request: Request, env: RuntimeEnv): Promise
 }
 async function checkExpected(env: RuntimeEnv, account: string, b: Batch): Promise<Head|null> {
   const h = await current(env,account);
+  if (h?.deleted === 1 && b.automatic) throw new ApiError(403,'Cloud data was deleted. Manual synchronization is required.');
   if (h?.last_batch === b.id && h.digest === b.digest && h.revision === b.expected+1) return h;
   const old=h?null:await legacy(env,account);
   const revision=h?.revision ?? old?.revision ?? 0;
@@ -213,7 +215,7 @@ export async function recordSyncCommit(request: Request, env: RuntimeEnv): Promi
   const stageArgs = staged ? [account,b.id,b.expected,b.digest,b.count,b.legacyDigest,b.automatic?1:0] : [];
   const timestamp = now();
   const token = crypto.randomUUID();
-  const update = database.prepare('UPDATE cloud_record_heads SET revision=revision+1,digest=?,last_batch=?,write_token=?,updated_at=? ' +
+  const update = database.prepare('UPDATE cloud_record_heads SET revision=revision+1,digest=?,last_batch=?,write_token=?,updated_at=?,deleted=0 ' +
     'WHERE account_id=? AND revision=? AND '+permission+complete)
     .bind(b.digest,b.id,token,timestamp,account,b.expected,b.automatic?1:0,account,...stageArgs);
   const insert = database.prepare('INSERT OR IGNORE INTO cloud_record_heads(account_id,revision,digest,last_batch,write_token,updated_at,legacy_revision,legacy_digest,migration_digest) ' +

@@ -136,3 +136,5 @@ All credentialed POST requests require the exact configured frontend Origin. Coo
 - Auth email changes, account deletion, merging OAuth identities with password accounts, MFA, have not been built; conflicting record edits require explicit resolution. Never merge account identities by unverified email addresses.
 - Keep `AUTH_PEPPER` secure and backed up: losing it makes existing password hashes unverifiable. Rotating it needs a planned migration.
 - Cloudflare account-level D1 is not the same as per-device IndexedDB. The record sync API is account-scoped and only exposes supported logical learning records.
+
+Account and workspace deletion require `0006_account_deletion.sql`. The account deletion code is sent through the existing mail provider (printed only in local development); password accounts may instead re-enter their current password. Deletion targets authenticated account ownership and uses origin validation.

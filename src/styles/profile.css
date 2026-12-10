@@ -183,3 +183,16 @@
   .profile-avatar { flex-basis: 52px; width: 52px; height: 52px; font-size: 18px; }
   .profile-identity h3 { font-size: 18px; }
 }
+
+.profile-account-data > h3 { margin: 0; }
+.profile-account-data > p { margin: 0; line-height: 1.6; }
+.profile-data-download { justify-self: start; }
+.profile-data-row {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding-top: 14px; border-top: 1px solid var(--border-color);
+}
+.profile-data-row > button { flex: 0 0 auto; margin-left: auto; }
+.profile-delete-form { display: grid; gap: 14px; padding: 16px; }
+.profile-delete-form p { margin: 0; line-height: 1.5; }
+.profile-delete-actions { justify-content: flex-end; }
+.profile-delete-form [aria-pressed='true'] { color: var(--brand-text); background: var(--brand-tint); border-color: var(--brand); }

@@ -6,6 +6,7 @@ import { configuredEmail } from './auth/mail';
 import { syncGetManifest, syncGetChunk, syncStart, syncChunk, syncPublish } from './sync';
 import { recordSyncManifest, recordSyncSettings, recordSyncPage, recordSyncStage, recordSyncCommit } from './record-sync';
 import { getAccountProfile, saveAccountProfile } from './account-profile';
+import { requestDeletionCode, deleteAccount, deleteWorkspaceData } from './account-deletion';
 import type { RuntimeEnv, SocialProvider } from './auth/types';
 
 async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
@@ -57,6 +58,13 @@ async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
       }
     }
     return respond({ error: 'Not found.' }, 404);
+  }
+  if (path === '/v1/account/delete-code' || path === '/v1/account/delete' || path === '/v1/account/delete-data') {
+    assertConfigured(env);
+    if (request.method !== 'POST') return respond({error:'Method not allowed.'},405);
+    requireOrigin(request,env);
+    if (path === '/v1/account/delete-code') return requestDeletionCode(request,env);
+    return path === '/v1/account/delete' ? deleteAccount(request,env) : deleteWorkspaceData(request,env);
   }
   if (path === '/v1/account/profile') {
     assertConfigured(env);

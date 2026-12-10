@@ -93,6 +93,21 @@ function openIndex(): Promise<IDBDatabase> {
     request.onblocked=()=>reject(new Error('Cloud index upgrade is blocked.'));
   });
 }
+export async function clearRecordIndexes(account: string): Promise<void> {
+  for (const [key,value] of MEMORY) if (value.account===account) MEMORY.delete(key);
+  try {
+    const db=await openIndex();
+    try {
+      await new Promise<void>((resolve,reject)=>{
+        const tx=db.transaction('indexes','readwrite');
+        const store=tx.objectStore('indexes');
+        const keys=store.index('account').getAllKeys(account);
+        keys.onsuccess=()=>{for(const key of keys.result) store.delete(key);};
+        tx.oncomplete=()=>resolve(); tx.onabort=()=>reject(tx.error); tx.onerror=()=>reject(tx.error);
+      });
+    } finally { db.close(); }
+  } catch { /* Cached hashes are not authoritative and are never cloud data. */ }
+}
 async function getIndex(account: string,head: RecordHead):Promise<Index|null> {
   function validate(value: unknown): Index|null {
     if (!value || typeof value!=='object') return null;

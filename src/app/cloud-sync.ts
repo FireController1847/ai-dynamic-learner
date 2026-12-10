@@ -5,7 +5,7 @@ import { AUTO_SYNC_DELAY, automaticSyncAvailable, nextRemoteCheckAt, nextUploadA
 import type { AccountSessionController } from './auth-session.ts';
 import { parseWorkspace } from './workspace-format.ts';
 import type { WorkspaceController } from './workspace.ts';
-import { downloadRecords, mergeDisjointRecords, recordWorkspaceDigest, uploadRecords } from './cloud-sync-records.ts';
+import { clearRecordIndexes, downloadRecords, mergeDisjointRecords, recordWorkspaceDigest, uploadRecords } from './cloud-sync-records.ts';
 
 // Snapshots are immutable after publication. The server advances a per-account
 // revision with CAS; a conflicting device never silently overwrites another.
@@ -20,6 +20,7 @@ type RemoteManifest = {
   accountId?: string;
   protocol?: number;
   automatic?: boolean;
+  deleted?: boolean;
   legacyRevision?: number;
   legacyDigest?: string | null;
   migrationDigest?: string | null;
@@ -321,7 +322,10 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     }
     const cloud = cachedManifest;
     const link = readLink(id, baseline.workspaceId);
-    if (isLocallyDirty()) {
+    if (cloud.deleted) {
+      status.value = 'pending';
+      message.value = 'Cloud workspace data was deleted. Automatic sync is off. Press Sync only to upload a new copy.';
+    } else if (isLocallyDirty()) {
       status.value = 'pending';
       message.value = link?.protocol === 2 && autoSupported && automaticEnabled.value && cloud.protocol === 2 && cloud.accountId === id
         ? 'Local changes saved. Waiting for automatic synchronization.'
@@ -539,7 +543,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       }, Math.max(0, retryAt - now));
       return;
     }
-    if (cachedManifest?.accountId !== id || cachedManifest.protocol !== 2 || readLink(id, baseline.workspaceId)?.protocol !== 2) return;
+    if (cachedManifest?.deleted || cachedManifest?.accountId !== id || cachedManifest.protocol !== 2 || readLink(id, baseline.workspaceId)?.protocol !== 2) return;
     const dirty = autoDirty(id);
     if (dirty && !dirtyDue) dirtyDue = now + AUTO_SYNC_DELAY;
     if (!dirty) dirtyDue = 0;
@@ -682,6 +686,11 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       let remote = await readManifest(id);
       ensureStillSignedIn(id);
       cachedManifest = remote;
+      if (remote.deleted && automatic) {
+        status.value = 'pending';
+        message.value = 'Cloud workspace data was deleted. Automatic synchronization is off.';
+        return;
+      }
       if (automatic && (!automaticEnabled.value || remote.protocol !== 2)) {
         status.value = 'pending';
         message.value = 'Automatic synchronization is disabled or requires an initial manual sync.';
@@ -712,7 +721,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       updateBaseline(local, fingerprint);
       if (remote.revision > 0 && remote.digest === fingerprint) {
         recordSynced(id, local, fingerprint, remote, 'No changes needed. Checked just now.');
-      } else if (remote.revision === 0 || (linked && linked.remoteRevision === remote.revision &&
+      } else if (remote.deleted || remote.revision === 0 || (linked && linked.remoteRevision === remote.revision &&
           linked.digest === remote.digest)) {
         if (automatic && !dirtyDue) dirtyDue = Date.now() + AUTO_SYNC_DELAY;
         if (automatic && Math.max(dirtyDue, nextUploadAt(id, 1)) > Date.now()) {
@@ -910,6 +919,52 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   function keepLocalWorkspace(): Promise<void> { return resolveWithLock(keepLocalWorkspaceLocked); }
   function useCloudWorkspace(): Promise<void> { return resolveWithLock(useCloudWorkspaceLocked); }
 
+  async function eraseAccountData(kind: 'account' | 'data', proof: Record<string, unknown> = {}): Promise<void> {
+    const id=accountId();
+    if (!id || disposed || running || lockPending || settingsBusy.value || session.busy.value || !online.value ||
+        status.value==='loading' || status.value==='checking') throw new Error('Wait until the current account operation finishes.');
+    if (kind==='data' && (!workspace.ready.value || workspace.needsReconcile.value || workspace.compatibility.value?.mode!=='normal'))
+      throw new Error('Resolve local workspace storage issues before deleting data.');
+    lockPending=true;
+    session.busy.value=true;
+    cancelAutoTimer();
+    let erased=false;
+    try {
+      const acquired=await withSyncLock(id,async()=>{
+        if (id!==accountId() || disposed) throw new Error('The signed-in account changed.');
+        const result=await accountApiRequest<{deleted:boolean}>('/v1/account/delete'+(kind==='data'?'-data':''),{...proof,accountId:id,confirm:true});
+        if (result.deleted!==true) throw new Error('Deletion could not be confirmed.');
+        erased=true;
+        automaticEnabled.value=false;
+        autoPaused=true;
+        session.autoSyncAccountId.value=null;
+        // Clear only this account's synchronization metadata; never touch other accounts.
+        try {
+          for(let i=localStorage.length-1;i>=0;i--){
+            const key=localStorage.key(i);
+            if(key?.startsWith(LINK_PREFIX+id+'.')||key===pendingKey(id)||key==='dynamic-learner.cloud-sync.schedule.v1.'+id) localStorage.removeItem(key);
+          }
+          sessionStorage.removeItem(cooldownKey(id));
+        } catch { /* The server reset watermark remains authoritative. */ }
+        await clearRecordIndexes(id);
+        if(kind==='account') {
+          session.accountDeleted(id);
+        } else {
+          resetForAccount(id);
+          await workspace.clearWorkspace();
+        }
+      });
+      if(!acquired) throw new Error('Another tab is synchronizing. Try again shortly.');
+    } catch(cause) {
+      if(erased&&kind==='data') throw new Error('Cloud data was deleted, but clearing this device could not finish. '+(cause instanceof Error?cause.message:'Reload and clear the local workspace.'));
+      throw cause;
+    } finally {
+      lockPending=false;
+      session.busy.value=false;
+      scheduleAuto();
+    }
+  }
+
   // Local durable commits drive batching; focus and reconnect request a
   // throttled manifest check rather than a periodic network poll.
   watch(accountId, id => {
@@ -955,7 +1010,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   return {
     status, message, lastSyncedAt, handoffRequired, cooldownSeconds, online, checkSoon,
     automaticEnabled, settingsAvailable, settingsBusy, settingsError, setAutomatic,
-    sync, downloadLocal, keepLocalWorkspace, useCloudWorkspace,
+    sync, downloadLocal, keepLocalWorkspace, useCloudWorkspace, eraseAccountData,
   };
 }
 export type CloudSyncController = ReturnType<typeof useCloudSync>;

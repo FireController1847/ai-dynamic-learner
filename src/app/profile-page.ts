@@ -1,5 +1,6 @@
 import { defineComponent, h, onBeforeUnmount, ref, watch, type PropType } from 'vue';
 import { AccountAccessPanel } from './account-access-panel.ts';
+import { AccountDataSection } from './account-data-section.ts';
 import type { AccountSessionController } from './auth-session.ts';
 import type { CloudSyncController } from './cloud-sync.ts';
 import { Icon } from '../components/icon.ts';
@@ -301,7 +302,7 @@ export const ProfilePage = defineComponent({
               })),
               h('h3', 'Cloud sync'),
               h('button', { type: 'button', class: 'card-primary-button profile-cloud-sync-action',
-                disabled: !sync.online.value || ['loading', 'checking', 'syncing', 'conflict', 'off'].includes(sync.status.value) ||
+                disabled: props.session.busy.value || !sync.online.value || ['loading', 'checking', 'syncing', 'conflict', 'off'].includes(sync.status.value) ||
                   sync.cooldownSeconds.value > 0,
                 title: sync.cooldownSeconds.value > 0
                   ? 'Synchronization available in ' + sync.cooldownSeconds.value + ' seconds'
@@ -323,7 +324,7 @@ export const ProfilePage = defineComponent({
               h('label', { class: 'profile-sync-toggle' }, [
                 h('input', { id: 'profile-auto-sync', type: 'checkbox', role: 'switch',
                   'aria-describedby': 'profile-auto-sync-help', checked: sync.automaticEnabled.value,
-                  disabled: sync.settingsBusy.value || !sync.online.value || (!sync.automaticEnabled.value && ['checking','syncing','loading'].includes(sync.status.value)),
+                  disabled: props.session.busy.value || sync.settingsBusy.value || !sync.online.value || (!sync.automaticEnabled.value && ['checking','syncing','loading'].includes(sync.status.value)),
                   onChange: (event: Event) => {
                     if (event.target instanceof HTMLInputElement) {
                       const enabled = event.target.checked;
@@ -344,6 +345,7 @@ export const ProfilePage = defineComponent({
           props.session.error.value ? h('p', { class: 'profile-error', role: 'alert' },
             props.session.error.value) : null,
         ],
+        h(AccountDataSection, { session: props.session, cloudSync: sync }),
       ]);
     };
   },
