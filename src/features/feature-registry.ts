@@ -1,4 +1,6 @@
 import { h, type VNode } from 'vue';
+import { FiniteAutomata } from './finite-automata/finite-automata.ts';
+import type { FiniteAutomataModel } from './finite-automata/model.ts';
 import { RegularExpression } from './regular-expression/regular-expression.ts';
 import type { RegularExpressionModel } from './regular-expression/model.ts';
 import { Calculator } from './calculator/calculator.ts';
@@ -21,6 +23,7 @@ import type { TodoLists } from './todo-list/library-model.ts';
 import type { SolveItGridModel } from './solve-it-grid/library-model.ts';
 
 export interface FeatureModels {
+  'finite-automata': FiniteAutomataModel;
   'regular-expression': RegularExpressionModel;
   'guide': GuideModel;
   'knowledge-check': KnowledgeCheckModel;
@@ -34,6 +37,7 @@ export interface FeatureModels {
 
 // Each renderer keeps the component and its model paired at the typed boundary.
 const renderers: Record<FeatureId, (definition: FeatureDefinition, models: FeatureModels) => VNode> = {
+  'finite-automata': (definition, models) => h(FiniteAutomata, { key: definition.id, model: models['finite-automata'] }),
   'regular-expression': (definition, models) => h(RegularExpression, { key: definition.id, model: models['regular-expression'] }),
   calculator: (definition) => h(Calculator, { key: definition.id, title: definition.label }),
   notebook: (definition, models) => h(Notebook, { key: definition.id, title: definition.label, model: models.notebook }),

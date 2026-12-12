@@ -1,4 +1,4 @@
-import { regularExpressionIsEmpty } from '../features/regular-expression/model.ts';
+import { singletonIsEmpty } from '../features/singleton-models.ts';
 import { accountApiRequest } from './auth-provider.ts';
 import { parseWorkspace } from './workspace-format.ts';
 import { activityRepresentation, cloudRecordValue, cloudWorkspace } from './data/cloud-preferences.ts';
@@ -38,7 +38,7 @@ async function encode(json: string, projected = true): Promise<Map<string,WireRe
   // An untouched singleton must not change legacy record digests or require a
   // new cloud record. Clearing the editor removes its authored cloud record.
   const rows = workspaceRows(LOGICAL_WORKSPACE,parseWorkspace(json)).filter(row =>
-    !(row.store === 'featureState' && row.value.app === 'regular-expression' && regularExpressionIsEmpty(row.value)));
+    !(row.store === 'featureState' && singletonIsEmpty(row.value.app, row.value)));
   const records = await Promise.all(rows.map(async row => {
     const parts = Array.isArray(row.key) ? row.key.slice(1) : [];
     const key = JSON.stringify([row.store,...parts]);

@@ -1,6 +1,7 @@
 import type { TipsHandle } from '../../packages/tips/src/index.ts';
 import '../styles/index.css';
 import { appConfig } from './app-config.ts';
+import { isSingletonFeature } from '../features/singleton-models.ts';
 import { features } from '../features/feature-registry.ts';
 import { homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
 import { NavigationDrawer } from './navigation-drawer.ts';
@@ -493,7 +494,7 @@ const App = defineComponent({
         ]),
       ]),
       statisticsOpen.value ? h(GlobalStatistics, {
-        apps: features.flatMap(feature => feature.id === 'solve-it-grid' || feature.id === 'regular-expression' ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
+        apps: features.flatMap(feature => feature.id === 'solve-it-grid' || isSingletonFeature(feature.id) ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
         onClose: () => { statisticsOpen.value = false; },
       }) : null,
       activeFeature.value || isHome.value ? h('span', {

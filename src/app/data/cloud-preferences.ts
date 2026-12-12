@@ -1,4 +1,4 @@
-import { regularExpressionIsEmpty } from '../../features/regular-expression/model.ts';
+import { singletonFeatureIds, singletonIsEmpty } from '../../features/singleton-models.ts';
 import type { DataStoreName } from '../../core/data/indexeddb.ts';
 import { validateWorkspaceValue, type Workspace } from '../workspace-format.ts';
 
@@ -51,7 +51,7 @@ export function meaningfulCounts(value:unknown):Fields {
 export function cloudChangeEquals(store:DataStoreName, before:Fields|undefined, after:Fields|undefined):boolean {
   if (store === 'featureState' && (!before || !after)) {
     const row = before ?? after;
-    if (row?.app === 'regular-expression' && regularExpressionIsEmpty(row)) return true;
+    if (row && singletonIsEmpty(row.app, row)) return true;
   }
   if(store==='statisticsMeta')return true;
   if(store==='statisticsApps'||store==='statisticsEntries')
@@ -72,7 +72,7 @@ export function activityRepresentation(workspace:Workspace):string {
     return Object.keys(counts).length||Object.keys(entries).length?[[app,{counts,entries}]]:[];
   }));
   const features: Record<string, unknown> = { ...copy.features };
-  if (regularExpressionIsEmpty(copy.features['regular-expression'])) delete features['regular-expression'];
+  for (const app of singletonFeatureIds) if (singletonIsEmpty(app, copy.features[app])) delete features[app];
   return JSON.stringify(ordered({features,statistics:apps}));
 }
 export function cloudContentEquals(a:Workspace,b:Workspace):boolean {

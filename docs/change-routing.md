@@ -35,6 +35,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Workspace / library statistics | `src/core/statistics.ts`, `src/components/statistics-context.ts`, `entry-statistics.ts`, `global-statistics.ts`, `src/styles/statistics.css`; activity events live in their owning feature/session modules |
 | Backup reminders / study suppression | `src/app/backup-reminders.ts`, `backup-reminder-policy.ts`, `backup-reminder-ui.ts`, `src/core/study-activity.ts`, `src/components/use-study-session.ts` |
 | GitHub Pages / route output | `webpack.config.mts`, `build/site-config.mts`, `build/page-metadata.mts`, `.github/workflows/deploy-pages.yml` |
+| Formal languages / Finite Automata | `src/features/finite-automata/` (DFA model, algorithms, graph and editor); `src/features/singleton-models.ts` (singleton registry) |
 | Formal languages / Regular Expression | `src/features/regular-expression/` (singleton model, parser, membership engine and UI) |
 | Calculator | `src/features/calculator/` |
 | Notebook composition/library | `src/features/notebook/notebook.ts`, `library.ts`, `library-model.ts`, `document-types.ts` |

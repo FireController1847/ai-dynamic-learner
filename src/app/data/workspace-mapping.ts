@@ -1,3 +1,4 @@
+import { singletonFeatureIds } from '../../features/singleton-models.ts';
 import type { Workspace } from '../workspace-format.ts';
 import { validateWorkspaceValue } from '../workspace-format.ts';
 import { TASK_CATEGORIES } from '../../features/solve-it-grid/task-model.ts';
@@ -216,8 +217,10 @@ export async function hydrateWorkspace(store: Pick<IndexedDataStore, 'all'> & Pa
   const featureModels: Record<string, Item> = {};
   for (const app of [...LIBRARY_APPS, 'todo-list']) featureModels[app] = { items: [], ...featureState.get(app) };
 
-  const regularExpression = featureState.get('regular-expression');
-  if (regularExpression !== undefined) featureModels['regular-expression'] = regularExpression;
+  for (const app of singletonFeatureIds) {
+    const state = featureState.get(app);
+    if (state !== undefined) featureModels[app] = state;
+  }
 
   const groups = getRows('libraryNodes');
   for (const app of LIBRARY_APPS) {

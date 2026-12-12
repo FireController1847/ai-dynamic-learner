@@ -1,7 +1,7 @@
 // Shared by the browser registry and webpack build; keep this data browser-neutral.
 import type { PageMetadataOverrides } from '../core/metadata.ts';
 
-export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression';
+export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata';
 export type FeatureGroup = 'tools' | 'work' | 'study' | 'master';
 export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'tools', label: 'Tools' },
@@ -49,6 +49,11 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     id: 'regular-expression', label: 'Regular Expression', icon: 'regular-expression',
     group: 'tools', homeFolder: 'formal-languages', version: '1.0.0', image: '',
     description: 'Build formal regular expressions, explore their syntax, and test words for membership.',
+  },
+  {
+    id: 'finite-automata', label: 'Finite Automata', icon: 'finite-automata',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.0.0', image: '',
+    description: 'Draw deterministic finite automata, inspect transitions, and trace words through states.',
   },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',
