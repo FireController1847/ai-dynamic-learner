@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, nextTick, onDeactivated, ref, type PropType, type VNode } from 'vue';
+import { computed, defineComponent, h, nextTick, onDeactivated, ref, shallowRef, watch, type PropType, type VNode } from 'vue';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { downloadText } from '../../core/file-download.ts';
 import { inferAlphabet, parseExpression, syntaxLabel, type SyntaxNode } from './expression.ts';
@@ -29,7 +29,7 @@ export const RegularExpression = defineComponent({
     const fileInput = ref<HTMLInputElement | null>(null);
     const message = ref('');
     const fileError = ref(false);
-    const selected = ref<SyntaxNode | null>(null);
+    const selected = shallowRef<SyntaxNode | null>(null);
     const pending = ref<{ state: RegularExpressionModel; label: string } | null>(null);
     const treeOpen = ref(false);
     const alphabet = computed(() => inferAlphabet(props.model.source));
@@ -50,6 +50,7 @@ export const RegularExpression = defineComponent({
       const accepted = accepts(parsed.value.machine, actual);
       return { text: accepted ? 'Accepted' : 'Rejected', tone: accepted ? 'accept' : 'reject' };
     }));
+    watch(() => props.model.source, () => { selected.value = null; treeOpen.value = false; });
     onDeactivated(() => { pending.value = null; treeOpen.value = false; });
 
     function setSource(source: string) {

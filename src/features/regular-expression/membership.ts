@@ -79,11 +79,22 @@ export function preview(machine: Machine, alphabet: readonly string[], maxLength
       words.push(current.word);
     }
     if (current.length >= maxLength) continue;
+    // Group all outgoing symbol transitions in a single pass over the
+    // active states, rather than rescanning the NFA for every alphabet symbol.
+    const destinations = new Map<string, Set<number>>();
+    for (const state of current.states) {
+      for (const edge of machine.edges[state]!) {
+        if (edge.symbol === undefined) continue;
+        let targets = destinations.get(edge.symbol);
+        if (!targets) { targets = new Set(); destinations.set(edge.symbol, targets); }
+        targets.add(edge.to);
+      }
+    }
     for (const symbol of alphabet) {
-      const states = advance(machine, current.states, symbol);
-      if (!states.size) continue;
+      const targets = destinations.get(symbol);
+      if (!targets) continue;
       if (pending.length >= 4096) { truncated = true; break; }
-      pending.push({ word: current.word + symbol, states, length: current.length + 1 });
+      pending.push({ word: current.word + symbol, states: closure(machine, targets), length: current.length + 1 });
     }
   }
   return { words, truncated };

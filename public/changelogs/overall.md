@@ -1,9 +1,14 @@
 ## v1.2.0
 
-<small data-utc="2026-12-12T23:04:00Z">December 12, 2026 UTC</small>
+<small data-utc="2026-12-12T23:12:48Z">December 12, 2026 at 4:12 PM MST</small>
 
 - **Tools:** Added the Formal Languages & Algorithms folder and its first application, Regular Expression.
 - **Workspace:** Single-document tools can now retain their state in workspace storage and backups without needing a library.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1c3d4e5c6dd6a88c54b16eca787702cf8e0a7037">1c3d4e5</a> — Add native Regular Expression tool and Formal Languages folder</li></ol>
+</details>
 
 ## v1.1.2
 
