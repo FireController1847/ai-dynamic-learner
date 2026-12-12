@@ -1,3 +1,4 @@
+import { emptyRegularExpression, validateRegularExpression, regularExpressionIsEmpty, type RegularExpressionModel } from '../features/regular-expression/model.ts';
 import { validateKnowledgeCheck, type KnowledgeCheck } from '../features/knowledge-check/library-model.ts';
 import { validateGuide, type GuideModel } from '../features/guide/library-model.ts';
 import { isRecord } from '../core/validation.ts';
@@ -13,7 +14,7 @@ export interface Workspace {
   format: 'dynamic-learner';
   version: 1;
   statistics?: StatisticsData;
-  features: { notebook: Notebook; 'todo-list': TodoLists; 'solve-it-grid': SolveItGridModel; 'index-cards': IndexCards; 'word-search': WordSearch; crossword: Crossword; 'guide': GuideModel; 'knowledge-check': KnowledgeCheck };
+  features: { 'regular-expression': RegularExpressionModel; notebook: Notebook; 'todo-list': TodoLists; 'solve-it-grid': SolveItGridModel; 'index-cards': IndexCards; 'word-search': WordSearch; crossword: Crossword; 'guide': GuideModel; 'knowledge-check': KnowledgeCheck };
 }
 
 import { validateNotebook } from '../features/notebook/library-model.ts';
@@ -30,6 +31,7 @@ export function emptyWorkspace(): Workspace {
     version: 1,
     statistics: emptyStatistics(),
     features: {
+      'regular-expression': emptyRegularExpression(),
       notebook: { items: [] },
       'todo-list': { items: [] },
       'solve-it-grid': { items: [] },
@@ -40,6 +42,11 @@ export function emptyWorkspace(): Workspace {
       'knowledge-check': { items: [] },
     },
   };
+}
+
+export function hasWorkspaceContent(workspace: Workspace): boolean {
+  return !regularExpressionIsEmpty(workspace.features['regular-expression']) ||
+    Object.values(workspace.features).some(feature => 'items' in feature && feature.items.length > 0);
 }
 
 export function parseWorkspace(text: string): Workspace {
@@ -55,7 +62,7 @@ export function validateWorkspaceValue(value: unknown): Workspace {
   if (!isRecord(value) || value.format !== 'dynamic-learner' || value.version !== 1 ||
       Object.keys(value).some((key) => !['format', 'version', 'features', 'statistics'].includes(key)) ||
       !isRecord(value.features) || !value.features['index-cards'] ||
-      Object.keys(value.features).some((key) => !['notebook', 'todo-list', 'solve-it-grid', 'index-cards', 'word-search', 'crossword', 'guide', 'study-guide', 'knowledge-check'].includes(key))) {
+      Object.keys(value.features).some((key) => !['notebook', 'todo-list', 'solve-it-grid', 'index-cards', 'word-search', 'crossword', 'guide', 'study-guide', 'knowledge-check', 'regular-expression'].includes(key))) {
     throw new Error('This is not a supported Dynamic Learner workspace backup (version 1).');
   }
   if (Object.hasOwn(value.features, 'guide') && Object.hasOwn(value.features, 'study-guide')) {
@@ -70,6 +77,8 @@ export function validateWorkspaceValue(value: unknown): Workspace {
   const guide = Object.hasOwn(value.features, 'guide') ? value.features['guide']
     : Object.hasOwn(value.features, 'study-guide') ? value.features['study-guide'] : { items: [] };
   const knowledgeCheck = Object.hasOwn(value.features, 'knowledge-check') ? value.features['knowledge-check'] : { items: [] };
+  const regularExpression = Object.hasOwn(value.features, 'regular-expression') ? value.features['regular-expression'] : emptyRegularExpression();
+  validateRegularExpression(regularExpression);
   validateGuide(guide);
   validateKnowledgeCheck(knowledgeCheck);
   validateNotebook(notebook);
@@ -82,6 +91,6 @@ export function validateWorkspaceValue(value: unknown): Workspace {
   validateStatistics(statistics);
   return { format: 'dynamic-learner', version: 1,
     statistics,
-    features: { notebook, 'todo-list': todoLists, 'solve-it-grid': solveItGrid, 'index-cards': indexCards, 'word-search': wordSearch, crossword, 'guide': guide, 'knowledge-check': knowledgeCheck } };
+    features: { 'regular-expression': regularExpression, notebook, 'todo-list': todoLists, 'solve-it-grid': solveItGrid, 'index-cards': indexCards, 'word-search': wordSearch, crossword, 'guide': guide, 'knowledge-check': knowledgeCheck } };
 
 }

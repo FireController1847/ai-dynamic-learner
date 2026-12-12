@@ -216,6 +216,9 @@ export async function hydrateWorkspace(store: Pick<IndexedDataStore, 'all'> & Pa
   const featureModels: Record<string, Item> = {};
   for (const app of [...LIBRARY_APPS, 'todo-list']) featureModels[app] = { items: [], ...featureState.get(app) };
 
+  const regularExpression = featureState.get('regular-expression');
+  if (regularExpression !== undefined) featureModels['regular-expression'] = regularExpression;
+
   const groups = getRows('libraryNodes');
   for (const app of LIBRARY_APPS) {
     const nodes = groups.filter(node => node.app === app);

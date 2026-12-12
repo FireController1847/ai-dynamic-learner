@@ -1,4 +1,6 @@
 import { h, type VNode } from 'vue';
+import { RegularExpression } from './regular-expression/regular-expression.ts';
+import type { RegularExpressionModel } from './regular-expression/model.ts';
 import { Calculator } from './calculator/calculator.ts';
 import { Notebook } from './notebook/notebook.ts';
 import { TodoList } from './todo-list/todo-list.ts';
@@ -19,6 +21,7 @@ import type { TodoLists } from './todo-list/library-model.ts';
 import type { SolveItGridModel } from './solve-it-grid/library-model.ts';
 
 export interface FeatureModels {
+  'regular-expression': RegularExpressionModel;
   'guide': GuideModel;
   'knowledge-check': KnowledgeCheckModel;
   notebook: NotebookModel;
@@ -31,6 +34,7 @@ export interface FeatureModels {
 
 // Each renderer keeps the component and its model paired at the typed boundary.
 const renderers: Record<FeatureId, (definition: FeatureDefinition, models: FeatureModels) => VNode> = {
+  'regular-expression': (definition, models) => h(RegularExpression, { key: definition.id, model: models['regular-expression'] }),
   calculator: (definition) => h(Calculator, { key: definition.id, title: definition.label }),
   notebook: (definition, models) => h(Notebook, { key: definition.id, title: definition.label, model: models.notebook }),
   'todo-list': (definition, models) => h(TodoList, { key: definition.id, title: definition.label, model: models['todo-list'] }),

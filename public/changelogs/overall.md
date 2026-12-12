@@ -1,3 +1,10 @@
+## v1.2.0
+
+<small data-utc="2026-12-12T23:04:00Z">December 12, 2026 UTC</small>
+
+- **Tools:** Added the Formal Languages & Algorithms folder and its first application, Regular Expression.
+- **Workspace:** Single-document tools can now retain their state in workspace storage and backups without needing a library.
+
 ## v1.1.2
 
 <small data-utc="2026-12-10T23:42:47Z">December 10, 2026 at 4:42 PM MST</small>

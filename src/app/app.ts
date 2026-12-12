@@ -493,7 +493,7 @@ const App = defineComponent({
         ]),
       ]),
       statisticsOpen.value ? h(GlobalStatistics, {
-        apps: features.flatMap(feature => feature.id === 'solve-it-grid' ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
+        apps: features.flatMap(feature => feature.id === 'solve-it-grid' || feature.id === 'regular-expression' ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
         onClose: () => { statisticsOpen.value = false; },
       }) : null,
       activeFeature.value || isHome.value ? h('span', {

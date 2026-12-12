@@ -50,7 +50,7 @@ export const HomePage = defineComponent({
         }, [
           entry.image
             ? h(AppIcon, { name: entry.id, imageClass: 'home-app-icon' })
-            : entry.icon ? h(Icon, { name: entry.icon }) : null,
+            : entry.icon ? h(Icon, { name: entry.icon, class: 'home-app-icon' }) : null,
           h('h4', entry.label),
           h('p', entry.description),
           h('span', { class: 'home-app-open' }, ['Open ', entry.label, h(Icon, { name: 'chevron' })]),

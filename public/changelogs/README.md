@@ -11,6 +11,7 @@ migration is needed. Missing files display a friendly empty state.
 
 - `overall.md` — Dynamic Learner platform (independent of app versions)
 - `calculator.md`
+- `regular-expression.md`
 - `notebook.md`
 - `todo-list.md`
 - `solve-it-grid.md`

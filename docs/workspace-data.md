@@ -12,6 +12,7 @@ interface Workspace {
   version: 1;
   statistics?: StatisticsData;
   features: {
+    'regular-expression': RegularExpressionModel;
     notebook: Notebook;
     'todo-list': TodoLists;
     'solve-it-grid': SolveItGridModel;
@@ -43,6 +44,8 @@ Uploaded or persisted data is untrusted: parse as `unknown`, reject unsupported 
 For version-1 compatibility, missing Notebook, Todo List, Solve-It Grid, Word Search, Crossword, Guide, or Review payloads normalize to empty models. Index Cards remains required because it existed in the original v1 contract. Unknown feature keys are rejected.
 
 ## Feature ownership
+
+Regular Expression is a singleton (no library or collection). Its expression, test words and preview length live in the existing `featureState` store, in portable workspace backups, and in cloud synchronization. Missing state in older backups or databases defaults to an untouched editor. Empty default state is omitted from cloud records and activity digests to preserve compatibility with existing cloud snapshots. Standalone editor imports validate a versioned JSON envelope before replacing the current draft.
 
 Each feature owns its saved model and runtime validation:
 
