@@ -1,13 +1,13 @@
 import { computed, defineComponent, h, onDeactivated, ref, watch, type PropType } from 'vue';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { downloadText } from '../../core/file-download.ts';
-import { AutomataGraph, type GraphSelection, type GraphTool } from './graph.ts';
+import { AutomataGraph, type GraphSelection, type GraphTool } from '../formal-languages/graph.ts';
 import { examples } from './examples.ts';
 import { addState, alphabetOf, completeWithSink, freePoint, graphIssues, missingTransitions, moveState, removeState,
   setTransition, targetOf, traceWord } from './machine.ts';
 import { emptyFiniteAutomata, exportFiniteAutomata, finiteAutomataIsEmpty, importFiniteAutomata, MAX_STATES, MAX_WORD,
   validSymbol, type FiniteAutomataModel, type Point } from './model.ts';
-import './finite-automata.css';
+import '../formal-languages/graph-editor.css';
 
 const input = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
 const tools: { id: GraphTool; label: string; help: string }[] = [
@@ -220,7 +220,7 @@ export const FiniteAutomata = defineComponent({
           stateInspector(), edgeInspector(),
         ]) : null,
         h('section', { class: 'fa-center' }, [
-          h(AutomataGraph, { model: props.model, tool: tool.value, selection: selection.value, source: source.value, active: active.value,
+          h(AutomataGraph, { model: props.model, starts: props.model.start === null ? [] : [props.model.start], graphLabel: 'Finite automaton graph', tool: tool.value, selection: selection.value, source: source.value, active: active.value,
             activeEdge: activeEdge.value, incomplete: incomplete.value, recenter: recenter.value, locate: locate.value,
             onBackground: background, onState: selectState, onEdge: selectEdge, onMove: (id: string, point: Point) => { moveState(props.model, id, point); } }),
           h('p', { class: 'fa-muted' }, props.model.states.length + ' state(s) · ' + props.model.transitions.length + ' transition(s) · Grid: 24 units'),

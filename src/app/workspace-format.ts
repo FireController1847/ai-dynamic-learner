@@ -1,3 +1,4 @@
+import { emptyTransitionGraph, validateTransitionGraph, type TransitionGraphModel } from '../features/transition-graph/model.ts';
 import { emptyFiniteAutomata, validateFiniteAutomata, type FiniteAutomataModel } from '../features/finite-automata/model.ts';
 import { singletonFeatureIds, singletonIsEmpty } from '../features/singleton-models.ts';
 import { emptyRegularExpression, validateRegularExpression, type RegularExpressionModel } from '../features/regular-expression/model.ts';
@@ -16,7 +17,7 @@ export interface Workspace {
   format: 'dynamic-learner';
   version: 1;
   statistics?: StatisticsData;
-  features: { 'finite-automata': FiniteAutomataModel; 'regular-expression': RegularExpressionModel; notebook: Notebook; 'todo-list': TodoLists; 'solve-it-grid': SolveItGridModel; 'index-cards': IndexCards; 'word-search': WordSearch; crossword: Crossword; 'guide': GuideModel; 'knowledge-check': KnowledgeCheck };
+  features: { 'transition-graph': TransitionGraphModel; 'finite-automata': FiniteAutomataModel; 'regular-expression': RegularExpressionModel; notebook: Notebook; 'todo-list': TodoLists; 'solve-it-grid': SolveItGridModel; 'index-cards': IndexCards; 'word-search': WordSearch; crossword: Crossword; 'guide': GuideModel; 'knowledge-check': KnowledgeCheck };
 }
 
 import { validateNotebook } from '../features/notebook/library-model.ts';
@@ -35,6 +36,7 @@ export function emptyWorkspace(): Workspace {
     features: {
       'regular-expression': emptyRegularExpression(),
       'finite-automata': emptyFiniteAutomata(),
+      'transition-graph': emptyTransitionGraph(),
       notebook: { items: [] },
       'todo-list': { items: [] },
       'solve-it-grid': { items: [] },
@@ -84,6 +86,8 @@ export function validateWorkspaceValue(value: unknown): Workspace {
   validateRegularExpression(regularExpression);
   const finiteAutomata = Object.hasOwn(value.features, 'finite-automata') ? value.features['finite-automata'] : emptyFiniteAutomata();
   validateFiniteAutomata(finiteAutomata);
+  const transitionGraph = Object.hasOwn(value.features, 'transition-graph') ? value.features['transition-graph'] : emptyTransitionGraph();
+  validateTransitionGraph(transitionGraph);
   validateGuide(guide);
   validateKnowledgeCheck(knowledgeCheck);
   validateNotebook(notebook);
@@ -96,6 +100,6 @@ export function validateWorkspaceValue(value: unknown): Workspace {
   validateStatistics(statistics);
   return { format: 'dynamic-learner', version: 1,
     statistics,
-    features: { 'regular-expression': regularExpression, 'finite-automata': finiteAutomata, notebook, 'todo-list': todoLists, 'solve-it-grid': solveItGrid, 'index-cards': indexCards, 'word-search': wordSearch, crossword, 'guide': guide, 'knowledge-check': knowledgeCheck } };
+    features: { 'regular-expression': regularExpression, 'finite-automata': finiteAutomata, 'transition-graph': transitionGraph, notebook, 'todo-list': todoLists, 'solve-it-grid': solveItGrid, 'index-cards': indexCards, 'word-search': wordSearch, crossword, 'guide': guide, 'knowledge-check': knowledgeCheck } };
 
 }

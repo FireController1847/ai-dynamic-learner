@@ -1,4 +1,4 @@
-import { STATE_RADIUS, type Point, type State, type Transition } from './model.ts';
+import { STATE_RADIUS, type Point, type State, type Transition } from './graph-model.ts';
 
 export interface Connection {
   from: string;

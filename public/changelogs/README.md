@@ -13,6 +13,7 @@ migration is needed. Missing files display a friendly empty state.
 - `calculator.md`
 - `regular-expression.md`
 - `finite-automata.md`
+- `transition-graph.md`
 - `notebook.md`
 - `todo-list.md`
 - `solve-it-grid.md`

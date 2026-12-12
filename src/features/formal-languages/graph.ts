@@ -1,6 +1,6 @@
-import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, type PropType } from 'vue';
-import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type FiniteAutomataModel, type Point } from './model.ts';
-import { available, snap } from './machine.ts';
+import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, useId, type PropType } from 'vue';
+import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point } from './graph-model.ts';
+import { available, snap } from './graph-editing.ts';
 import { connections } from './geometry.ts';
 
 export type GraphTool = 'select' | 'state' | 'final' | 'transition';
@@ -14,7 +14,9 @@ type Drag = {
 export const AutomataGraph = defineComponent({
   name: 'AutomataGraph',
   props: {
-    model: { type: Object as PropType<FiniteAutomataModel>, required: true },
+    model: { type: Object as PropType<GraphData>, required: true },
+    starts: { type: Array as PropType<readonly string[]>, required: true },
+    graphLabel: { type: String, default: 'State graph' },
     tool: { type: String as PropType<GraphTool>, required: true },
     selection: { type: Object as PropType<GraphSelection | null>, default: null },
     source: { type: String as PropType<string | null>, default: null },
@@ -31,6 +33,9 @@ export const AutomataGraph = defineComponent({
     move: (_id: string, _point: Point) => true,
   },
   setup(props, { emit }) {
+    const uid = useId();
+    const gridId = uid + '-grid';
+    const arrowId = (tone: string) => uid + '-arrow-' + tone;
     const svg = ref<SVGSVGElement | null>(null);
     const center = ref<Point>({ x: WIDTH / 2, y: HEIGHT / 2 });
     const zoom = ref(100);
@@ -148,7 +153,7 @@ export const AutomataGraph = defineComponent({
       h('svg', {
         ref: svg, class: ['fa-canvas', drag.value?.moved && 'fa-dragging', 'fa-tool-' + props.tool],
         viewBox: [view.value.x, view.value.y, view.value.w, view.value.height].join(' '),
-        'aria-label': 'Finite automaton graph', role: 'group',
+        'aria-label': props.graphLabel, role: 'group',
         onPointerdown: pointerDown, onPointermove: pointerMove,
         onPointerup: (event: PointerEvent) => endPointer(event),
         onPointercancel: (event: PointerEvent) => endPointer(event, true),
@@ -159,22 +164,22 @@ export const AutomataGraph = defineComponent({
         },
       }, [
         h('defs', [
-          h('pattern', { id: 'fa-grid', width: GRID, height: GRID, patternUnits: 'userSpaceOnUse' }, [
+          h('pattern', { id: gridId, width: GRID, height: GRID, patternUnits: 'userSpaceOnUse' }, [
             h('circle', { cx: GRID / 2, cy: GRID / 2, r: 1.4, fill: 'var(--control-border)' }),
           ]),
-          ...['normal', 'selected', 'active'].map(kind => h('marker', { id: 'fa-arrow-' + kind,
+          ...['normal', 'selected', 'active'].map(kind => h('marker', { id: arrowId(kind),
             viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, [
             h('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill: kind === 'normal' ? 'var(--text-secondary)' : 'var(--brand)' }),
           ])),
         ]),
         h('rect', { x: 0, y: 0, width: WIDTH, height: HEIGHT, fill: 'var(--surface-subtle)', stroke: 'var(--border-color)' }),
-        h('rect', { x: 0, y: 0, width: WIDTH, height: HEIGHT, fill: 'url(#fa-grid)' }),
+        h('rect', { x: 0, y: 0, width: WIDTH, height: HEIGHT, fill: 'url(#' + gridId + ')' }),
         ...edges.value.map(edge => {
           const picked = props.selection?.kind === 'edge' && props.selection.from === edge.from && props.selection.to === edge.to;
           const active = props.activeEdge?.from === edge.from && props.activeEdge.to === edge.to;
           const tone = active ? 'active' : picked ? 'selected' : 'normal';
           const from = states.value.find(s => s.id === edge.from), to = states.value.find(s => s.id === edge.to);
-          const label = edge.symbols.join(', ');
+          const label = edge.symbols.map(symbol => symbol || 'Λ').join(', ');
           return h('g', { key: edge.from + ':' + edge.to, class: ['fa-edge', 'fa-edge-' + tone],
             'data-edge-from': edge.from, tabindex: 0, role: 'button',
             'aria-label': (from?.name ?? '') + ' to ' + (to?.name ?? '') + ' on ' + label,
@@ -182,7 +187,7 @@ export const AutomataGraph = defineComponent({
             onKeydown: (event: KeyboardEvent) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); emit('edge', edge.from, edge.to); } },
           }, [
             h('path', { d: edge.path, class: 'fa-edge-hit' }),
-            h('path', { d: edge.path, class: 'fa-edge-line', 'marker-end': 'url(#fa-arrow-' + tone + ')' }),
+            h('path', { d: edge.path, class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId(tone) + ')' }),
             h('text', { x: edge.label.x, y: edge.label.y, class: 'fa-edge-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, label),
           ]);
         }),
@@ -191,17 +196,17 @@ export const AutomataGraph = defineComponent({
           return h('g', { key: state.id, class: ['fa-state', picked && 'fa-state-selected', props.source === state.id && 'fa-state-source',
             props.active === state.id && 'fa-state-active'], transform: `translate(${state.x} ${state.y})`,
             'data-state': state.id, tabindex: 0, role: 'button',
-            'aria-label': state.name + (props.model.start === state.id ? ', start' : '') + (state.final ? ', final' : ''),
+            'aria-label': state.name + (props.starts.includes(state.id) ? ', start' : '') + (state.final ? ', final' : ''),
             onKeydown: (event: KeyboardEvent) => keyState(event, state.id),
           }, [
-            props.model.start === state.id ? h('path', { d: 'M -75 0 H -35', class: 'fa-edge-line', 'marker-end': 'url(#fa-arrow-normal)' }) : null,
+            props.starts.includes(state.id) ? h('path', { d: 'M -75 0 H -35', class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId('normal') + ')' }) : null,
             props.incomplete.includes(state.id) ? h('circle', { r: STATE_RADIUS + 7, class: 'fa-incomplete-ring' }) : null,
             h('circle', { r: STATE_RADIUS, class: 'fa-state-circle' }),
             state.final ? h('circle', { r: STATE_RADIUS - 6, class: 'fa-final-ring' }) : null,
             h('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'fa-state-name' },
               state.name.length > 7 ? state.name.slice(0, 6) + '…' : state.name),
             h('text', { x: 0, y: STATE_RADIUS + 22, 'text-anchor': 'middle', class: 'fa-state-markers' },
-              (props.model.start === state.id ? '−' : '') + (state.final ? '+' : '')),
+              (props.starts.includes(state.id) ? '−' : '') + (state.final ? '+' : '')),
           ]);
         }),
       ]),

@@ -1,3 +1,9 @@
+## v1.4.0
+
+<small data-utc="2026-12-12T23:35:00Z">December 12, 2026 UTC</small>
+
+- **Tools:** Added Transition Graph to Formal Languages & Algorithms, with nondeterministic word-labeled transitions and accepting-path exploration.
+
 ## v1.3.0
 
 <small data-utc="2026-12-12T23:30:16Z">December 12, 2026 at 4:30 PM MST</small>

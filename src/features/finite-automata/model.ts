@@ -1,16 +1,9 @@
 import { isRecord } from '../../core/validation.ts';
 import { isValidId } from '../../core/ids.ts';
 
-export const WIDTH = 1440;
-export const HEIGHT = 960;
-export const GRID = 24;
-export const MAX_STATES = 64;
-export const MAX_SYMBOLS = 16;
-export const MAX_WORD = 512;
-export const STATE_RADIUS = 30;
-export interface Point { x: number; y: number }
-export interface State extends Point { id: string; name: string; final: boolean }
-export interface Transition { from: string; to: string; symbol: string }
+import { MAX_STATES, MAX_SYMBOLS, MAX_WORD, WIDTH, HEIGHT, validSymbol, hasOnly, coord, type State, type Transition } from '../formal-languages/graph-model.ts';
+export * from '../formal-languages/graph-model.ts';
+
 export interface FiniteAutomataModel {
   states: State[];
   start: string | null;
@@ -24,11 +17,6 @@ export function finiteAutomataIsEmpty(value: unknown): boolean {
   return isRecord(value) && Array.isArray(value.states) && !value.states.length &&
     value.start === null && Array.isArray(value.transitions) && !value.transitions.length && value.word === '';
 }
-export const validSymbol = (value: unknown): value is string => typeof value === 'string' &&
-  /^[\p{L}\p{N}]$/u.test(value) && value !== 'Λ' && value !== 'ʌ';
-const hasOnly = (value: Record<string, unknown>, keys: string[]) => Object.keys(value).every(key => keys.includes(key));
-const coord = (value: unknown, max: number): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value >= STATE_RADIUS && value <= max - STATE_RADIUS;
 export function validateFiniteAutomata(value: unknown): asserts value is FiniteAutomataModel {
   if (!isRecord(value) || !hasOnly(value, ['states', 'start', 'transitions', 'word']) ||
       !Array.isArray(value.states) || value.states.length > MAX_STATES ||
