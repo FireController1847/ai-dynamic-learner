@@ -1,8 +1,13 @@
 ## v1.4.0
 
-<small data-utc="2026-12-12T23:35:00Z">December 12, 2026 UTC</small>
+<small data-utc="2026-12-12T23:41:26Z">December 12, 2026 at 4:41 PM MST</small>
 
 - **Tools:** Added Transition Graph to Formal Languages & Algorithms, with nondeterministic word-labeled transitions and accepting-path exploration.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/af0845d3c63a391f7dc41c1a70b34167333d9163">af0845d</a> — Add native Transition Graph tool and shared formal-language canvas</li></ol>
+</details>
 
 ## v1.3.0
 
