@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, type PropType } from 'vue';
+import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, Transition, type PropType } from 'vue';
 import { useViewer } from '../../components/use-viewer.ts';
 import { elements, type ElementSymbol as Symbol } from './elements.ts';
 import { useExplorer, type Display } from './explorer.ts';
@@ -247,7 +247,22 @@ export const PeriodicTable = defineComponent({
     return () => {
       const actions = embed ? embed.controls() : explorer.expanded.value ? [] : explorer.controls();
       const workspace = h('div', { class: ['pt-workspace', !embed && 'pt-explorer'] },
-        [renderCanvas(), embed ? embed.panel() : explorer.panel()]);
+        [renderCanvas(), h(Transition, {
+          name: 'pt-panel-motion',
+          // A leaving panel stays mounted for its animation, but must not keep
+          // focus or intercept input on the table underneath.
+          onBeforeLeave: (element: Element) => {
+            if (!(element instanceof HTMLElement)) return;
+            const restoreFocus = element.contains(document.activeElement);
+            element.inert = true;
+            if (restoreFocus) void nextTick(() => {
+              if (!explorer.panelElement.value &&
+                  (!document.activeElement || document.activeElement === document.body || element.contains(document.activeElement))) {
+                canvas.value?.focus({ preventScroll: true });
+              }
+            });
+          },
+        }, { default: () => embed ? embed.panel() : explorer.panel() })]);
       if (embed && !navigation) return h('div', { class: 'pt-static' }, [...actions, workspace]);
       return viewer.frame(embed ? title(embed.mode.value) : '118 elements', actions, workspace,
         embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')] : explorer.footer());

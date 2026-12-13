@@ -1,9 +1,17 @@
-import { computed, h, nextTick, ref } from 'vue';
+import { computed, h, nextTick, ref, Transition, type VNode } from 'vue';
 import { elements, type ElementSymbol } from './elements.ts';
 import { axisNote, explanation, isMetric, label, makeScale, metrics, missingColor, modes, positions, symbols, title, type Mode } from './properties.ts';
 import { properties } from './reference.ts';
 import { Icon } from '../../components/icon.ts';
 import { details } from './details.ts';
+
+// Animate sections inside an existing panel without changing its measured bounds.
+function revealSection(content: () => VNode | null) {
+  return h(Transition, { name: 'pt-section-motion' }, { default: () => {
+    const child = content();
+    return child ? h('div', { class: 'pt-reveal-section' }, [h('div', [child])]) : null;
+  } });
+}
 
 function button(text: string, run: () => void, pressed?: boolean) {
   return h('button', { type: 'button', class: 'quiet-button', 'aria-pressed': pressed, onClick: run }, text);
@@ -167,10 +175,12 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
           compare.value = showKey.value = false;
         }),
       ]),
-      note.value && showKey.value && !expanded.value ? h('p', note.value) : null,
-      showKey.value && !expanded.value ? legend() : null,
-      selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
-        details(selected.value, compare.value, s => choose(s))) : null,
+      revealSection(() => showKey.value && !expanded.value ? h('div', [
+        note.value ? h('p', note.value) : null,
+        legend(),
+      ]) : null),
+      revealSection(() => selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
+        details(selected.value, compare.value, s => choose(s))) : null),
     ]);
   }
 

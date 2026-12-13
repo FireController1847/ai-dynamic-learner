@@ -74,11 +74,11 @@ export function details(selected: ElementSymbol[], compare: boolean, remove: (s:
     ]))),
     h('p', { class: 'pt-note' }, 'Neutral atoms · The colored ring marks the outer shell. Dots represent electrons, not fixed paths.'),
     h('table', { class: 'pt-facts', 'aria-label': 'Element properties' }, [
-      h('thead', h('tr', [h('th', 'Property'), ...selected.map(s => h('th', { scope: 'col' }, s))])),
+      h('thead', h('tr', [h('th', 'Property'), ...selected.map(s => h('th', { key: s, scope: 'col', class: 'pt-fact-value' }, s))])),
       h('tbody', facts.map(([name, value, hint]) => h('tr', [
         h('th', { scope: 'row' }, hint ? [h('details', [
           h('summary', name), h('p', hint),
-        ])] : name), ...selected.map(s => h('td', value(s))),
+        ])] : name), ...selected.map(s => h('td', { key: s, class: 'pt-fact-value' }, value(s))),
       ]))),
     ]),
     h('details', [

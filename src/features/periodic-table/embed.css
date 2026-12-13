@@ -43,3 +43,9 @@
 }
 .periodic-tile strong .pt-response { font-size: 20cqi; }
 .periodic-tile .pt-response:focus { border: 1px solid #0f548c; background: white; box-shadow: inset 0 0 0 1px #0f548c; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .periodic-tile .pt-response {
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+}
