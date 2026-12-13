@@ -1,3 +1,14 @@
+## v1.3.1
+
+<small data-utc="2026-12-13T23:43:12Z">2026-12-13 at 23:43 UTC</small>
+
+- **Navigation:** Review now lives at `/review/`. Legacy `/knowledge-check/` and `/knowledge-set/` URLs redirect to the new address while existing workspace data remains compatible.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/d94f06b7848aab78a193d100a76082122108851d">d94f06b</a> — Migrate Review to /review/ with legacy redirects in Dynamic Learner v1.3.1</li></ol>
+</details>
+
 ## v1.3.0
 
 <small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>
