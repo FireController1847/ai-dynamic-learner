@@ -64,6 +64,7 @@ export function noExit(kind: MachineKind): Outcome { return kind === 'tm' ? 'cra
 export function failedChoice(choice: Choice): Outcome { return choice.reason?.startsWith('Moved left') ? 'crashed' : 'unknown'; }
 export function execute(machine: MachineDraft, kind: MachineKind): Execution {
   let start: Configuration;
+  if (!machineIssues(machine, kind).length && [...normalizeInput(machine.word)].some(symbol => !alphabets(machine,kind).input.includes(symbol))) return { status: 'rejected', reason: 'Input contains a symbol outside the input alphabet.', steps: [] };
   try { start = initial(machine, kind); } catch (err) { return { status: 'unknown', reason: err instanceof Error ? err.message : 'Invalid machine.', steps: [] }; }
   if (kind === 'pda' || kind === '2pda') {
     // Search configurations, not execution paths; retaining parent indices

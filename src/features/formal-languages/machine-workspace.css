@@ -11,3 +11,6 @@
 .machine-page .fa-state-name { font-size:13px; }
 .machine-page .fa-state-markers { font-size:12px; }
 .machine-page .fa-edge-label { font-size:13px; }
+
+.machine-variants { display:flex; flex:none; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.machine-variants .quiet-button { font-size:12px; min-height:30px; padding:4px 8px; }
