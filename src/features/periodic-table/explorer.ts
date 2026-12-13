@@ -124,7 +124,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     const range = (text: string, field: typeof low) => h('label', [text, h('input', {
       type: 'number', step: 'any', value: field.value, onInput: (e: Event) => { field.value = (e.target as HTMLInputElement).value; },
     })]);
-    return h('section', { class: 'pt-legend' }, [
+    return h('section', { class: 'pt-legend', key }, [
       h('strong', title(key)),
       h('p', explanation(key)),
       key === 'radius' || key === 'electronegativity' || key === 'ionization'

@@ -16,7 +16,7 @@ function shellModel(symbol: ElementSymbol) {
     ...shells.map((count, index) => {
       const radius = 33 + (index + 1) * 60 / shells.length;
       const outer = index === shells.length - 1;
-      return h('g', [
+      return h('g', { class: 'pt-shell', style: { '--pt-shell-index': index } }, [
         h('circle', { r: radius, stroke: outer ? 'var(--brand)' : 'var(--control-border)', fill: 'none' }),
         ...Array.from({ length: count }, (_, i) => {
           const angle = (i / count + index * 0.07) * Math.PI * 2;
@@ -66,7 +66,7 @@ export function details(selected: ElementSymbol[], compare: boolean, remove: (s:
   const pair = selected.length === 2;
   return [
     compare && !pair ? h('p', 'Choose a second element. The first stays pinned.') : null,
-    h('div', { class: 'pt-models' }, selected.map(s => h('div', [
+    h('div', { class: 'pt-models' }, selected.map(s => h('div', { key: s }, [
       h('strong', elements[s].name + ' (' + s + ')'),
       shellModel(s),
       pair && removable ? h('button', { type: 'button', class: 'quiet-button', onClick: () => remove(s),
