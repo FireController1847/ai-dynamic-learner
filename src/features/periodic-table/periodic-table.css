@@ -4,8 +4,8 @@
 }
 
 .periodic-table table {
-  width: min(100%, 2400px);
-  min-width: 106rem;
+  width: min(100%, 1200px);
+  min-width: 46rem;
   margin-inline: auto;
   border-spacing: 4px;
   table-layout: fixed;
@@ -24,49 +24,53 @@
 
 .periodic-tile {
   container-type: inline-size;
-  position: relative;
+  display: grid;
+  grid-template-rows: 23% 34% 18% 25%;
+  align-items: center;
   width: 100%;
   aspect-ratio: 1;
-  background: #8bec8f;
-  color: #080e09;
-  box-shadow: inset 0 0 0 3px #79d67e, inset 0 0 8px #276a3559;
-  text-align: left;
+  border: 1px solid #15254030;
+  color: #10192b;
   line-height: 1;
 }
 
-.periodic-tile > * {
-  display: block;
-  margin-inline: 8%;
-  font-size: 15cqi;
+.periodic-tile[data-family='Alkali Metal'] { background: #ffc3c5; }
+.periodic-tile[data-family='Alkaline Earth Metal'] { background: #d2d2ff; }
+.periodic-tile[data-family='Transition Metal'] { background: #bcddff; }
+.periodic-tile[data-family='Post-Transition Metal'] { background: #bdffc0; }
+.periodic-tile[data-family='Metalloid'] { background: #e3efbc; }
+.periodic-tile[data-family='Nonmetal'],
+.periodic-tile[data-family='Halogen'] { background: #fffdbb; }
+.periodic-tile[data-family='Noble Gas'] { background: #ffe4bc; }
+.periodic-tile[data-family='Lanthanide'] { background: #b4fcff; }
+.periodic-tile[data-family='Actinide'] { background: #c5fff0; }
+
+.periodic-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4%;
+  font-size: 17cqi;
+  font-variant-numeric: tabular-nums;
 }
 
-.periodic-tile .periodic-number {
-  padding-top: 7%;
-  font-size: 18cqi;
-}
-
-.periodic-tile .periodic-shells {
-  position: absolute;
-  inset: 7% 0 auto auto;
-  font-size: 11cqi;
-  text-align: right;
-  line-height: 1.1;
-}
-
-.periodic-tile strong {
-  font-size: 28cqi;
-  line-height: 1.15;
-}
+.periodic-values > :last-child { font-size: 11cqi; }
+.periodic-tile strong { font-size: 30cqi; }
 
 .periodic-tile a {
-  width: fit-content;
-  line-height: 20cqi;
-  color: #0053a6;
-  text-decoration: underline;
+  justify-self: center;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.periodic-tile a:hover { color: #003671; }
+.periodic-tile a:hover { text-decoration: underline; }
 .periodic-tile a:focus-visible { outline-color: currentColor; }
+
+.periodic-family {
+  font-size: 11cqi;
+  text-wrap: balance;
+}
 
 .periodic-table tbody + tbody::before {
   content: '';

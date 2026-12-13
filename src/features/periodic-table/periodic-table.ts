@@ -25,25 +25,24 @@ function cell(symbol: Position) {
   if (typeof symbol === 'number') return h('td', { colspan: symbol });
   if (symbol === '57–71' || symbol === '89–103') return h('td', { class: 'periodic-range' }, symbol);
 
-  const { number, name, weight, shells } = elements[symbol];
-  const massLabel = weight.startsWith('[') ? 'Isotope mass number' : 'Atomic weight';
-  return h('td', [h('div', { class: 'periodic-tile' }, [
-    h('div', { class: 'periodic-number', title: 'Atomic number' }, [
-      h('span', { class: 'visually-hidden' }, 'Atomic number '), number,
+  const { number, name, weight, family, shells } = elements[symbol];
+  return h('td', [h('div', { class: 'periodic-tile', 'data-family': family }, [
+    h('div', { class: 'periodic-values' }, [
+      h('span', { title: 'Atomic number' }, [
+        h('span', { class: 'visually-hidden' }, 'Atomic number '), number,
+      ]),
+      h('span', { title: `Atomic weight: ${weight} u` }, [
+        h('span', { class: 'visually-hidden' }, 'Atomic weight '), weight,
+      ]),
     ]),
-    h('div', { class: 'periodic-shells', title: 'Electrons per shell' }, [
-      h('span', { class: 'visually-hidden' }, 'Electrons per shell '),
-      shells.slice(0, 4).join(' '),
-      shells.length > 4 ? h('div', shells.slice(4).join(' ')) : null,
-    ]),
-    h('strong', symbol),
+    h('strong', { title: `Electrons per shell: ${shells.join(', ')}` }, symbol),
     h('a', {
       href: `https://pubchem.ncbi.nlm.nih.gov/element/${number}`,
       target: '_blank', rel: 'noopener noreferrer',
       title: `Open ${name} on PubChem in a new tab`,
-      style: { fontSize: `${Math.min(15, 142 / name.length)}cqi` },
+      style: { fontSize: `${Math.min(15, 150 / name.length)}cqi` },
     }, name),
-    h('div', { title: massLabel }, [h('span', { class: 'visually-hidden' }, massLabel + ' '), weight]),
+    h('span', { class: 'periodic-family' }, family),
   ])]);
 }
 
@@ -61,9 +60,8 @@ export const PeriodicTable = defineComponent({
           ...row.map(cell),
         ]))),
         h('tbody', Object.entries(series).map(([name, row]) => h('tr', [
-          h('th', { scope: 'row', colspan: 3 }, name),
+          h('th', { scope: 'row', colspan: 4 }, name),
           ...row.map(cell),
-          h('td'),
         ]))),
       ]),
     ]);
