@@ -1,3 +1,9 @@
+## v1.6.2
+
+<small data-utc="2026-12-13T05:15:18Z">December 12, 2026 at 10:15 PM MST</small>
+
+- **Icons:** The Formal Languages & Algorithms folder now has a custom icon on the home page, in the navigation drawer, and in the folder header.
+
 ## v1.6.1
 
 <small data-utc="2026-12-13T05:02:32Z">December 12, 2026 at 10:02 PM MST</small>

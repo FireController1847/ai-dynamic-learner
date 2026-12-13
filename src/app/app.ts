@@ -270,7 +270,10 @@ const App = defineComponent({
           ? activeFeature.value.image
             ? h(AppIcon, { name: activeFeature.value.id, imageClass: 'app-logo app-header-logo' })
             : h(Icon, { name: activeFeature.value.icon, class: 'app-logo app-header-logo' })
-          : activeFolder.value ? h(Icon, { name: 'folder', class: 'app-logo app-header-logo' })
+          : activeFolder.value
+            ? activeFolder.value.image
+              ? h(AppIcon, { name: activeFolder.value.id, imageClass: 'app-logo app-header-logo' })
+              : h(Icon, { name: 'folder', class: 'app-logo app-header-logo' })
           : currentPath.value === '/'
             ? h(AppIcon, { name: 'dynamic-learner', imageClass: 'app-logo app-header-logo' })
             : h(Icon, { name: isChangelog.value ? 'history-settings' : isProfile.value ? (guestAccount.value ? 'log-in' : 'user-round') : 'document' }),

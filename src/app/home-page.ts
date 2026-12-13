@@ -58,7 +58,9 @@ export const HomePage = defineComponent({
           class: 'home-app-card home-folder-card', href: pageHref(homeFolderPath(entry.id)),
           onClick: (event: MouseEvent) => emit('navigate', event, homeFolderPath(entry.id)),
         }, [
-          h(Icon, { name: 'folder' }),
+          entry.image
+            ? h(AppIcon, { name: entry.id, imageClass: 'home-app-icon' })
+            : h(Icon, { name: 'folder' }),
           h('span', { class: 'home-folder-title' }, entry.label),
           h('span', { class: 'home-folder-description' }, entry.description),
           h('span', { class: 'home-app-open' }, ['Open folder', h(Icon, { name: 'chevron' })]),

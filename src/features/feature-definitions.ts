@@ -11,8 +11,11 @@ export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
 ];
 
 // Folders organize app routes and home cards, but have no app renderer or version.
+export type HomeFolderId = 'formal-languages';
+
 export interface HomeFolderDefinition {
-  id: string;
+  id: HomeFolderId;
+  image?: string;
   group: FeatureGroup;
   label: string;
   description: string;
@@ -21,10 +24,9 @@ export interface HomeFolderDefinition {
 // Register production folders here when they have applications to organize.
 export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
   { id: 'formal-languages', group: 'tools', label: 'Formal Languages & Algorithms',
+    image: 'assets/app-icons/formal-languages.png',
     description: 'Explore formal languages, computational models, and their algorithms.' },
 ];
-
-export type HomeFolderId = typeof homeFolderDefinitions[number]['id'];
 
 export function homeFolderPath(id: string): `/${string}/` {
   return `/${id}/`;
