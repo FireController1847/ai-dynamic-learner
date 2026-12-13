@@ -14,7 +14,7 @@ export function toolEditor(question: Question) {
         if (next) question.embed = next.create();
       },
     }, embeddedTools.map(entry => h('option', { value: entry.id }, entry.label)))]),
-    h('p', { class: 'knowledge-muted' }, 'Make at least one field editable. Each editable field is worth one point in Quiz and Test.'),
+    h('p', { class: 'knowledge-muted' }, 'Make at least one field editable. With partial credit enabled, each editable field is worth one point.'),
     tool.author?.(document => { question.embed = document; }),
   ]);
 }

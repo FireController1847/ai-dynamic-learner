@@ -225,7 +225,7 @@ export const CheckBuilder = defineComponent({
                 'Allow multiple correct answers',
               ]),
               h('p', { class: 'knowledge-muted' }, question.correctAnswers !== undefined
-                ? 'Check every correct choice. Learners must select all correct choices and no incorrect choices.'
+                ? 'Check every correct choice. Full credit requires selecting all correct choices and no incorrect choices.'
                 : 'Choose the one correct answer.'),
               ...question.choices.map((choice, index) => h('div', { class: 'knowledge-choice-row', key: index }, [
                 h('input', {

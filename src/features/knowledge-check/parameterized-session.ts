@@ -5,8 +5,7 @@ import { formatAnswer } from '../../core/parameterized/answers.ts';
 import { isRecord } from '../../core/validation.ts';
 import { materializeQuestionAsync } from './parameterized-model.ts';
 import { validateQuestions, type Question, type QuestionResponse } from './question-model.ts';
-import { validateSetOptions } from './set-options.ts';
-import type { SessionSettings } from './session-settings.ts';
+import { validateSessionSettings, type SessionSettings } from './session-settings.ts';
 import { seededRandom } from '../../core/parameterized/random.ts';
 import { materializeChoicePool } from './multiple-choice-pool.ts';
 
@@ -33,19 +32,12 @@ export function validateSessionSnapshot(value: unknown): asserts value is Parame
     throw new Error('Saved session is neither an interrupted generated session nor a paused session.');
   }
   const ids = new Set(value.templates.map(question => question.id));
-  if (!isRecord(value.settings) || Object.keys(value.settings).some(key => ![
-    'order','presentation','allowBack','questionLimit','shuffleChoices','shortAnswerStrictness','fillBlankAnswerStrictness','quizAttempts','timeLimitMinutes','showTestAnswers',
-  ].includes(key))) throw new Error('Invalid saved session settings.');
-  const settings = value.settings;
-  // Old in-progress sessions were all one-at-a-time. Preserve that layout on resume.
-  if (settings.presentation === undefined) settings.presentation = 'one-at-a-time';
-  if (settings.allowBack === undefined) settings.allowBack = true;
-  validateSetOptions({ description: '', assessmentOrder: settings.order, quizQuestionLimit: settings.questionLimit, testQuestionLimit: settings.questionLimit,
-    quizPresentation: settings.presentation, testPresentation: settings.presentation,
-    quizAllowBack: settings.allowBack, testAllowBack: settings.allowBack,
-    shuffleChoices: settings.shuffleChoices, shortAnswerStrictness: settings.shortAnswerStrictness,
-    fillBlankAnswerStrictness: settings.fillBlankAnswerStrictness, quizAttempts: settings.quizAttempts,
-    timeLimitMinutes: settings.timeLimitMinutes, showTestAnswers: settings.showTestAnswers });
+  // Old in-progress sessions were all one-at-a-time.
+  if (isRecord(value.settings)) {
+    if (value.settings.presentation === undefined) value.settings.presentation = 'one-at-a-time';
+    if (value.settings.allowBack === undefined) value.settings.allowBack = true;
+  }
+  validateSessionSettings(value.settings);
   if (!natural(value.position) || value.position >= value.templates.length || !natural(value.studyChecks) ||
       !natural(value.studyCorrectChecks) || value.studyCorrectChecks > value.studyChecks ||
       (value.studyUncreditedChecks !== undefined &&

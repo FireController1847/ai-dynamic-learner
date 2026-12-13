@@ -26,22 +26,3 @@ export function validateToolResponses(questions: readonly Question[], entries: R
     tool.parseResponses(Object.fromEntries(tool.slots.map(({ id }, index) => [id, values[index]])));
   }
 }
-
-// Navigation and retries use whole questions. Assessment totals count each
-// editable field as one point, including partial credit on incomplete tables.
-export function assessmentPoints(questions: readonly Question[], responses: Record<string, QuestionResponse>,
-  correctIds: ReadonlySet<string>) {
-  let score = 0, scoredCount = 0;
-  for (const question of questions) {
-    if (question.type === 'statement') continue;
-    if (question.type === 'embedded-tool') {
-      const results = toolResults(question, responses[question.id]);
-      scoredCount += results.length;
-      score += results.filter(result => result.correct).length;
-    } else {
-      scoredCount++;
-      if (correctIds.has(question.id)) score++;
-    }
-  }
-  return { score, scoredCount };
-}

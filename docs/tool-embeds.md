@@ -14,11 +14,11 @@ Import `embeddedTools` and `resolveEmbed` from `src/features/tool-embeds/index.t
 
 ## Review questions
 
-Choose **Embedded Tool** in the Review builder. For example, select **Na** and **Cl**, pick **Symbol**, then choose **Make editable**. Repeat with **Name** to create a 4-point table. **Hide** removes a clue without adding a point.
+Choose **Embedded Tool** in the Review builder. For example, select **Na** and **Cl**, pick **Symbol**, then choose **Make editable**. Repeat with **Name** to create a 4-point table with partial credit enabled. **Hide** removes a clue without adding a point.
 
 Review stores the document in `question.embed` and requires at least one editable field. The versioned slot order maps each tool response to a dense Review answer array, including empty strings for untouched fields. Keep that order and the grading rules stable within a tool version.
 
-A table occupies one position in question limits, navigation, retries and Study checks. Quiz and Test award one point per correct field. Results and history use the same totals, with fully correct questions recorded in `correctIds`. Score-only tests omit the answer breakdown. Print layouts warn before excluding interactive questions.
+A table occupies one position in question limits, navigation, retries and Study checks. Quiz and Test award one point per correct field by default. Disabling partial credit makes the whole table worth one point. Results and history use the same totals, with fully correct questions recorded in `correctIds`. Score-only tests omit the answer breakdown. Print layouts warn before excluding interactive questions.
 
 ## Periodic Table examples
 

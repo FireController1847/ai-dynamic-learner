@@ -1,6 +1,7 @@
+import { isRecord } from '../../core/validation.ts';
 import type { AnswerStrictness } from '../../../packages/@dynamic-learner/answer-matching/src/index.ts';
 import type { CheckModeId } from './check-types.ts';
-import { defaultSetOptions, type QuestionOrder, type QuestionPresentation, type SetOptions } from './set-options.ts';
+import { defaultSetOptions, validateSetOptions, type QuestionOrder, type QuestionPresentation, type SetOptions } from './set-options.ts';
 import { cloneQuestion, type Question } from './question-model.ts';
 
 export interface SessionSettings {
@@ -14,6 +15,31 @@ export interface SessionSettings {
   quizAttempts: number;
   timeLimitMinutes: number | null;
   showTestAnswers: boolean;
+  /** Absent on older snapshots, which awarded partial credit only for tools. */
+  partialCredit?: boolean;
+}
+
+export function validateSessionSettings(value: unknown): asserts value is SessionSettings {
+  if (!isRecord(value) || Object.keys(value).some(key => ![
+    'order', 'presentation', 'allowBack', 'questionLimit', 'shuffleChoices', 'shortAnswerStrictness',
+    'fillBlankAnswerStrictness', 'quizAttempts', 'timeLimitMinutes', 'showTestAnswers', 'partialCredit',
+  ].includes(key))) throw new Error('Invalid saved session settings.');
+  validateSetOptions({
+    description: '', assessmentOrder: value.order, quizQuestionLimit: value.questionLimit, testQuestionLimit: value.questionLimit,
+    quizPresentation: value.presentation, testPresentation: value.presentation,
+    quizAllowBack: value.allowBack, testAllowBack: value.allowBack,
+    shuffleChoices: value.shuffleChoices, shortAnswerStrictness: value.shortAnswerStrictness,
+    fillBlankAnswerStrictness: value.fillBlankAnswerStrictness, quizAttempts: value.quizAttempts,
+    timeLimitMinutes: value.timeLimitMinutes, showTestAnswers: value.showTestAnswers,
+    ...(Object.hasOwn(value, 'partialCredit') ? { partialCredit: value.partialCredit } : {}),
+  });
+}
+
+export function gradingDescription(partialCredit: boolean | undefined) {
+  if (partialCredit === undefined) return 'Each embedded field and each other scored question is worth one point.';
+  return partialCredit
+    ? 'Each correct part earns one point. For multi-select, each wrong choice cancels one correct choice. Selecting every option earns zero unless all are correct.'
+    : 'Each scored question is worth one point. All parts must be correct to earn it.';
 }
 
 export function answerStrictnessForQuestion(
@@ -33,7 +59,7 @@ export function settingsForMode(options: SetOptions | undefined, mode: CheckMode
   const saved = { ...defaultSetOptions(), ...options };
   if (mode === 'study') {
     return {
-      order: saved.assessmentOrder,
+      order: saved.assessmentOrder, partialCredit: saved.partialCredit,
       presentation: 'scroll',
       allowBack: true,
       questionLimit: saved.quizQuestionLimit,
@@ -46,7 +72,7 @@ export function settingsForMode(options: SetOptions | undefined, mode: CheckMode
     };
   }
   return {
-    order: saved.assessmentOrder,
+    order: saved.assessmentOrder, partialCredit: saved.partialCredit,
     presentation: mode === 'quiz' ? saved.quizPresentation : saved.testPresentation,
     allowBack: mode === 'quiz' ? saved.quizAllowBack : saved.testAllowBack,
     questionLimit: mode === 'test' ? saved.testQuestionLimit : saved.quizQuestionLimit,

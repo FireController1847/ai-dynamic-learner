@@ -1,6 +1,7 @@
+import { canCheckResponse, gradeAssessment } from './assessment-scoring.ts';
 import { resolveEmbed } from '../tool-embeds/index.ts';
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';
-import { completedReviewAttempt, gradeAssessment, reviewedQuestions, type ReviewAttempt } from './attempt-history.ts';
+import { completedReviewAttempt, reviewedQuestions, type ReviewAttempt } from './attempt-history.ts';
 import { completedStudySession } from './last-study-session.ts';
 import { useStatistics } from '../../components/statistics-context.ts';
 import { registerLeaveGuard } from '../../core/leave-guards.ts';
@@ -353,7 +354,7 @@ export function useKnowledgeSession(item: CheckItem, mode: CheckModeId, settings
     if (!questionScored(question) || (mode === 'quiz' && checked.value.has(question.id))) return;
     const response = responses.value[question.id] ?? (question.type === 'embedded-tool'
       ? resolveEmbed(question.embed).slots.map(() => '') : undefined);
-    if (question.type !== 'fill-in-the-blanks' && question.type !== 'embedded-tool' && !questionResponseAnswered(question, response)) return;
+    if (!canCheckResponse(question, response, mode === 'quiz' && options.value.partialCredit)) return;
     // Retry feedback describes the last check, never a newly selected answer.
     feedbackResponses.value[question.id] = Array.isArray(response) ? [...response] : response ?? '';
     const nextAttempt = (attempts.value[question.id] ?? 0) + 1;

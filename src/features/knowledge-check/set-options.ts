@@ -29,6 +29,7 @@ export interface SetOptions {
   testAllowBack: boolean;
   timeLimitMinutes: number | null;
   showTestAnswers: boolean;
+  partialCredit: boolean;
 }
 
 export function defaultSetOptions(): SetOptions {
@@ -47,6 +48,7 @@ export function defaultSetOptions(): SetOptions {
     testAllowBack: true,
     timeLimitMinutes: null,
     showTestAnswers: true,
+    partialCredit: true,
   };
 }
 
@@ -81,6 +83,7 @@ export function validateSetOptions(value: unknown): asserts value is SetOptions 
       !QUESTION_PRESENTATIONS.includes(value.quizPresentation as QuestionPresentation) ||
       !QUESTION_PRESENTATIONS.includes(value.testPresentation as QuestionPresentation) ||
       typeof value.quizAllowBack !== 'boolean' || typeof value.testAllowBack !== 'boolean' ||
+      typeof value.partialCredit !== 'boolean' ||
       typeof value.showTestAnswers !== 'boolean' ||
       (value.timeLimitMinutes !== null && (typeof value.timeLimitMinutes !== 'number' || !Number.isInteger(value.timeLimitMinutes) ||
         value.timeLimitMinutes < 1 || value.timeLimitMinutes > 1440))) {

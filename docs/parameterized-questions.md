@@ -6,7 +6,7 @@ The question's existing `prompt`, optional Markdown `context`, and `explanation`
 
 ## Rules and expressions
 
-`parameters` contains `presentation`, `rules`, and optional dropdown `rows`. Presentations are `fields`, `multiple-choice`, `true-false`, `fill-in-the-blanks`, and `dropdown`. The saved question has `type: 'parameterized'`, empty `answer`/`choices`, and ordinary local ID. Generated multiple-choice, true/false, blanks, and dropdown instances reuse their native controls and grading; `fields` uses one or more labeled inputs in the same feedback/scoring pipeline. A question scores one point only when all its computed fields/rows/blanks are correct.
+`parameters` contains `presentation`, `rules`, and optional dropdown `rows`. Presentations are `fields`, `multiple-choice`, `true-false`, `fill-in-the-blanks`, and `dropdown`. The saved question has `type: 'parameterized'`, empty `answer`/`choices`, and ordinary local ID. Generated multiple-choice, true/false, blanks, and dropdown instances reuse their native controls and grading; `fields` uses one or more labeled inputs in the same feedback/scoring pipeline. Quiz and Test award one point per correct computed field, row or blank by default. With partial credit disabled, a question earns one point only when every part is correct.
 
 Version-1 rules contain:
 

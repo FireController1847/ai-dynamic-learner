@@ -3,7 +3,7 @@ import { Icon } from '../../components/icon.ts';
 import { CHECK_MODES, type CheckModeId } from './check-types.ts';
 import type { CheckItem } from './library-model.ts';
 import { defaultSetOptions } from './set-options.ts';
-import { QUESTION_ORDER_LABELS, type SessionSettings } from './session-settings.ts';
+import { gradingDescription, QUESTION_ORDER_LABELS, type SessionSettings } from './session-settings.ts';
 import { SessionQuestionCoverage } from './session-question-coverage.ts';
 import { questionReady } from './question-model.ts';
 
@@ -55,6 +55,7 @@ export const SessionIntro = defineComponent({
           h('p', study ? 'Try an answer before checking. Use explanations as hints, reveal an answer when stuck, and retry as often as you like. The Study score is only a running practice statistic.' :
             test ? 'Answer independently. Revisit and change responses before submitting; feedback stays hidden during the Test.' :
               `Check each answer for immediate feedback. You have up to ${settings.quizAttempts} ${settings.quizAttempts === 1 ? 'attempt' : 'attempts'} per question; a correct answer or the final allowed attempt locks it before you move on.`),
+          !study ? h('p', gradingDescription(settings.partialCredit)) : null,
           settings.presentation === 'one-at-a-time' && !settings.allowBack && !study
             ? h('p', 'You cannot return to previous questions once you move forward.') : null,
           settings.presentation === 'scroll' && !test
