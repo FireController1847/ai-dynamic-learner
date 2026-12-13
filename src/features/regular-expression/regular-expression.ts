@@ -136,7 +136,7 @@ export const RegularExpression = defineComponent({
       h('input', { ref: fileInput, type: 'file', accept: '.json,application/json', hidden: true,
         onChange: (event: Event) => { void importFile(event); } }),
       h('div', { class: ['fl-workspace', !showTools.value && 'fl-no-left', !showDetails.value && 'fl-no-right'] }, [
-        showTools.value ? h('aside', { class: 'fl-sidebar fl-left', 'aria-label': 'Expression tools' }, [
+        showTools.value ? h('aside', { class: 'fl-sidebar fl-left', tabindex: 0, 'aria-label': 'Expression tools' }, [
           h('section', { class: 'fl-card re-panel re-palette' }, [
           h('h3', 'Tools'),
           h('p', { class: 're-muted' }, 'The alphabet is inferred from your expression.'),
@@ -174,7 +174,7 @@ export const RegularExpression = defineComponent({
               button(showDetails.value ? 'Hide details' : 'Show details', () => { showDetails.value = !showDetails.value; }, { 'aria-expanded': showDetails.value }),
             ]),
           ]),
-          h('div', { class: 'fl-editor-body' }, [
+          h('div', { class: 'fl-editor-body', tabindex: 0, role: 'region', 'aria-label': 'Expression editor content' }, [
           h('label', { class: 're-field', for: 're-source' }, 'Expression'),
           h('textarea', { id: 're-source', ref: editor, value: props.model.source, maxlength: MAX_EXPRESSION,
             rows: 4, spellcheck: false, autocapitalize: 'off', placeholder: '(a+b)*a',
@@ -195,7 +195,7 @@ export const RegularExpression = defineComponent({
               fileError.value ? message.value : 'Formal language notation · ' + props.model.source.length + ' / ' + MAX_EXPRESSION + ' characters'),
           ]),
         ]),
-        showDetails.value ? h('aside', { class: 'fl-sidebar fl-right', 'aria-label': 'Language and membership' }, [
+        showDetails.value ? h('aside', { class: 'fl-sidebar fl-right', tabindex: 0, 'aria-label': 'Language and membership' }, [
           h('section', { class: 'fl-card re-panel' }, [
           h('h3', 'Expression overview'),
           h('p', { class: 're-alphabet' }, alphabet.value.length ? 'Σ = { ' + alphabet.value.join(', ') + ' }' : 'Σ = ∅'),

@@ -1,3 +1,9 @@
+## v1.1.2
+
+<small data-utc="2026-12-13T02:12:00Z">December 13, 2026 UTC</small>
+
+- **Layout:** Keep the application within the available workspace height; scroll the editor body and sidebars independently without moving the header or footer.
+
 ## v1.1.1
 
 <small data-utc="2026-12-13T02:09:33Z">December 12, 2026 at 7:09 PM MST</small>

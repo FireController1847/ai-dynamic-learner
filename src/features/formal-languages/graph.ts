@@ -144,10 +144,11 @@ export const AutomataGraph = defineComponent({
     centerGraph();
     function observeViewport() {
       if (observer || !svg.value) return;
-      observer = new ResizeObserver(entries => {
-        const bounds = entries[0]?.contentRect;
-        if (!bounds || bounds.width <= 0 || bounds.height <= 0) return;
-        viewport.value = { width: bounds.width, height: bounds.height };
+      observer = new ResizeObserver(() => {
+        // Use the CSS viewport, not the SVG content's bounding box.
+        const width = svg.value?.clientWidth ?? 0, height = svg.value?.clientHeight ?? 0;
+        if (width <= 0 || height <= 0) return;
+        viewport.value = { width, height };
         if (initialFit) { initialFit = false; centerGraph(); }
       });
       observer.observe(svg.value);

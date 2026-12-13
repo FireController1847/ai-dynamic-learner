@@ -227,7 +227,7 @@ export const FiniteAutomata = defineComponent({
       h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
         onChange: (event: Event) => { void importFile(event); } }),
       h('div', { class: ['fl-workspace', !showTools.value && 'fl-no-left', !showTests.value && 'fl-no-right'] }, [
-        showTools.value ? h('aside', { class: 'fl-sidebar fl-left', 'aria-label': 'Graph tools' }, [
+        showTools.value ? h('aside', { class: 'fl-sidebar fl-left', tabindex: 0, 'aria-label': 'Graph tools' }, [
           h('section', { class: 'fl-card fa-panel' }, [
           h('h3', 'Tools'),
           ...tools.map(entry => button(entry.label, () => chooseTool(entry.id), { 'aria-pressed': tool.value === entry.id,
@@ -263,7 +263,7 @@ export const FiniteAutomata = defineComponent({
             onProperties: openProperties, onCheck: () => { dialog.value = 'check'; }, onTable: () => { dialog.value = 'table'; },
             onBackground: background, onState: selectState, onEdge: selectEdge, onMove: (id: string, point: Point) => { moveState(props.model, id, point); } }),
         ]),
-        showTests.value ? h('aside', { class: 'fl-sidebar fl-right', 'aria-label': 'Validation and word testing' }, [
+        showTests.value ? h('aside', { class: 'fl-sidebar fl-right', tabindex: 0, 'aria-label': 'Validation and word testing' }, [
           h('section', { class: 'fl-card fa-panel' }, [
           h('h3', 'Graph overview'),
           h('p', { class: 'fa-mono' }, alphabet.value.length ? 'Σ = { ' + alphabet.value.join(', ') + ' }' : 'Σ = ∅'),

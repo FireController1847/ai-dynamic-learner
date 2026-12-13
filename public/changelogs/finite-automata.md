@@ -1,3 +1,9 @@
+## v1.1.2
+
+<small data-utc="2026-12-13T02:12:00Z">December 13, 2026 UTC</small>
+
+- **Layout:** Fit the graph to the available workspace height and keep the graph header and footer visible. Tool and detail panels scroll independently when necessary.
+
 ## v1.1.1
 
 <small data-utc="2026-12-13T02:09:33Z">December 12, 2026 at 7:09 PM MST</small>

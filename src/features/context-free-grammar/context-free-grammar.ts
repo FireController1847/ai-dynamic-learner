@@ -148,7 +148,7 @@ export const ContextFreeGrammar = defineComponent({
       h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
         onChange: (event: Event) => { void importFile(event); } }),
       h('div', { class: ['fl-workspace', !showAnalysis.value && 'fl-no-left', !showTests.value && 'fl-no-right'] }, [
-        showAnalysis.value ? h('aside', { class: 'fl-sidebar fl-left', 'aria-label': 'Grammar tools and analysis' }, [
+        showAnalysis.value ? h('aside', { class: 'fl-sidebar fl-left', tabindex: 0, 'aria-label': 'Grammar tools and analysis' }, [
           h('section', { class: 'fl-card cfg-panel' }, [
             h('h3', 'Workspace'),
           button('New', () => replace(emptyContextFreeGrammar(), 'New grammar')),
@@ -182,7 +182,7 @@ export const ContextFreeGrammar = defineComponent({
               button(showTests.value ? 'Hide details' : 'Show details', () => { showTests.value = !showTests.value; }, { 'aria-expanded': showTests.value }),
             ]),
           ]),
-          h('div', { class: 'fl-editor-body cfg-panel' }, [
+          h('div', { class: 'fl-editor-body cfg-panel', tabindex: 0, role: 'region', 'aria-label': 'Grammar editor content' }, [
           h('h3', 'Productions'),
           h('p', { class: 'cfg-muted' }, props.model.rows.length + ' rows · ' + parsed.value.grammar.productions.length + ' distinct alternatives'),
           h('p', { class: 'cfg-muted' }, 'Start symbol S. Uppercase letters are nonterminals; other letters and digits are terminals. Separate alternatives with commas or |. Use Λ for the null word.'),
@@ -229,7 +229,7 @@ export const ContextFreeGrammar = defineComponent({
               error.value ? message.value : 'Enter adds another production row.'),
           ]),
         ]),
-        showTests.value ? h('aside', { class: 'fl-sidebar fl-right', 'aria-label': 'Symbols and membership testing' }, [
+        showTests.value ? h('aside', { class: 'fl-sidebar fl-right', tabindex: 0, 'aria-label': 'Symbols and membership testing' }, [
           h('section', { class: 'fl-card cfg-panel' }, [
           h('h3', 'Inferred symbols'),
           h('dl', { class: 'cfg-analysis' }, [

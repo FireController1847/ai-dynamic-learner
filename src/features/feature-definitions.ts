@@ -47,22 +47,22 @@ export interface FeatureDefinition {
 const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'regular-expression', label: 'Regular Expression', icon: 'regular-expression',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1', image: '',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.2', image: '',
     description: 'Build formal regular expressions, explore their syntax, and test words for membership.',
   },
   {
     id: 'finite-automata', label: 'Finite Automata', icon: 'finite-automata',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1', image: '',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.2', image: '',
     description: 'Draw deterministic finite automata, inspect transitions, and trace words through states.',
   },
   {
     id: 'transition-graph', label: 'Transition Graph', icon: 'transition-graph',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1', image: '',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.2', image: '',
     description: 'Draw nondeterministic word-labeled graphs and explore accepting paths.',
   },
   {
     id: 'context-free-grammar', label: 'Context-Free Grammar', icon: 'context-free-grammar',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1', image: '',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.2', image: '',
     description: 'Write grammar productions, analyze symbols, and explore derivations and parse trees.',
   },
   {

@@ -468,6 +468,7 @@ const App = defineComponent({
           ref: main,
           class: ['app-content', {
             'app-content--home': isHome.value,
+            'app-content--formal-language': !isStandalonePage.value && isSingletonFeature(activeFeature.value?.id),
             'app-content--workspace': ['notebook', 'todo-list', 'solve-it-grid', 'index-cards', 'word-search', 'crossword', 'guide', 'knowledge-check'].includes(activeFeature.value?.id ?? ''),
           }],
           tabindex: -1,
