@@ -1,7 +1,7 @@
 import { computed, defineComponent, h, onDeactivated, ref, watch, type PropType } from 'vue';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { downloadText } from '../../core/file-download.ts';
-import { AutomataGraph, type GraphSelection, type GraphTool } from '../formal-languages/graph.ts';
+import { AutomataGraph, type GraphSelection, type GraphTool, type GraphContextTarget, type GraphContextAction } from '../formal-languages/graph.ts';
 import { freePoint, moveState } from '../formal-languages/graph-editing.ts';
 import { MAX_STATES, MAX_WORD, type Point } from '../formal-languages/graph-model.ts';
 import { examples } from './examples.ts';
@@ -30,7 +30,7 @@ export const TransitionGraph = defineComponent({
     const showTools = ref(true), showTests = ref(true);
     const fileInput = ref<HTMLInputElement | null>(null);
     const pending = ref<{ state: TransitionGraphModel; label: string } | null>(null);
-    const dialog = ref<'table' | 'check' | null>(null);
+    const dialog = ref<'table' | 'check' | 'properties' | null>(null);
     const recenter = ref(0), locate = ref<{ id: string; token: number } | null>(null);
     const step = ref(0);
     const alphabet = computed(() => alphabetOf(props.model));
@@ -78,6 +78,37 @@ export const TransitionGraph = defineComponent({
     }
     function selectEdge(from: string, to: string) {
       selection.value = { kind: 'edge', from, to }; source.value = null; tool.value = 'select';
+    }
+    function openProperties(target: GraphSelection) {
+      tool.value = 'select'; source.value = null; selection.value = target; destination.value = '';
+      dialog.value = 'properties';
+    }
+    function contextActions(target: GraphContextTarget): GraphContextAction[] {
+      if (target.kind === 'background') {
+        const point = target.point;
+        const disabled = point.x < 0 || point.x > 1440 || point.y < 0 || point.y > 960 || props.model.states.length >= MAX_STATES;
+        const place = (final: boolean) => attempt(() => {
+          const state = addState(props.model, point, final);
+          selection.value = { kind: 'state', id: state.id }; tool.value = 'select'; source.value = null; announce('State added.');
+        });
+        return [{ label: 'Add state here', disabled, run: () => place(false) }, { label: 'Add final state here', disabled, run: () => place(true) }];
+      }
+      if (target.kind === 'state') {
+        const state = props.model.states.find(state => state.id === target.id);
+        if (!state) return [];
+        return [
+          { label: 'Properties', run: () => openProperties(target) },
+          { label: props.model.starts.includes(target.id) ? 'Remove start designation' : 'Set as start state', disabled: props.model.starts.includes(target.id) && props.model.starts.length === 1, run: () => attempt(() => setStart(props.model, target.id, !props.model.starts.includes(target.id))) },
+          { label: state.final ? 'Remove final designation' : 'Set as final state', run: () => { state.final = !state.final; } },
+          { label: 'Delete state', run: () => { removeState(props.model, target.id); selection.value = null; source.value = null; announce('State deleted.'); } },
+        ];
+      }
+      const edges = props.model.transitions.filter(edge => edge.from === target.from && edge.to === target.to);
+      return [
+        { label: 'Properties', run: () => openProperties(target) },
+        ...edges.map(edge => ({ label: 'Remove ' + labelOf(edge.symbol), run: () => { removeTransition(props.model, edge); announce('Transition removed.'); } })),
+        { label: 'Delete connection', run: () => { for (const edge of edges) removeTransition(props.model, edge); selection.value = null; announce('Connection deleted.'); } },
+      ];
     }
     function background(point: Point) {
       if (tool.value === 'state' || tool.value === 'final') attempt(() => {
@@ -214,12 +245,14 @@ export const TransitionGraph = defineComponent({
           h('p', { class: 'fa-muted' }, tools.find(entry => entry.id === tool.value)?.help),
           tool.value === 'transition' ? labelField('Transition label') : null,
           button('Place state automatically', placeAutomatically, { disabled: props.model.states.length >= MAX_STATES }),
-          stateInspector(), edgeInspector(),
+          selection.value ? button('Properties…', () => { if (selection.value) openProperties(selection.value); }) : null,
+          dialog.value === 'properties' ? null : stateInspector(), dialog.value === 'properties' ? null : edgeInspector(),
         ]) : null,
         h('section', { class: 'fa-center' }, [
           h(AutomataGraph, { model: props.model, starts: props.model.starts, graphLabel: 'Transition graph',
             tool: tool.value, selection: selection.value, source: source.value, active: active.value,
             activeEdge: activeEdge.value, incomplete: [], recenter: recenter.value, locate: locate.value,
+            contextActions, onProperties: openProperties, onCheck: () => { dialog.value = 'check'; }, onTable: () => { dialog.value = 'table'; },
             onBackground: background, onState: selectState, onEdge: selectEdge, onMove: (id: string, point: Point) => { moveState(props.model, id, point); } }),
           h('p', { class: 'fa-muted' }, props.model.states.length + ' state(s) · ' + props.model.starts.length + ' start(s) · ' + props.model.transitions.length + ' transition(s)'),
         ]),
@@ -259,6 +292,10 @@ export const TransitionGraph = defineComponent({
           h('div', { class: 'fa-actions' }, [button('Cancel', () => { pending.value = null; }),
             button(pending.value!.label, () => { if (pending.value) { apply(pending.value.state); announce(pending.value.label + ' complete.'); pending.value = null; } },
               { class: 'card-primary-button' })])] }) : null,
+      dialog.value === 'properties' ? h(PopupDialog, { title: 'Graph properties', headingId: 'tg-properties-title', width: 480, onClose: () => { dialog.value = null; } },
+        { default: () => [h('div', { class: 'fa-properties-dialog' }, [stateInspector(), edgeInspector(),
+          !selectedState.value && !selectedEdges.value.length ? h('p', 'This component no longer exists.') : null]),
+          message.value && error.value ? h('p', { class: 'fa-error', role: 'alert' }, message.value) : null] }) : null,
       dialog.value === 'table' ? h(PopupDialog, { title: 'Transition table', headingId: 'tg-table-title', width: 820, onClose: () => { dialog.value = null; } },
         { default: () => [h('p', '− marks a start state; + marks a final state. Λ labels consume no input.'),
           h('div', { class: 'fa-table-scroll' }, [h('table', { class: 'fa-table' }, [

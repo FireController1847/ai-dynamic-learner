@@ -22,6 +22,14 @@ export function setTransition(model: FiniteAutomataModel, from: string, symbol: 
   else if (index >= 0) model.transitions[index]!.to = to;
   else model.transitions.push({ from, to, symbol });
 }
+export function renameTransition(model: FiniteAutomataModel, from: string, to: string, previous: string, symbol: string): void {
+  if (previous === symbol) return;
+  if (!validSymbol(symbol)) throw new Error('Use one letter or digit.');
+  if (targetOf(model, from, symbol) !== undefined) throw new Error('This state already has a transition on that symbol.');
+  const next = model.transitions.map(edge => edge.from === from && edge.to === to && edge.symbol === previous ? { ...edge, symbol } : edge);
+  if (new Set(next.map(edge => edge.symbol)).size > MAX_SYMBOLS) throw new Error('The alphabet is limited to ' + MAX_SYMBOLS + ' symbols.');
+  model.transitions = next;
+}
 export function removeState(model: FiniteAutomataModel, id: string): void {
   model.transitions = model.transitions.filter(edge => edge.from !== id && edge.to !== id);
   model.states = model.states.filter(state => state.id !== id);

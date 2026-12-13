@@ -1,10 +1,10 @@
 import { computed, defineComponent, h, onDeactivated, ref, watch, type PropType } from 'vue';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { downloadText } from '../../core/file-download.ts';
-import { AutomataGraph, type GraphSelection, type GraphTool } from '../formal-languages/graph.ts';
+import { AutomataGraph, type GraphSelection, type GraphTool, type GraphContextTarget, type GraphContextAction } from '../formal-languages/graph.ts';
 import { examples } from './examples.ts';
 import { addState, alphabetOf, completeWithSink, freePoint, graphIssues, missingTransitions, moveState, removeState,
-  setTransition, targetOf, traceWord } from './machine.ts';
+  renameTransition, setTransition, targetOf, traceWord } from './machine.ts';
 import { emptyFiniteAutomata, exportFiniteAutomata, finiteAutomataIsEmpty, importFiniteAutomata, MAX_STATES, MAX_WORD,
   validSymbol, type FiniteAutomataModel, type Point } from './model.ts';
 import '../formal-languages/graph-editor.css';
@@ -31,7 +31,7 @@ export const FiniteAutomata = defineComponent({
     const showTools = ref(true), showTests = ref(true);
     const fileInput = ref<HTMLInputElement | null>(null);
     const pending = ref<{ state: FiniteAutomataModel; label: string } | null>(null);
-    const dialog = ref<'table' | 'check' | null>(null);
+    const dialog = ref<'table' | 'check' | 'properties' | null>(null);
     const recenter = ref(0);
     const locate = ref<{ id: string; token: number } | null>(null);
     const step = ref(0);
@@ -85,6 +85,37 @@ export const FiniteAutomata = defineComponent({
       });
     }
     function selectEdge(from: string, to: string) { selection.value = { kind: 'edge', from, to }; source.value = null; tool.value = 'select'; }
+    function openProperties(target: GraphSelection) {
+      tool.value = 'select'; source.value = null; selection.value = target; destination.value = '';
+      dialog.value = 'properties';
+    }
+    function contextActions(target: GraphContextTarget): GraphContextAction[] {
+      if (target.kind === 'background') {
+        const point = target.point;
+        const disabled = point.x < 0 || point.x > 1440 || point.y < 0 || point.y > 960 || props.model.states.length >= MAX_STATES;
+        const place = (final: boolean) => attempt(() => {
+          const state = addState(props.model, point, final);
+          selection.value = { kind: 'state', id: state.id }; tool.value = 'select'; source.value = null; announce('State added.');
+        });
+        return [{ label: 'Add state here', disabled, run: () => place(false) }, { label: 'Add final state here', disabled, run: () => place(true) }];
+      }
+      if (target.kind === 'state') {
+        const state = props.model.states.find(state => state.id === target.id);
+        if (!state) return [];
+        return [
+          { label: 'Properties', run: () => openProperties(target) },
+          { label: 'Set as start state', disabled: props.model.start === target.id, run: () => { props.model.start = target.id; } },
+          { label: state.final ? 'Remove final designation' : 'Set as final state', run: () => { state.final = !state.final; } },
+          { label: 'Delete state', run: () => { removeState(props.model, target.id); selection.value = null; source.value = null; announce('State deleted.'); } },
+        ];
+      }
+      const edges = props.model.transitions.filter(edge => edge.from === target.from && edge.to === target.to);
+      return [
+        { label: 'Properties', run: () => openProperties(target) },
+        ...edges.map(edge => ({ label: 'Remove ' + edge.symbol, run: () => { setTransition(props.model, edge.from, edge.symbol, null); announce('Transition removed.'); } })),
+        { label: 'Delete connection', run: () => { for (const edge of edges) setTransition(props.model, edge.from, edge.symbol, null); selection.value = null; announce('Connection deleted.'); } },
+      ];
+    }
     function background(point: Point) {
       if (tool.value === 'state' || tool.value === 'final') attempt(() => {
         const state = addState(props.model, point, tool.value === 'final');
@@ -175,7 +206,14 @@ export const FiniteAutomata = defineComponent({
         h('h3', 'Transition properties'),
         h('p', name(edges[0]!.from) + ' → ' + name(edges[0]!.to)),
         ...edges.map(edge => h('div', { class: 'fa-transition-field', key: edge.symbol }, [
-          h('code', edge.symbol), button('Remove', () => { setTransition(props.model, edge.from, edge.symbol, null); }, { 'aria-label': 'Remove transition on ' + edge.symbol }),
+          h('input', { value: edge.symbol, maxlength: 2, spellcheck: false,
+            'aria-label': 'Edit transition symbol ' + edge.symbol,
+            onKeydown: (event: KeyboardEvent) => { if (event.key === 'Enter') (event.target as HTMLInputElement).blur(); },
+            onChange: (event: Event) => {
+              const field = event.target as HTMLInputElement;
+              try { renameTransition(props.model, edge.from, edge.to, edge.symbol, field.value); announce('Transition updated.'); }
+              catch (err) { field.value = edge.symbol; announce(err instanceof Error ? err.message : 'Invalid symbol.', true); }
+            } }), button('Remove', () => { setTransition(props.model, edge.from, edge.symbol, null); }, { 'aria-label': 'Remove transition on ' + edge.symbol }),
         ])),
         button('Delete connection', () => {
           for (const edge of [...edges]) setTransition(props.model, edge.from, edge.symbol, null);
@@ -217,11 +255,13 @@ export const FiniteAutomata = defineComponent({
               onInput: (event: Event) => { symbol.value = input(event); source.value = null; } }),
           ]) : null,
           button('Place state automatically', addAtCenter, { disabled: props.model.states.length >= MAX_STATES }),
-          stateInspector(), edgeInspector(),
+          selection.value ? button('Properties…', () => { if (selection.value) openProperties(selection.value); }) : null,
+          dialog.value === 'properties' ? null : stateInspector(), dialog.value === 'properties' ? null : edgeInspector(),
         ]) : null,
         h('section', { class: 'fa-center' }, [
           h(AutomataGraph, { model: props.model, starts: props.model.start === null ? [] : [props.model.start], graphLabel: 'Finite automaton graph', tool: tool.value, selection: selection.value, source: source.value, active: active.value,
             activeEdge: activeEdge.value, incomplete: incomplete.value, recenter: recenter.value, locate: locate.value,
+            contextActions, onProperties: openProperties, onCheck: () => { dialog.value = 'check'; }, onTable: () => { dialog.value = 'table'; },
             onBackground: background, onState: selectState, onEdge: selectEdge, onMove: (id: string, point: Point) => { moveState(props.model, id, point); } }),
           h('p', { class: 'fa-muted' }, props.model.states.length + ' state(s) · ' + props.model.transitions.length + ' transition(s) · Grid: 24 units'),
         ]),
@@ -259,6 +299,10 @@ export const FiniteAutomata = defineComponent({
           h('div', { class: 'fa-actions' }, [button('Cancel', () => { pending.value = null; }),
             button(pending.value!.label, () => { if (pending.value) { apply(pending.value.state); announce(pending.value.label + ' complete.'); pending.value = null; } },
               { class: 'card-primary-button' })])] }) : null,
+      dialog.value === 'properties' ? h(PopupDialog, { title: 'Graph properties', headingId: 'fa-properties-title', width: 480, onClose: () => { dialog.value = null; } },
+        { default: () => [h('div', { class: 'fa-properties-dialog' }, [stateInspector(), edgeInspector(),
+          !selectedState.value && !selectedEdges.value.length ? h('p', 'This component no longer exists.') : null]),
+          message.value && error.value ? h('p', { class: 'fa-error', role: 'alert' }, message.value) : null] }) : null,
       dialog.value === 'table' ? h(PopupDialog, { title: 'Transition table', headingId: 'fa-table-title', width: 820, onClose: () => { dialog.value = null; } },
         { default: () => [h('p', '− marks the start state; + marks a final state. Missing destinations are shown as —.'),
           h('div', { class: 'fa-table-scroll' }, [h('table', { class: 'fa-table' }, [

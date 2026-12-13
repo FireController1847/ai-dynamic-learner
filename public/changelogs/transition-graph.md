@@ -1,3 +1,10 @@
+## v1.1.0
+
+<small data-utc="2026-12-13T00:15:00Z">December 13, 2026 UTC</small>
+
+- **Graph:** Added right-click and keyboard context actions for states, edges and the background, including multiple-start designation controls and double-click property dialogs.
+- **Canvas:** Added background dismissal and validation, table, and property controls in the expanded graph; improved edge routing near grid boundaries.
+
 ## v1.0.0
 
 <small data-utc="2026-12-12T23:41:26Z">December 12, 2026 at 4:41 PM MST</small>

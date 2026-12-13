@@ -3,6 +3,8 @@ function grammar(rows: [string, string][], word = ''): ContextFreeGrammarModel {
   return { rows: rows.map(([lhs, rhs], i) => ({ id: 'p' + i, lhs, rhs })), word };
 }
 export const examples = [
+  { label: 'Simple productions', build: () => grammar([['S', 'A, a'], ['A', 'a']], 'a') },
+  { label: 'Unit and null productions (a*b)', build: () => grammar([['S', 'AB'], ['A', 'aA, Λ'], ['B', 'b']], 'aab') },
   { label: 'aⁿbⁿ (n ≥ 0)', build: () => grammar([['S', 'aSb, Λ']], 'aaabbb') },
   { label: 'Balanced parentheses (a = open, b = close)', build: () => grammar([['S', 'aSbS, Λ']], 'aabbab') },
   { label: 'Palindromes over {a, b}', build: () => grammar([['S', 'aSa, bSb, a, b, Λ']], 'abbba') },

@@ -31,7 +31,9 @@ export const RegularExpression = defineComponent({
     const fileError = ref(false);
     const selected = shallowRef<SyntaxNode | null>(null);
     const pending = ref<{ state: RegularExpressionModel; label: string } | null>(null);
-    const treeOpen = ref(false);
+    const treeOpen = ref(false), validationOpen = ref(false);
+    const showTools = ref(true), showDetails = ref(true);
+    const savedSelection = { start: 0, end: 0 };
     const alphabet = computed(() => inferAlphabet(props.model.source));
     const parsed = computed(() => {
       try {
@@ -51,23 +53,30 @@ export const RegularExpression = defineComponent({
       return { text: accepted ? 'Accepted' : 'Rejected', tone: accepted ? 'accept' : 'reject' };
     }));
     watch(() => props.model.source, () => { selected.value = null; treeOpen.value = false; });
-    onDeactivated(() => { pending.value = null; treeOpen.value = false; });
+    onDeactivated(() => { pending.value = null; treeOpen.value = false; validationOpen.value = false; });
 
     function setSource(source: string) {
       props.model.source = source;
       selected.value = null;
     }
-    function insert(symbol: string) {
+    function rememberSelection() {
+      if (editor.value) { savedSelection.start = editor.value.selectionStart; savedSelection.end = editor.value.selectionEnd; }
+    }
+    function insert(symbol: string, wrap = false) {
       const field = editor.value;
-      const start = field?.selectionStart ?? props.model.source.length;
-      const end = field?.selectionEnd ?? start;
-      const next = props.model.source.slice(0, start) + symbol + props.model.source.slice(end);
+      const start = Math.min(savedSelection.start, props.model.source.length);
+      const end = Math.min(savedSelection.end, props.model.source.length);
+      const inserted = wrap ? '(' + props.model.source.slice(start, end) + ')' : symbol;
+      const next = props.model.source.slice(0, start) + inserted + props.model.source.slice(end);
       if (next.length > MAX_EXPRESSION) return;
       setSource(next);
-      void nextTick(() => { field?.focus(); field?.setSelectionRange(start + symbol.length, start + symbol.length); });
+      const cursor = wrap && start === end ? start + 1 : start + inserted.length;
+      savedSelection.start = cursor; savedSelection.end = cursor;
+      void nextTick(() => { field?.focus(); field?.setSelectionRange(cursor, cursor); });
     }
     function apply(state: RegularExpressionModel) {
       setSource(state.source);
+      savedSelection.start = state.source.length; savedSelection.end = state.source.length;
       props.model.words = [...state.words];
       props.model.previewLength = state.previewLength;
     }
@@ -106,10 +115,9 @@ export const RegularExpression = defineComponent({
     }
     function selectNode(node: SyntaxNode) {
       selected.value = node;
-      if (!treeOpen.value) {
-        editor.value?.focus();
-        editor.value?.setSelectionRange(node.start, node.end);
-      }
+      treeOpen.value = false;
+      savedSelection.start = node.start; savedSelection.end = node.end;
+      void nextTick(() => { editor.value?.focus(); editor.value?.setSelectionRange(node.start, node.end); });
     }
     function tree(node: SyntaxNode): VNode {
       return h('li', { key: node.kind + ':' + node.start + ':' + node.end }, [
@@ -134,8 +142,13 @@ export const RegularExpression = defineComponent({
         ]),
       ]),
       message.value ? h('p', { class: ['re-message', fileError.value && 're-reject'], role: fileError.value ? 'alert' : 'status' }, message.value) : null,
-      h('div', { class: 're-workspace' }, [
-        h('aside', { class: 're-panel re-palette', 'aria-label': 'Expression tools' }, [
+      h('div', { class: 're-actions' }, [
+        button(showTools.value ? 'Hide tools' : 'Show tools', () => { showTools.value = !showTools.value; }, { 'aria-expanded': showTools.value }),
+        button(showDetails.value ? 'Hide details' : 'Show details', () => { showDetails.value = !showDetails.value; }, { 'aria-expanded': showDetails.value }),
+        button('Check expression', () => { validationOpen.value = true; }),
+      ]),
+      h('div', { class: ['re-workspace', !showTools.value && 're-no-tools', !showDetails.value && 're-no-details'] }, [
+        showTools.value ? h('aside', { class: 're-panel re-palette', 'aria-label': 'Expression tools' }, [
           h('h3', 'Examples'),
           h('label', { class: 're-field' }, [
             'Load an example',
@@ -154,14 +167,16 @@ export const RegularExpression = defineComponent({
           h('h3', 'Operators'),
           h('div', { class: 're-operators' }, operators.map(([symbol, label]) =>
             button(symbol!, () => insert(symbol!), { title: label, 'aria-label': 'Insert ' + label }))),
+          button('( ) Group selection', () => insert('', true)),
           h('dl', { class: 're-notation' }, operators.flatMap(([symbol, label]) => [h('dt', symbol), h('dd', label)])),
-        ]),
+        ]) : null,
         h('section', { class: 're-panel re-editor' }, [
           h('label', { class: 're-field', for: 're-source' }, 'Expression'),
           h('textarea', { id: 're-source', ref: editor, value: props.model.source, maxlength: MAX_EXPRESSION,
             rows: 4, spellcheck: false, autocapitalize: 'off', placeholder: '(a+b)*a',
             'aria-describedby': 're-validation', 'aria-invalid': Boolean(parsed.value.error && props.model.source),
-            onInput: (event: Event) => setSource(input(event)) }),
+            onSelect: rememberSelection, onKeyup: rememberSelection, onPointerup: rememberSelection, onBlur: rememberSelection,
+            onInput: (event: Event) => { setSource(input(event)); rememberSelection(); } }),
           h('p', { class: 're-muted' }, 'Precedence: closure, concatenation, union. Concatenation is implicit.'),
           h('p', { id: 're-validation', role: 'status', class: props.model.source ? parsed.value.error ? 're-reject' : 're-accept' : 're-muted' },
             parsed.value.error || 'Valid regular expression'),
@@ -169,22 +184,22 @@ export const RegularExpression = defineComponent({
             h('h3', 'Syntax tree'),
             button('Expand', () => { treeOpen.value = true; }, { disabled: !parsed.value.tree }),
           ]),
-          parsed.value.tree ? h('div', { class: 're-tree' }, [h('ul', [tree(parsed.value.tree)])]) :
+          parsed.value.tree ? h('div', { class: 're-tree', tabindex: 0, 'aria-label': 'Scrollable expression structure' }, [h('ul', [tree(parsed.value.tree)])]) :
             h('p', { class: 're-muted' }, 'A valid expression will display its structure here.'),
           selected.value && parsed.value.tree ? h('p', { class: 're-muted' }, 'Selected: ' +
             props.model.source.slice(selected.value.start, selected.value.end)) : null,
         ]),
-        h('aside', { class: 're-panel re-results', 'aria-label': 'Language and membership' }, [
+        showDetails.value ? h('aside', { class: 're-panel re-results', 'aria-label': 'Language and membership' }, [
           h('h3', 'Alphabet'),
           h('p', { class: 're-alphabet' }, alphabet.value.length ? 'Σ = { ' + alphabet.value.join(', ') + ' }' : 'Σ = ∅'),
           h('div', { class: 're-section-heading' }, [
             h('h3', 'Test words'),
-            button('Add word', () => props.model.words.push(''), { disabled: props.model.words.length >= MAX_WORDS }),
+            button('Add word', () => { props.model.words.push(''); void nextTick(() => document.getElementById('re-word-' + (props.model.words.length - 1))?.focus()); }, { disabled: props.model.words.length >= MAX_WORDS }),
           ]),
           h('p', { class: 're-muted' }, 'Leave a word empty or enter Λ to test the null word.'),
           ...props.model.words.map((word, index) => h('div', { class: 're-word', key: index }, [
             h('div', { class: 're-word-input' }, [
-              h('input', { value: word, maxlength: MAX_WORD, spellcheck: false, autocapitalize: 'off',
+              h('input', { id: 're-word-' + index, value: word, maxlength: MAX_WORD, spellcheck: false, autocapitalize: 'off',
                 placeholder: 'Λ', 'aria-label': 'Test word ' + (index + 1),
                 onInput: (event: Event) => { props.model.words[index] = input(event); } }),
               button('×', () => props.model.words.splice(index, 1), { disabled: props.model.words.length === 1,
@@ -204,8 +219,13 @@ export const RegularExpression = defineComponent({
             h('div', { class: 're-preview' }, language.value.words.length ?
               language.value.words.map(word => h('code', { key: word }, word || 'Λ')) : 'No accepted words in this range.'),
           ] : h('p', { class: 're-muted' }, 'Enter a valid expression to explore its language.'),
-        ]),
+        ]) : null,
       ]),
+      validationOpen.value ? h(PopupDialog, { title: 'Expression validation', headingId: 're-check-title', onClose: () => { validationOpen.value = false; } }, { default: () => [
+        h('p', { class: parsed.value.error ? 're-reject' : 're-accept' }, parsed.value.error || 'Valid regular expression'),
+        h('p', 'Σ = ' + (alphabet.value.length ? '{ ' + alphabet.value.join(', ') + ' }' : '∅')),
+        button('Edit expression', () => { validationOpen.value = false; void nextTick(() => editor.value?.focus()); }),
+      ] }) : null,
       pending.value ? h(PopupDialog, { title: 'Replace current expression?', headingId: 're-replace-title',
         onClose: () => { pending.value = null; } }, { default: () => [
         h('p', 'This will replace the current expression, test words, and preview settings. Export first to keep a separate copy.'),

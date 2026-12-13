@@ -1,10 +1,12 @@
-import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, useId, type PropType } from 'vue';
+import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, useId, nextTick, type PropType } from 'vue';
 import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point } from './graph-model.ts';
 import { available, snap } from './graph-editing.ts';
 import { connections } from './geometry.ts';
 
 export type GraphTool = 'select' | 'state' | 'final' | 'transition';
 export type GraphSelection = { kind: 'state'; id: string } | { kind: 'edge'; from: string; to: string };
+export type GraphContextTarget = GraphSelection | { kind: 'background'; point: Point };
+export interface GraphContextAction { label: string; run: () => void; disabled?: boolean }
 const VIEW_WIDTH = 960, VIEW_HEIGHT = 640;
 type Drag = {
   pointer: number; state: string | null; start: Point; screen: Point; center: Point;
@@ -16,6 +18,7 @@ export const AutomataGraph = defineComponent({
   props: {
     model: { type: Object as PropType<GraphData>, required: true },
     starts: { type: Array as PropType<readonly string[]>, required: true },
+    contextActions: { type: Function as PropType<(target: GraphContextTarget) => GraphContextAction[]>, required: true },
     graphLabel: { type: String, default: 'State graph' },
     tool: { type: String as PropType<GraphTool>, required: true },
     selection: { type: Object as PropType<GraphSelection | null>, default: null },
@@ -31,6 +34,9 @@ export const AutomataGraph = defineComponent({
     state: (_id: string) => true,
     edge: (_from: string, _to: string) => true,
     move: (_id: string, _point: Point) => true,
+    properties: (_selection: GraphSelection) => true,
+    check: () => true,
+    table: () => true,
   },
   setup(props, { emit }) {
     const uid = useId();
@@ -40,6 +46,66 @@ export const AutomataGraph = defineComponent({
     const center = ref<Point>({ x: WIDTH / 2, y: HEIGHT / 2 });
     const zoom = ref(100);
     const expanded = ref(false);
+    const section = ref<HTMLElement | null>(null);
+    const menuElement = ref<HTMLElement | null>(null);
+    const menu = ref<{ x: number; y: number; actions: GraphContextAction[] } | null>(null);
+    let menuFocus: HTMLElement | SVGElement | null = null;
+    let lastStateClick: { id: string; time: number } | null = null;
+    function closeMenu(restore = true) {
+      menu.value = null;
+      if (restore) void nextTick(() => menuFocus?.isConnected && menuFocus.focus());
+    }
+    function openMenu(target: GraphContextTarget, x: number, y: number, focus: Element | null) {
+      const actions = props.contextActions(target);
+      if (target.kind === 'background') actions.push({ label: 'Center graph', run: centerGraph }, { label: 'Reset zoom', run: () => changeZoom(100) });
+      if (!actions.length) return;
+      menuFocus = focus instanceof HTMLElement || focus instanceof SVGElement ? focus : null;
+      menu.value = { x, y, actions };
+      void nextTick(() => {
+        const element = menuElement.value;
+        if (!element) return;
+        const rect = element.getBoundingClientRect();
+        if (menu.value) { menu.value.x = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)); menu.value.y = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)); }
+        element.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+      });
+    }
+    function targetAt(element: Element | null): GraphSelection | null {
+      const state = element?.closest('[data-state]');
+      const id = state?.getAttribute('data-state');
+      if (id) return { kind: 'state', id };
+      const edge = element?.closest('[data-edge-from]');
+      const from = edge?.getAttribute('data-edge-from'), to = edge?.getAttribute('data-edge-to');
+      return from && to ? { kind: 'edge', from, to } : null;
+    }
+    function contextMenu(event: MouseEvent) {
+      event.preventDefault();
+      const element = event.target instanceof Element ? event.target : null;
+      const target = targetAt(element);
+      if (target) openMenu(target, event.clientX, event.clientY, element?.closest('[data-state],[data-edge-from]') ?? null);
+      else {
+        const point = world(event);
+        if (point) openMenu({ kind: 'background', point }, event.clientX, event.clientY, svg.value);
+      }
+    }
+    function contextKey(event: KeyboardEvent, target: GraphSelection): boolean {
+      if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return false;
+      event.preventDefault(); event.stopPropagation();
+      const element = event.currentTarget instanceof Element ? event.currentTarget : null;
+      const rect = element?.getBoundingClientRect();
+      if (rect) openMenu(target, rect.left + rect.width / 2, rect.top + rect.height / 2, element);
+      return true;
+    }
+    function menuKey(event: KeyboardEvent) {
+      if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); event.stopPropagation(); closeMenu(); return; }
+      const buttons = Array.from(menuElement.value?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+      const index = buttons.findIndex(button => button === document.activeElement);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
+          (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next]?.focus();
+      }
+    }
     const drag = ref<Drag | null>(null);
     const position = ref<{ id: string; point: Point } | null>(null);
     const states = computed(() => props.model.states.map(state =>
@@ -65,7 +131,7 @@ export const AutomataGraph = defineComponent({
       const state = props.model.states.find(state => state.id === request?.id);
       if (state) center.value = { x: state.x, y: state.y };
     });
-    function world(event: PointerEvent | WheelEvent): Point | null {
+    function world(event: MouseEvent | WheelEvent): Point | null {
       const matrix = svg.value?.getScreenCTM();
       if (!matrix) return null;
       const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
@@ -113,7 +179,12 @@ export const AutomataGraph = defineComponent({
       if (!cancelled) {
         if (d.moved && position.value) emit('move', position.value.id, position.value.point);
         else if (!d.moved) {
-          if (d.state) emit('state', d.state);
+          if (d.state) {
+            const now = performance.now();
+            if (props.tool === 'select' && lastStateClick?.id === d.state && now - lastStateClick.time < 350) {
+              lastStateClick = null; emit('properties', { kind: 'state', id: d.state });
+            } else { lastStateClick = { id: d.state, time: now }; emit('state', d.state); }
+          }
           else if (d.start.x >= 0 && d.start.x <= WIDTH && d.start.y >= 0 && d.start.y <= HEIGHT)
             emit('background', d.start);
         }
@@ -123,10 +194,11 @@ export const AutomataGraph = defineComponent({
     }
     function resetInteraction() {
       if (drag.value && svg.value?.hasPointerCapture(drag.value.pointer)) svg.value.releasePointerCapture(drag.value.pointer);
-      drag.value = null; position.value = null; expanded.value = false;
+      drag.value = null; position.value = null; expanded.value = false; closeMenu(false); lastStateClick = null;
     }
     onDeactivated(resetInteraction); onBeforeUnmount(resetInteraction);
     function keyState(event: KeyboardEvent, id: string) {
+      if (contextKey(event, { kind: 'state', id })) return;
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); emit('state', id); return; }
       const offsets: Record<string, Point> = { ArrowLeft: { x: -GRID, y: 0 }, ArrowRight: { x: GRID, y: 0 },
         ArrowUp: { x: 0, y: -GRID }, ArrowDown: { x: 0, y: GRID } };
@@ -137,8 +209,11 @@ export const AutomataGraph = defineComponent({
     }
     const button = (label: string, action: () => void, extra: Record<string, unknown> = {}) =>
       h('button', { type: 'button', class: 'quiet-button', onClick: action, ...extra }, label);
-    return () => h('section', { class: ['fa-graph', expanded.value && 'fa-graph-expanded'],
-      onKeydown: (event: KeyboardEvent) => { if (event.key === 'Escape' && expanded.value) expanded.value = false; } }, [
+    return () => h('section', { ref: section, class: ['fa-graph', expanded.value && 'fa-graph-expanded'],
+      onKeydown: (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && expanded.value && !menu.value) { event.stopPropagation(); expanded.value = false; }
+      } }, [
+      expanded.value ? h('button', { type: 'button', tabindex: -1, class: 'fa-expanded-backdrop', 'aria-label': 'Restore graph', onClick: () => { expanded.value = false; } }) : null,
       h('div', { class: 'fa-graph-toolbar' }, [
         button('Center', centerGraph), button('−', () => changeZoom(zoom.value - 25), { 'aria-label': 'Zoom out' }),
         h('label', { class: 'fa-zoom' }, [
@@ -149,11 +224,19 @@ export const AutomataGraph = defineComponent({
         button('+', () => changeZoom(zoom.value + 25), { 'aria-label': 'Zoom in' }),
         button('100%', () => changeZoom(100), { title: 'Reset zoom' }),
         button(expanded.value ? 'Restore' : 'Expand', () => { expanded.value = !expanded.value; }),
+        expanded.value ? button('Check graph', () => emit('check')) : null,
+        expanded.value ? button('Transition table', () => emit('table')) : null,
+        expanded.value && props.selection ? button('Properties', () => { if (props.selection) emit('properties', props.selection); }) : null,
       ]),
       h('svg', {
         ref: svg, class: ['fa-canvas', drag.value?.moved && 'fa-dragging', 'fa-tool-' + props.tool],
         viewBox: [view.value.x, view.value.y, view.value.w, view.value.height].join(' '),
-        'aria-label': props.graphLabel, role: 'group',
+        'aria-label': props.graphLabel, role: 'group', tabindex: 0, onContextmenu: contextMenu,
+        onKeydown: (event: KeyboardEvent) => {
+          if (event.target !== svg.value || (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10'))) return;
+          event.preventDefault(); const rect = svg.value?.getBoundingClientRect();
+          if (rect) openMenu({ kind: 'background', point: center.value }, rect.left + rect.width / 2, rect.top + rect.height / 2, svg.value);
+        },
         onPointerdown: pointerDown, onPointermove: pointerMove,
         onPointerup: (event: PointerEvent) => endPointer(event),
         onPointercancel: (event: PointerEvent) => endPointer(event, true),
@@ -181,10 +264,11 @@ export const AutomataGraph = defineComponent({
           const from = states.value.find(s => s.id === edge.from), to = states.value.find(s => s.id === edge.to);
           const label = edge.symbols.map(symbol => symbol || 'Λ').join(', ');
           return h('g', { key: edge.from + ':' + edge.to, class: ['fa-edge', 'fa-edge-' + tone],
-            'data-edge-from': edge.from, tabindex: 0, role: 'button',
+            'data-edge-from': edge.from, 'data-edge-to': edge.to, tabindex: 0, role: 'button',
             'aria-label': (from?.name ?? '') + ' to ' + (to?.name ?? '') + ' on ' + label,
             onClick: () => emit('edge', edge.from, edge.to),
-            onKeydown: (event: KeyboardEvent) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); emit('edge', edge.from, edge.to); } },
+            onDblclick: () => emit('properties', { kind: 'edge', from: edge.from, to: edge.to }),
+            onKeydown: (event: KeyboardEvent) => { if (contextKey(event, { kind: 'edge', from: edge.from, to: edge.to })) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); emit('edge', edge.from, edge.to); } },
           }, [
             h('path', { d: edge.path, class: 'fa-edge-hit' }),
             h('path', { d: edge.path, class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId(tone) + ')' }),
@@ -202,6 +286,7 @@ export const AutomataGraph = defineComponent({
             props.starts.includes(state.id) ? h('path', { d: 'M -75 0 H -35', class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId('normal') + ')' }) : null,
             props.incomplete.includes(state.id) ? h('circle', { r: STATE_RADIUS + 7, class: 'fa-incomplete-ring' }) : null,
             h('circle', { r: STATE_RADIUS, class: 'fa-state-circle' }),
+            props.incomplete.includes(state.id) ? h('text', { x: STATE_RADIUS + 12, y: -STATE_RADIUS - 7, class: 'fa-incomplete-marker' }, '!') : null,
             state.final ? h('circle', { r: STATE_RADIUS - 6, class: 'fa-final-ring' }) : null,
             h('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'fa-state-name' },
               state.name.length > 7 ? state.name.slice(0, 6) + '…' : state.name),
@@ -210,6 +295,12 @@ export const AutomataGraph = defineComponent({
           ]);
         }),
       ]),
+      menu.value ? h('div', { class: 'fa-context-layer', onPointerdown: (event: PointerEvent) => { if (event.target === event.currentTarget) closeMenu(); }, onContextmenu: (event: MouseEvent) => { event.preventDefault(); closeMenu(); } }, [
+        h('div', { ref: menuElement, class: 'fa-context-menu', role: 'menu', 'aria-label': 'Graph context actions',
+          style: { left: menu.value.x + 'px', top: menu.value.y + 'px' }, onKeydown: menuKey },
+          menu.value.actions.map(action => h('button', { type: 'button', role: 'menuitem', disabled: action.disabled,
+            onClick: () => { const focus = menuFocus; closeMenu(false); if (focus?.isConnected) focus.focus(); action.run(); } }, action.label))),
+      ]) : null,
     ]);
   },
 });

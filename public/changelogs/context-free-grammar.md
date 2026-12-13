@@ -1,3 +1,9 @@
+## v1.1.0
+
+<small data-utc="2026-12-13T00:15:00Z">December 13, 2026 UTC</small>
+
+- **Examples:** Added the reference editor's simple production and unit/null-production examples alongside the existing examples.
+
 ## v1.0.0
 
 <small data-utc="2026-12-13T00:08:18Z">December 12, 2026 at 5:08 PM MST</small>

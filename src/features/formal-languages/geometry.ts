@@ -1,4 +1,4 @@
-import { STATE_RADIUS, type Point, type State, type Transition } from './graph-model.ts';
+import { WIDTH, HEIGHT, STATE_RADIUS, type Point, type State, type Transition } from './graph-model.ts';
 
 export interface Connection {
   from: string;
@@ -42,6 +42,7 @@ export function connections(states: State[], transitions: Transition[]): Connect
         const t = i / 10, v = 1 - t;
         const x = v * v * a.x + 2 * v * t * control.x + t * t * b.x;
         const y = v * v * a.y + 2 * v * t * control.y + t * t * b.y;
+        cost += 4 * (Math.max(0, 24 - x) + Math.max(0, x - WIDTH + 24) + Math.max(0, 24 - y) + Math.max(0, y - HEIGHT + 24));
         for (const state of states) if (state.id !== a.id && state.id !== b.id)
           cost += Math.max(0, 65 - Math.hypot(x - state.x, y - state.y)) * 4;
       }

@@ -63,3 +63,16 @@
   .fa-tests { grid-column: auto; }
   .fa-canvas { height: 350px; }
 }
+
+.fa-expanded-backdrop { position: fixed; inset: 0; z-index: -1; background: var(--scrim); border: 0; padding: 0; cursor: default; }
+.fa-graph-expanded { isolation: isolate; }
+.fa-graph-expanded > .fa-graph-toolbar, .fa-graph-expanded > .fa-canvas { position: relative; background: var(--page-background); }
+.fa-graph-expanded > .fa-canvas { background: var(--surface-workspace); }
+.fa-context-layer { position: fixed; inset: 0; z-index: 1100; }
+.fa-context-menu { position: fixed; display: grid; min-width: 170px; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 4px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--page-background); box-shadow: var(--shadow-overlay); }
+.fa-context-menu button { text-align: left; padding: 7px 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-color); white-space: normal; overflow-wrap: anywhere; }
+.fa-context-menu button:not(:disabled):hover, .fa-context-menu button:focus-visible { background: var(--surface-hover); }
+.fa-context-menu button:disabled { color: var(--text-disabled); }
+.fa-incomplete-marker { fill: var(--danger); font: 700 18px ui-monospace, monospace; pointer-events: none; }
+.fa-properties-dialog { display: grid; gap: 8px; }
+.fa-properties-dialog input:not([type=checkbox]):not([type=radio]), .fa-properties-dialog select { min-width: 0; width: 100%; }

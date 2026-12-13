@@ -1,8 +1,8 @@
 import { isRecord } from '../../core/validation.ts';
 
 export const MAX_EXPRESSION = 512;
-export const MAX_WORD = 256;
-export const MAX_WORDS = 24;
+export const MAX_WORD = 512;
+export const MAX_WORDS = 32;
 export const MAX_PREVIEW_LENGTH = 6;
 
 export interface RegularExpressionModel {

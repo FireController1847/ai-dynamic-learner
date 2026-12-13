@@ -1,3 +1,11 @@
+## v1.1.0
+
+<small data-utc="2026-12-13T00:15:00Z">December 13, 2026 UTC</small>
+
+- **Workspace:** Added independent collapsible tool and detail sidebars and a dedicated expression validation dialog.
+- **Editing:** Added a group-selection operator that wraps selected text, keyboard-focusable syntax trees, and selection restoration from the tree preview.
+- **Testing:** Increased the editor to 32 test words and 512-character inputs, matching the reference.
+
 ## v1.0.0
 
 <small data-utc="2026-12-12T23:12:48Z">December 12, 2026 at 4:12 PM MST</small>
