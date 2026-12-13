@@ -100,8 +100,13 @@ export const AutomataGraph = defineComponent({
       return { x: center.value.x - w / 2, y: center.value.y - height / 2, w, height };
     });
     function centerGraph() {
+      positionGraph(true);
+    }
+    function positionGraph(fitZoom: boolean) {
       if (!props.model.states.length) {
-        center.value = { x: WIDTH / 2, y: HEIGHT / 2 }; zoom.value = 100; return;
+        center.value = { x: WIDTH / 2, y: HEIGHT / 2 };
+        if (fitZoom) zoom.value = 100;
+        return;
       }
       const xs = props.model.states.flatMap(state => [state.x - (props.starts.includes(state.id) ? 80 : 38), state.x + 38]);
       const ys = props.model.states.flatMap(state => [state.y - 38, state.y + 54]);
@@ -113,10 +118,11 @@ export const AutomataGraph = defineComponent({
       }
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
       center.value = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+      if (!fitZoom) return;
       zoom.value = Math.max(25, Math.min(100, Math.floor(Math.min(viewport.value.width / (maxX - minX + 96),
         viewport.value.height / (maxY - minY + 96)) * 4) * 25));
     }
-    centerGraph();
+    positionGraph(false);
     watch(() => props.recenter, centerGraph);
     watch(() => props.locate, request => {
       const state = props.model.states.find(state => state.id === request?.id);

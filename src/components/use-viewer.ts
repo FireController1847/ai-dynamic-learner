@@ -7,9 +7,9 @@ export interface ViewerAction { label: string; run: () => void; disabled?: boole
 export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGSVGElement | null>>,
   initialCenter: Point, fit: () => void) {
   const center = ref(initialCenter);
-  const zoom = ref(100);
+  const zoom = ref(125);
   const viewport = ref({ width: 960, height: 640 });
-  let observer: ResizeObserver | undefined, initialFit = true;
+  let observer: ResizeObserver | undefined;
   const expanded = ref(false);
   const menuElement = ref<HTMLElement | null>(null);
   const menu = ref<{ x: number; y: number; actions: ViewerAction[] } | null>(null);
@@ -47,7 +47,6 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
       const width = canvas.value?.clientWidth ?? 0, height = canvas.value?.clientHeight ?? 0;
       if (width <= 0 || height <= 0) return;
       viewport.value = { width, height };
-      if (initialFit) { initialFit = false; fit(); }
     });
     observer.observe(canvas.value);
   }

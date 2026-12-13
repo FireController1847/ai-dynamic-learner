@@ -1,4 +1,4 @@
-import { defineComponent, h, ref } from 'vue';
+import { defineComponent, h, ref, type PropType } from 'vue';
 import { useViewer } from '../../components/use-viewer.ts';
 import { elements } from './elements.ts';
 import './periodic-table.css';
@@ -22,13 +22,16 @@ const series: Record<string, Symbol[]> = {
   Actinides: ['Ac', 'Th', 'Pa', 'U', 'Np', 'Pu', 'Am', 'Cm', 'Bk', 'Cf', 'Es', 'Fm', 'Md', 'No', 'Lr'],
 };
 
-function cell(symbol: Position) {
+function cell(symbol: Position, selected: Symbol | null, select: (symbol: Symbol) => void) {
   if (typeof symbol === 'number') return h('td', { colspan: symbol });
   if (symbol === '57–71' || symbol === '89–103') return h('td', { class: 'periodic-range' }, symbol);
 
   const { number, name, weight, family, shells } = elements[symbol];
-  return h('td', [h('div', { class: 'periodic-tile', 'data-family': family }, [
-    h('div', { class: 'periodic-values' }, [
+  return h('td', [h('button', {
+    type: 'button', class: 'periodic-tile', 'data-family': family, 'data-name': name,
+    'aria-pressed': selected === symbol, onClick: () => select(symbol),
+  }, [
+    h('span', { class: 'periodic-values' }, [
       h('span', { title: 'Atomic number' }, [
         h('span', { class: 'visually-hidden' }, 'Atomic number '), number,
       ]),
@@ -37,11 +40,7 @@ function cell(symbol: Position) {
       ]),
     ]),
     h('strong', { title: `Electrons per shell: ${shells.join(', ')}` }, symbol),
-    h('a', {
-      draggable: false,
-      href: `https://pubchem.ncbi.nlm.nih.gov/element/${number}`,
-      target: '_blank', rel: 'noopener noreferrer',
-      title: `Open ${name} on PubChem in a new tab`,
+    h('span', { class: 'periodic-name',
       style: { fontSize: `${Math.min(15, 150 / name.length)}cqi` },
     }, name),
     h('span', { class: 'periodic-family' }, family),
@@ -50,7 +49,10 @@ function cell(symbol: Position) {
 
 const ElementGrid = defineComponent({
   name: 'ElementGrid',
-  setup() {
+  props: { selected: { type: String as PropType<Symbol | null>, default: null } },
+  emits: { select: (_symbol: Symbol) => true },
+  setup(props, { emit }) {
+    const renderCell = (symbol: Position) => cell(symbol, props.selected, value => emit('select', value));
     return () => h('table', { 'aria-label': 'Elements by period and group' }, [
       h('thead', h('tr', [
         h('th'),
@@ -58,11 +60,11 @@ const ElementGrid = defineComponent({
       ])),
       h('tbody', periods.map((row, index) => h('tr', [
         h('th', { scope: 'row' }, index + 1),
-        ...row.map(cell),
+        ...row.map(renderCell),
       ]))),
       h('tbody', Object.entries(series).map(([name, row]) => h('tr', [
         h('th', { scope: 'row', colspan: 4 }, name),
-        ...row.map(cell),
+        ...row.map(renderCell),
       ]))),
     ]);
   },
@@ -75,6 +77,14 @@ export const PeriodicTable = defineComponent({
     const sheet = ref<HTMLElement | null>(null);
     const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, fit);
     const { center, zoom, viewport } = viewer;
+    const selected = ref<Symbol | null>(null);
+
+    function summary() {
+      if (!selected.value) return 'Drag to pan · Scroll to zoom · Select an element for details';
+      const { name, number, weight, family, shells } = elements[selected.value];
+      return `${name} (${selected.value}) · Atomic number ${number} · ${weight} u · ${family} · Electrons per shell: ${shells.join(', ')}`;
+    }
+
     let suppressClick = false;
 
     function fit() {
@@ -95,14 +105,17 @@ export const PeriodicTable = defineComponent({
     }
 
     function openMenu(target: Element, x: number, y: number) {
-      const link = target.closest('.periodic-tile')?.querySelector('a');
+      const tile = target.closest<HTMLButtonElement>('.periodic-tile');
       const actions = viewer.viewActions('table');
-      if (link) actions.unshift({ label: 'Open ' + link.textContent + ' on PubChem', run: () => link.click() });
-      viewer.openMenu(actions, x, y, link ?? canvas.value);
+      if (tile) {
+        const pressed = tile.getAttribute('aria-pressed') === 'true';
+        actions.unshift({ label: (pressed ? 'Deselect ' : 'Select ') + tile.dataset.name, run: () => tile.click() });
+      }
+      viewer.openMenu(actions, x, y, tile ?? canvas.value);
     }
 
     function revealFocus(event: FocusEvent) {
-      if (!(event.target instanceof HTMLAnchorElement) || !event.target.matches(':focus-visible')) return;
+      if (!(event.target instanceof HTMLButtonElement) || !event.target.matches(':focus-visible')) return;
       const tile = event.target.closest('.periodic-tile')?.getBoundingClientRect();
       const area = canvas.value?.getBoundingClientRect();
       if (!tile || !area) return;
@@ -134,8 +147,8 @@ export const PeriodicTable = defineComponent({
     function pointerDown(event: PointerEvent) {
       if (event.button !== 0 || !event.isPrimary || !canvas.value) return;
       suppressClick = false;
-      const link = event.target instanceof Element ? event.target.closest('a') : null;
-      viewer.beginDrag(event, link ?? canvas.value);
+      const tile = event.target instanceof Element ? event.target.closest('.periodic-tile') : null;
+      viewer.beginDrag(event, tile ?? canvas.value);
     }
 
     function endPointer(event: PointerEvent) {
@@ -155,12 +168,18 @@ export const PeriodicTable = defineComponent({
       onPointermove: (event: PointerEvent) => viewer.moveDrag(event),
       onPointerup: endPointer, onPointercancel: endPointer, onLostpointercapture: endPointer,
       onClickCapture: (event: MouseEvent) => {
-        if (suppressClick && event.detail > 0) event.preventDefault();
+        if (suppressClick && event.detail > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
       },
     }, [
       h('div', { ref: sheet, class: 'periodic-sheet', style: {
         transform: `translate(-50%, -50%) scale(${zoom.value / 100}) translate(${-center.value.x}px, ${-center.value.y}px)`,
-      } }, [h(ElementGrid)]),
-    ]), [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom · Right-click for options')]);
+      } }, [h(ElementGrid, {
+        selected: selected.value,
+        onSelect: (symbol: Symbol) => { selected.value = selected.value === symbol ? null : symbol; },
+      })]),
+    ]), [h('span', { class: 'viewer-summary', role: 'status' }, summary())]);
   },
 });
