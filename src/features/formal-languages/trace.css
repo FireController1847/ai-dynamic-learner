@@ -35,5 +35,5 @@
 .fl-history-current { animation:fl-appear 100ms ease-out both; }
 @media (prefers-reduced-motion:reduce) {
   .fl-history-row,.fl-input-cell,.fl-trace-button,.fa-state-circle,.fa-edge-line,.fa-edge-label,.fa-final-ring,.cfg-tree-node,.cfg-production,.re-tree .re-node,.machine-cell,.machine-variants .quiet-button { transition:none!important; }
-  .fl-history-current,.fa-context-menu,.fa-graph-expanded,.cfg-tree-children,.cfg-current-form,.cfg-production,.re-tree li,.re-preview code,.re-word-result,.machine-cell-symbol,.fl-branch-options { animation:none!important; }
+  .fl-history-current,.cfg-tree-children,.cfg-current-form,.cfg-production,.re-tree li,.re-preview code,.re-word-result,.machine-cell-symbol,.fl-branch-options { animation:none!important; }
 }

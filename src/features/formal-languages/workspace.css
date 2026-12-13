@@ -1,3 +1,4 @@
+@import '../../styles/viewer-header.css';
 @import './trace.css';
 /* Match the reference editor's workspace structure using DL's design tokens.
    Measure the available app width, not the browser width (the DL drawer can
@@ -22,15 +23,7 @@
 .fl-muted { color: var(--text-secondary); }
 .fl-card > button { justify-content: flex-start; }
 .fl-card input:not([type=checkbox]):not([type=radio]):not([type=range]), .fl-card select { min-width: 0; width: 100%; box-sizing: border-box; }
-.fl-card .quiet-button, .fl-header .quiet-button, .fl-footer .quiet-button { min-height: 30px; padding: 4px 8px; font-size: 12px; }
-.fl-header, .fl-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--surface-subtle); border: 1px solid var(--border-color); }
-.fl-header { border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; }
-.fl-header strong { font-size: 14px; }
-.fl-header-info, .fl-header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0; }
-.fl-header-actions { margin-left: auto; }
-.fl-header-actions .quiet-button { white-space: nowrap; }
-.fl-footer { border-top: 0; border-radius: 0 0 var(--radius) var(--radius); min-height: 42px; font-size: 12px; }
-.fl-footer > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fl-card .quiet-button { min-height: 30px; padding: 4px 8px; font-size: 12px; }
 .fl-editor-body { display: grid; align-content: start; grid-auto-rows: max-content; gap: 10px; padding: 12px; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--page-background); border: 1px solid var(--border-color); }
 .fl-error { color: var(--danger); }
 @container (max-width: 830px) {
@@ -46,9 +39,6 @@
   .fl-workspace.fl-no-right { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, .55fr); grid-template-areas: "center" "left"; }
   .fl-workspace.fl-no-left.fl-no-right { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "center"; }
   .fl-left, .fl-right { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .fl-header-actions { margin-left: 0; }
-  .fl-header, .fl-footer { padding: 5px 6px; gap: 4px; }
-  .fl-header-actions { gap: 4px; }
 }
 
 /* Sidebars appear without animating layout dimensions or disturbing the canvas. */

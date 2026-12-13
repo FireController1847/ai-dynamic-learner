@@ -1,12 +1,20 @@
+.viewer-frame:has(> .periodic-table):not(.viewer-frame-expanded) { height: 100%; }
+
 .periodic-table {
-  height: 100%;
-  overflow: auto;
+  position: relative;
+  overflow: clip;
+}
+
+.periodic-sheet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 1200px);
+  min-width: 46rem;
 }
 
 .periodic-table table {
-  width: min(100%, 1200px);
-  min-width: 46rem;
-  margin-inline: auto;
+  width: 100%;
   border-spacing: 4px;
   table-layout: fixed;
   text-align: center;
