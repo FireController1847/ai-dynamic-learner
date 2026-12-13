@@ -16,6 +16,8 @@ import { LibraryEmptyState } from '../../components/library-empty-state.ts';
 import { usePersistedPanelResize } from '../../components/use-persisted-panel-resize.ts';
 import { KnowledgeCheckLibrary } from './library.ts';
 import { ReviewDiscovery } from './discovery.ts';
+import { systemPresets, type DiscoveryPreset } from './discovery-catalog.ts';
+import { createId } from '../../core/ids.ts';
 import { CheckBuilder } from './check-builder.ts';
 import { ImportKnowledgeSet } from './import-knowledge-set.ts';
 import { createQuestion, type Question } from './question-model.ts';
@@ -208,6 +210,23 @@ export const KnowledgeCheck = defineComponent({
       discoveryOpen.value = true;
       if (libraryOverlay.value) libraryCollapsed.value = true;
       focusLibraryDetail(layout.value, '.knowledge-check-detail');
+    }
+
+    function addDiscoveryPreset(preset: DiscoveryPreset) {
+      try {
+        const questions = questionsForSave(preset.createQuestions()).map(question => {
+          const copy = { ...question, id: createId() };
+          delete copy.shownCount;
+          return copy;
+        });
+        if (!questions.length) throw new Error('This preset contains no questions.');
+        const item = insertCheck(props.model.items, { parentId: null, parentName: 'Top level' },
+          preset.title, questions, { ...defaultSetOptions(), description: preset.description, ...preset.options });
+        library.value?.reveal(item.id);
+        message.value = `Added ${item.name} to your library.`;
+      } catch (error) {
+        message.value = error instanceof Error ? error.message : String(error);
+      }
     }
 
     function returnToRecentItem(id: string) {
@@ -449,7 +468,7 @@ export const KnowledgeCheck = defineComponent({
       if (!item) return discoveryOpen.value ? h('section', {
         class: 'knowledge-check-detail is-discovery', 'aria-label': 'Discovery',
         inert: libraryOverlay.value && !libraryCollapsed.value,
-      }, [h(ReviewDiscovery)]) : splashScreen();
+      }, [h(ReviewDiscovery, { entries: systemPresets, message: message.value, onAdd: addDiscoveryPreset })]) : splashScreen();
       if (item.kind === 'group') {
         return h('section', {
           class: 'knowledge-check-detail',

@@ -919,3 +919,23 @@
 }
 .knowledge-choice-note { font-weight: 600; }
 
+
+/* Discovery shares the home catalog grid; the unavailable community area is not a control. */
+.review-community-placeholder {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 160px;
+  padding: 24px;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-dialog);
+  background: var(--surface-subtle);
+}
+.review-community-placeholder svg { width: 88px; height: 74px; opacity: .62; }
+.review-community-placeholder strong { font-size: 14px; font-weight: 500; }
+.review-preset-add { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; }
+.review-preset-add .ui-icon { width: 16px; height: 16px; }
+.review-discovery-message { flex-shrink: 0; margin: 0 4px 8px; color: var(--text-secondary); }
