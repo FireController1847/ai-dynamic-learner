@@ -1,3 +1,16 @@
+## v0.5.0
+
+<small data-utc="2026-12-13T21:49:38Z">December 13, 2026 at 21:49 UTC</small>
+
+- **Elements:** Hover to highlight a tile. Select it to see details in the footer, then select it again to clear the highlight. Element names and menu actions no longer open PubChem.
+- **Viewer:** The table now opens at 125% zoom.
+- **Icon:** The new square icon shows the stepped layout of the periodic table.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b474f2f671109bfb0bfd7c48a9b01464abeb10db">b474f2f</a> — Open viewers at 125% and add element selection in Periodic Table v0.5.0</li></ol>
+</details>
+
 ## v0.4.0
 
 <small data-utc="2026-12-13T21:45:34Z">December 13, 2026 at 21:45 UTC</small>

@@ -1,3 +1,15 @@
+## v1.3.1
+
+<small data-utc="2026-12-13T21:49:38Z">December 13, 2026 at 21:49 UTC</small>
+
+- **Navigation:** Turing Machine now follows Post Machine in Formal Languages & Algorithms.
+- **Icons:** Chemistry now uses a blue folder with a flask, and Periodic Table has a new square icon.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b474f2f671109bfb0bfd7c48a9b01464abeb10db">b474f2f</a> — Open viewers at 125% and add element selection in Periodic Table v0.5.0</li></ol>
+</details>
+
 ## v1.3.0
 
 <small data-utc="2026-12-13T21:36:17Z">December 13, 2026 at 21:36 UTC</small>
