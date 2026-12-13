@@ -4,6 +4,7 @@ import { axisNote, explanation, isMetric, label, makeScale, metrics, missingColo
 import { properties } from './reference.ts';
 import { Icon } from '../../components/icon.ts';
 import { details } from './details.ts';
+import { findGrouping, groupingReference, groupingSections } from './groupings.ts';
 
 // Animate sections inside an existing panel without changing its measured bounds.
 function revealSection(content: () => VNode | null) {
@@ -19,7 +20,8 @@ function button(text: string, run: () => void, pressed?: boolean) {
 
 export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   const mode = ref<Mode>('family');
-  const group = ref(0), period = ref(0), category = ref('');
+  const group = ref(0), period = ref(0), category = ref(''), groupingId = ref('');
+  const grouping = computed(() => findGrouping(groupingId.value));
   const search = ref(''), low = ref(''), high = ref('');
   const selected = ref<ElementSymbol[]>([]);
   const expanded = ref(false);
@@ -62,6 +64,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     } else if (q && ![s, e.name, e.family, properties[s].state, properties[s].configuration].some(text =>
       text.toLowerCase().replaceAll(' ', '').includes(q))) return false;
     if ((group.value && group.value !== p.group) || (period.value && period.value !== p.period)) return false;
+    if (grouping.value && !grouping.value.matches.has(s)) return false;
     const key = mode.value;
     if (isMetric(key) && (low.value || high.value)) {
       const n = properties[s][key];
@@ -72,10 +75,10 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   const result = computed(() => matches.value.find(s => [s.toLowerCase(), elements[s].name.toLowerCase(),
     String(elements[s].number)].includes(query.value)) ?? matches.value[0]);
   const note = computed(() => axisNote(group.value, period.value));
-  const filtered = computed(() => Boolean(query.value || category.value || group.value || period.value || low.value || high.value));
+  const filtered = computed(() => Boolean(query.value || category.value || group.value || period.value || low.value || high.value || grouping.value));
 
   function clear() {
-    search.value = category.value = low.value = high.value = '';
+    search.value = category.value = low.value = high.value = groupingId.value = '';
     group.value = period.value = 0;
   }
 
@@ -118,6 +121,17 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
         category.value = low.value = high.value = '';
         showKey.value = true;
       } }, modes.map(m => h('option', { value: m }, title(m)))),
+      h('select', {
+        'aria-label': 'Common groupings', title: 'Highlight a common grouping', value: groupingId.value,
+        onChange: (event: Event) => {
+          if (!(event.target instanceof HTMLSelectElement)) return;
+          const id = event.target.value;
+          if (id && !findGrouping(id)) return;
+          groupingId.value = id;
+        },
+      }, [h('option', { value: '' }, 'All groupings'),
+        ...groupingSections.map(section => h('optgroup', { label: section.title },
+          section.choices.map(choice => h('option', { value: choice.id }, choice.title))))]),
       button('Legend', () => { showKey.value = !showKey.value; }, showKey.value),
       button('Compare', () => {
         compare.value = !compare.value;
@@ -151,7 +165,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   }
 
   function panel() {
-    if (!showKey.value && !selected.value.length && !compare.value) return null;
+    if (!showKey.value && !selected.value.length && !compare.value && !grouping.value) return null;
     return h('aside', {
       onVnodeUnmounted: () => { panelAtStart.value = false; },
       ref: panelElement, class: ['pt-panel', panelAtStart.value && 'pt-panel-start', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
@@ -161,7 +175,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
       },
     }, [
       h('div', { class: 'pt-heading' }, [
-        h('strong', compare.value ? 'Compare elements' : selected.value.length ? 'Element details' : 'Legend'),
+        h('strong', compare.value ? 'Compare elements' : selected.value.length ? 'Element details' : grouping.value ? 'Grouping' : 'Legend'),
         selected.value.length ? h('button', {
           type: 'button', class: 'quiet-button pt-detail-toggle', 'aria-expanded': expanded.value,
           'aria-label': expanded.value ? 'Restore details' : 'Expand details',
@@ -173,12 +187,14 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
           search.value = '';
           selected.value = [];
           compare.value = showKey.value = false;
+          groupingId.value = '';
         }),
       ]),
       revealSection(() => showKey.value && !expanded.value ? h('div', [
         note.value ? h('p', note.value) : null,
         legend(),
       ]) : null),
+      revealSection(() => grouping.value && !expanded.value ? groupingReference(grouping.value) : null),
       revealSection(() => selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
         details(selected.value, compare.value, s => choose(s))) : null),
     ]);
@@ -187,7 +203,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   function footer() {
     return [
       h('span', { class: 'viewer-summary', role: 'status' }, filtered.value
-        ? [matches.value.length === 1 ? '1 match' : matches.value.length + ' matches', category.value, group.value && 'Group ' + group.value,
+        ? [matches.value.length === 1 ? '1 match' : matches.value.length + ' matches', grouping.value?.title, category.value, group.value && 'Group ' + group.value,
           period.value && 'Period ' + period.value, result.value && 'First result: ' + elements[result.value].name].filter(Boolean).join(' · ')
         : compare.value ? 'Choose two elements. Select another to replace the second.'
           : 'Select an element for details · Select a group or period number to highlight it'),

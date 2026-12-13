@@ -2,6 +2,7 @@ import { h } from 'vue';
 import { elements, type ElementSymbol } from './elements.ts';
 import { label, metricKeys, metrics, positions } from './properties.ts';
 import { properties } from './reference.ts';
+import { exampleIons } from './ions.ts';
 
 function shellModel(symbol: ElementSymbol) {
   const { number, shells, name } = elements[symbol];
@@ -28,15 +29,6 @@ function shellModel(symbol: ElementSymbol) {
   ]);
 }
 
-// Familiar monatomic ions for introductory examples, not a list of oxidation states.
-const ions: Partial<Record<ElementSymbol, string>> = {
-  H: 'H⁺, H⁻', Li: 'Li⁺', Na: 'Na⁺', K: 'K⁺', Rb: 'Rb⁺', Cs: 'Cs⁺',
-  Be: 'Be²⁺', Mg: 'Mg²⁺', Ca: 'Ca²⁺', Sr: 'Sr²⁺', Ba: 'Ba²⁺', Al: 'Al³⁺',
-  Fe: 'Fe²⁺, Fe³⁺', Co: 'Co²⁺', Ni: 'Ni²⁺', Cu: 'Cu⁺, Cu²⁺', Zn: 'Zn²⁺', Ag: 'Ag⁺',
-  Pb: 'Pb²⁺', Sn: 'Sn²⁺, Sn⁴⁺', Cd: 'Cd²⁺', Mn: 'Mn²⁺', Cr: 'Cr³⁺',
-  N: 'N³⁻', P: 'P³⁻', O: 'O²⁻', S: 'S²⁻', Se: 'Se²⁻', F: 'F⁻', Cl: 'Cl⁻', Br: 'Br⁻', I: 'I⁻',
-};
-
 type Fact = [string, (s: ElementSymbol) => string | number, string?];
 const facts: Fact[] = [
   ['Atomic number', s => elements[s].number],
@@ -52,7 +44,7 @@ const facts: Fact[] = [
   ['Electrons (neutral)', s => elements[s].number],
   ['Electrons by shell', s => elements[s].shells.join(' · ')],
   ['Outer shell', s => label(s, 'outer'), 'These are the valence electrons in main-group elements. Inner electrons can also participate in bonding for transition metals.'],
-  ['Example ions', s => ions[s] ?? '—', 'Losing electrons gives a positive charge. Gaining electrons gives a negative charge. A dash means no example is listed here.'],
+  ['Example ions', exampleIons, 'Losing electrons gives a positive charge. Gaining electrons gives a negative charge. A dash means no example is listed here.'],
   ['Configuration', s => properties[s].configuration],
   ['Stability', s => label(s, 'stability')],
   ...metricKeys.map((key): Fact => {
