@@ -226,5 +226,18 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
 // Derive canonical paths once for both the browser and static page generation.
 export const featureDefinitions: readonly FeatureDefinition[] = featureEntries.map((feature): FeatureDefinition => ({
   ...feature,
-  path: feature.homeFolder ? `${homeFolderPath(feature.homeFolder)}${feature.id}/` : `/${feature.id}/`,
+  path: feature.id === 'knowledge-check' ? '/review/'
+    : feature.homeFolder ? `${homeFolderPath(feature.homeFolder)}${feature.id}/` : `/${feature.id}/`,
 }));
+
+// Legacy public URLs are independent of stable feature and workspace identifiers.
+export const legacyFeatureRoutes: Readonly<Record<string, string>> = {
+  '/study-guide/': '/guide/',
+  '/knowledge-check/': '/review/',
+  '/knowledge-set/': '/review/',
+};
+
+export function canonicalFeatureRoute(path: string): string {
+  const withSlash = path.endsWith('/') ? path : path + '/';
+  return Object.hasOwn(legacyFeatureRoutes, withSlash) ? legacyFeatureRoutes[withSlash] : path;
+}

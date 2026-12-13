@@ -1,4 +1,4 @@
-import { featureDefinitions, homeFolderDefinitions, homeFolderPath } from '../src/features/feature-definitions.ts';
+import { featureDefinitions, homeFolderDefinitions, homeFolderPath, canonicalFeatureRoute } from '../src/features/feature-definitions.ts';
 import type { SiteConfig } from './site-config.mts';
 import { appConfig } from '../src/app/app-config.ts';
 
@@ -13,7 +13,7 @@ function absoluteUrl(path: string, baseUrl: URL | null) {
 }
 
 function pageMetadata(route: string, baseUrl: URL | null) {
-  const canonicalRoute = route === '/study-guide/' ? '/guide/' : route;
+  const canonicalRoute = canonicalFeatureRoute(route);
   const feature = featureDefinitions.find((candidate) => candidate.path === canonicalRoute);
   const folder = homeFolderDefinitions.find(candidate => homeFolderPath(candidate.id) === canonicalRoute);
   const overrides = feature?.metadata ?? {};
@@ -134,4 +134,25 @@ export function notFoundPage(basePath: string) {
   return `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>Page not found</title><main><h1>Page not found</h1><a href="${escapeHtml(basePath)}">Return to ${escapeHtml(appConfig.name)}</a></main></html>\n`;
+}
+
+/** Static hosts cannot emit arbitrary HTTP redirects. Generate a redirect-only
+ * document rather than loading the application at the old address. */
+export function redirectPage(route: string, { basePath, baseUrl }: Pick<SiteConfig, 'basePath' | 'baseUrl'>) {
+  const target = basePath + route.slice(1);
+  const canonical = absoluteUrl(route, baseUrl) ?? target;
+  const scriptTarget = JSON.stringify(target).replace(/</g, '\\u003c');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page moved · ${escapeHtml(appConfig.name)}</title>
+<link rel="canonical" href="${escapeHtml(canonical)}">
+<script>window.location.replace(${scriptTarget} + window.location.search + window.location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=${escapeHtml(target)}"></noscript>
+</head>
+<body><main><h1>Page moved</h1><p><a href="${escapeHtml(target)}">Continue to the new page</a>.</p></main></body>
+</html>
+`;
 }

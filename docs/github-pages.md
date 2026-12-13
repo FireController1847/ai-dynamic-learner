@@ -6,7 +6,7 @@ Dynamic Learner publishes the normal webpack production build; there is no deplo
 
 `webpack.config.mts` creates Home, feature-route HTML, `404.html`, copied assets/licenses, and hashed JS/CSS bundles. `build/site-config.mts` owns base-path/site URL validation; `build/page-metadata.mts` owns canonical/social/structured metadata.
 
-The HTML `<base>` and webpack `publicPath` must resolve to the same Pages root. Navigation uses `document.baseURI`, so direct route loads and in-app navigation work under the repository subpath.
+The HTML `<base>` and webpack `publicPath` must resolve to the same Pages root. Navigation uses `document.baseURI`, so direct route loads and in-app navigation work under the repository subpath. Legacy feature routes are declared in `src/features/feature-definitions.ts`; the build generates redirect-only HTML pages that replace the browser location before the application loads. The redirects preserve query strings and fragments when JavaScript is enabled, with a fallback link and refresh for non-JavaScript visitors. The local development server responds to legacy GET and HEAD requests with HTTP 308 redirects.
 
 ## Automatic verification
 

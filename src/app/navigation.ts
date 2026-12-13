@@ -1,22 +1,23 @@
 import { onUnmounted, ref } from 'vue';
 import { requestLeave } from '../core/leave-guards.ts';
 import { isRecord } from '../core/validation.ts';
+import { canonicalFeatureRoute } from '../features/feature-definitions.ts';
 
 // The generated HTML supplies the site root, including a Pages repository prefix.
 const basePath = new URL(document.baseURI).pathname;
 export function pageHref(path: string): string {
-  return `${basePath}${path.slice(1)}`;
+  return `${basePath}${canonicalFeatureRoute(path).slice(1)}`;
 }
 
 function localPath() {
   const pathname = window.location.pathname;
   const path = pathname.startsWith(basePath) ? `/${pathname.slice(basePath.length)}` : pathname;
-  if (path === '/study-guide/' || path === '/study-guide') {
-    // Preserve existing bookmarks but expose only the new Guide route.
-    window.history.replaceState(window.history.state, '', pageHref('/guide/') + window.location.search + window.location.hash);
-    return '/guide/';
+  const canonical = canonicalFeatureRoute(path);
+  if (canonical !== path) {
+    // Replace legacy bookmarks without adding an extra history entry.
+    window.history.replaceState(window.history.state, '', pageHref(canonical) + window.location.search + window.location.hash);
   }
-  return path;
+  return canonical;
 }
 
 export function useNavigation(onNavigate: () => void) {
@@ -46,12 +47,12 @@ export function useNavigation(onNavigate: () => void) {
       return;
     }
     position = nextPosition ?? position;
-    currentHref = window.location.href;
     syncLocation();
   }
 
   function syncLocation() {
     currentPath.value = localPath();
+    currentHref = window.location.href;
     onNavigate();
   }
 
@@ -61,13 +62,13 @@ export function useNavigation(onNavigate: () => void) {
         event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
-    const href = pageHref(path);
-    if (currentPath.value !== path && !requestLeave()) return;
+    const canonical = canonicalFeatureRoute(path);
+    const href = pageHref(canonical);
+    if (currentPath.value !== canonical && !requestLeave()) return;
     if (window.location.pathname !== href || window.location.search || window.location.hash) {
       position += 1;
       writePosition(false, href);
     }
-    currentHref = window.location.href;
     syncLocation();
   }
 
