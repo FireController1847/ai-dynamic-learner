@@ -193,6 +193,10 @@ Generated-session snapshots now optionally include validated `instances` keyed b
 Review AI import optionally accepts solver packages without a fixed count limit in a top-level `solvers` array, resolving id/version references into embedded packages atomically before creating a set. Missing, duplicate, conflicting, or malformed packages are rejected; valid unused packages produce a warning and are omitted. The Parameterized mix weight defaults to 0%; prior percentage defaults stay unchanged.
 
 
+## Periodic Table practice
+
+Learn and Test share browser-local preferences and per-element first-try totals in `dynamic-learner.ui.periodic-table.practice.v1`. Save & exit stores one Learn or untimed Test round in `dynamic-learner.ui.periodic-table.paused.v1`, including the selected fields, answer order, choices, responses, hints, and current position. Resume validates those fields and consumes the snapshot. Timed tests use a fixed deadline and cannot be paused. These browser-local records are shared on this browser profile and excluded from workspace backups and sync.
+
 ## Paused Review sessions
 
 Study and untimed Quiz can explicitly pause and resume on the same browser. The existing bounded `dynamic-learner.review.generated-session.v1:<setId>:<mode>` snapshot format adds an optional `paused` flag. For ordinary (non-parameterized) question sets, snapshot validation permits saved templates **only** when `paused: true`; historical automatically saved parameterized sessions remain compatible. Snapshots retain ordered templates, selected answers, checked feedback/attempts, hints/reveals, session settings, and Study counters. Resume consumes ordinary paused snapshots so the mode picker doesn't falsely report them as paused while live. Test never offers Pause; builder edits invalidate previous Study/Quiz pauses to prevent stale questions from reappearing. Pause data is browser-local transient session state, not part of workspace backups.

@@ -1,7 +1,8 @@
-import { computed, h, ref } from 'vue';
+import { computed, h, nextTick, onBeforeUnmount, ref } from 'vue';
 import { elements, type ElementSymbol } from './elements.ts';
 import { axisNote, explanation, isMetric, label, makeScale, metrics, missingColor, modes, positions, symbols, title, type Mode } from './properties.ts';
 import { properties } from './reference.ts';
+import { Icon } from '../../components/icon.ts';
 import { details } from './details.ts';
 
 function button(text: string, run: () => void, pressed?: boolean) {
@@ -13,6 +14,36 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   const group = ref(0), period = ref(0), category = ref('');
   const search = ref(''), low = ref(''), high = ref('');
   const selected = ref<ElementSymbol[]>([]);
+  const expanded = ref(false);
+  const panelElement = ref<HTMLElement | null>(null);
+  let pending: number | undefined;
+  let pendingSymbol: ElementSymbol | undefined;
+  function cancelClick() {
+    window.clearTimeout(pending);
+    pendingSymbol = undefined;
+  }
+  onBeforeUnmount(cancelClick);
+
+  function expand(s: ElementSymbol) {
+    cancelClick();
+    choose(s, false);
+    expanded.value = true;
+    void nextTick(() => {
+      panelElement.value?.scrollTo(0, 0);
+      panelElement.value?.querySelector('button')?.focus();
+    });
+  }
+
+  // Opening the sidebar changes the grid width. Keep the second click over the same tile.
+  function click(s: ElementSymbol, event: MouseEvent) {
+    if (pendingSymbol === s && event.detail > 1) { expand(s); return; }
+    if (pendingSymbol) choose(pendingSymbol);
+    cancelClick();
+    if (!event.detail) { choose(s); return; }
+    pendingSymbol = s;
+    pending = window.setTimeout(() => { cancelClick(); choose(s); }, 270);
+  }
+
   const compare = ref(false), showKey = ref(false);
   const scale = computed(() => makeScale(mode.value));
   const query = computed(() => search.value.toLowerCase().trim().replaceAll(' ', ''));
@@ -46,7 +77,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     if (list.includes(s)) {
       if (toggle) {
         selected.value = list.filter(item => item !== s);
-        if (!selected.value.length) search.value = '';
+        if (!selected.value.length) { search.value = ''; expanded.value = false; }
       }
     } else selected.value = compare.value && list.length ? [list[0], s] : [s];
   }
@@ -114,18 +145,32 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
 
   function panel() {
     if (!showKey.value && !selected.value.length && !compare.value) return null;
-    return h('aside', { class: ['pt-panel', compare.value && 'pt-compare'], 'aria-label': 'Table information' }, [
+    return h('aside', {
+      ref: panelElement, class: ['pt-panel', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
+      'aria-label': 'Table information',
+      onKeydown: (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && expanded.value) { event.stopPropagation(); expanded.value = false; }
+      },
+    }, [
       h('div', { class: 'pt-heading' }, [
         h('strong', compare.value ? 'Compare elements' : selected.value.length ? 'Element details' : 'Legend'),
+        selected.value.length ? h('button', {
+          type: 'button', class: 'quiet-button pt-detail-toggle', 'aria-expanded': expanded.value,
+          'aria-label': expanded.value ? 'Restore details' : 'Expand details',
+          title: expanded.value ? 'Restore details' : 'Expand details',
+          onClick: () => { expanded.value = !expanded.value; panelElement.value?.scrollTo(0, 0); },
+        }, [h(Icon, { name: expanded.value ? 'close-fullscreen' : 'open-in-full' })]) : null,
         button('Close', () => {
+          expanded.value = false;
           search.value = '';
           selected.value = [];
           compare.value = showKey.value = false;
         }),
       ]),
-      note.value && showKey.value ? h('p', note.value) : null,
-      showKey.value ? legend() : null,
-      selected.value.length || compare.value ? details(selected.value, compare.value, s => choose(s)) : null,
+      note.value && showKey.value && !expanded.value ? h('p', note.value) : null,
+      showKey.value && !expanded.value ? legend() : null,
+      selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
+        details(selected.value, compare.value, s => choose(s))) : null,
     ]);
   }
 
@@ -144,7 +189,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     mode: mode.value, group: group.value, period: period.value, selected: selected.value,
     matches: new Set(matches.value), color: scale.value.color,
   }));
-  return { display, controls, panel, footer, choose, axis };
+  return { display, controls, panel, footer, choose, axis, click, expand, expanded, cancelClick };
 }
 
 export type Display = ReturnType<typeof useExplorer>['display']['value'];

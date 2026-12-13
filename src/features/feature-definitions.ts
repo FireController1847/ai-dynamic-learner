@@ -94,9 +94,9 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   },
   {
     id: 'periodic-table', label: 'Periodic Table', icon: 'periodic-table',
-    group: 'tools', homeFolder: 'chemistry', version: '0.7.0',
+    group: 'tools', homeFolder: 'chemistry', version: '0.8.0',
     image: 'assets/app-icons/periodic-table.png',
-    description: 'Explore periodic trends, inspect electron shells, and compare elements.',
+    description: 'Explore trends, compare elements, and fill in a periodic table to learn or test yourself.',
   },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',

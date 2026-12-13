@@ -242,3 +242,36 @@
     border-left: 1px solid var(--border-color);
   }
 }
+
+.pt-detail-toggle { margin-left: auto; }
+.pt-detail-body > details { margin-top: 10px; }
+.pt-workspace .pt-panel.pt-wide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding-inline: clamp(10px, 3cqi, 36px);
+  background: var(--page-background);
+  border: 1px solid var(--border-color);
+}
+.pt-wide .pt-detail-body {
+  max-width: 1150px;
+  margin-inline: auto;
+  padding-block: 10px;
+}
+.pt-wide .pt-models { font-size: 18px; line-height: 1.4; }
+.pt-wide .pt-atom { width: min(100%, 300px); }
+.pt-wide .pt-facts { font-size: 14px; }
+.pt-wide .pt-facts th, .pt-wide .pt-facts td { padding: 8px; }
+.pt-wide .pt-note { text-align: center; }
+@container pt (min-width: 700px) {
+  .pt-wide .pt-detail-body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 10px 28px;
+    align-items: start;
+  }
+  .pt-wide .pt-facts { grid-column: 2; grid-row: 1 / span 4; }
+  .pt-wide .pt-models { flex-wrap: wrap; }
+  .pt-wide .pt-models > div { min-width: 148px; }
+}

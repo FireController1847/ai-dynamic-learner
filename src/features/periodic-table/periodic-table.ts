@@ -5,23 +5,26 @@ import { useExplorer, type Display } from './explorer.ts';
 import { label, title } from './properties.ts';
 import { periods, series, type Position } from './layout.ts';
 import './periodic-table.css';
+import { usePractice, type Practice } from './practice.ts';
+import { practiceCell, practiceFooter, practicePanel } from './practice-view.ts';
 
-function cell(symbol: Position, display: Display, select: (symbol: Symbol) => void) {
+function cell(symbol: Position, display: Display, select: (symbol: Symbol, event: MouseEvent) => void, expand: (symbol: Symbol) => void, practice?: Practice) {
   if (typeof symbol === 'number') return h('td', { colspan: symbol });
   // Group 3 connects periods 6 and 7 to the two inset rows below.
   if (symbol === 'series') return h('td', { class: 'periodic-series', rowspan: 4 }, [
-    h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
-    h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+    practice?.running.value ? null : h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
+    h('svg', { class: practice && !practice.options.value.colors ? 'pt-muted-bands' : undefined, viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
       h('polygon', { points: '0,0 100,52 100,75 0,23', fill: 'var(--lanthanide)' }),
       h('polygon', { points: '0,25 100,77 100,100 0,48', fill: 'var(--actinide)' }),
     ]),
   ]);
 
+  if (practice) return practiceCell(practice, symbol);
   const { number, name, weight, shells } = elements[symbol];
   return h('td', [h('button', {
     type: 'button', class: ['periodic-tile', !display.matches.has(symbol) && 'pt-dim'],
     'data-name': name, 'data-symbol': symbol, style: { backgroundColor: display.color(symbol) },
-    'aria-pressed': display.selected.includes(symbol), onClick: () => select(symbol),
+    'aria-pressed': display.selected.includes(symbol), onClick: (event: MouseEvent) => select(symbol, event), onDblclick: () => expand(symbol),
   }, [
     h('span', { class: 'periodic-values' }, [
       h('span', { title: 'Atomic number' }, [
@@ -39,8 +42,8 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol) => vo
 
 const ElementGrid = defineComponent({
   name: 'ElementGrid',
-  props: { display: { type: Object as PropType<Display>, required: true } },
-  emits: { axis: (_kind: 'period' | 'group', _index: number) => true, select: (_symbol: Symbol) => true },
+  props: { practice: Object as PropType<Practice>, display: { type: Object as PropType<Display>, required: true } },
+  emits: { axis: (_kind: 'period' | 'group', _index: number) => true, select: (_symbol: Symbol, _event: MouseEvent) => true, expand: (_symbol: Symbol) => true },
   setup(props, { emit }) {
     const grid = ref<HTMLTableElement | null>(null);
     let names: ResizeObserver | undefined;
@@ -57,8 +60,10 @@ const ElementGrid = defineComponent({
     });
     onBeforeUnmount(() => names?.disconnect());
 
-    const renderCell = (symbol: Position) => cell(symbol, props.display, value => emit('select', value));
+    const renderCell = (symbol: Position) => cell(symbol, props.display,
+      (value, event) => emit('select', value, event), value => emit('expand', value), props.practice);
     function axisButton(kind: 'group' | 'period', index: number) {
+      if (props.practice) return String(index);
       return h('button', { type: 'button', class: 'pt-axis', 'aria-label': 'Highlight ' + kind + ' ' + index,
         'aria-pressed': props.display[kind] === index, onClick: () => emit('axis', kind, index) }, index);
     }
@@ -72,8 +77,9 @@ const ElementGrid = defineComponent({
           h('th', { scope: 'row' }, [axisButton('period', index + 1)]),
           ...row.map(renderCell),
         ])),
-        ...Object.entries(series).map(([name, row]) => h('tr', { class: 'periodic-series-row' }, [
-          h('th', { scope: 'row', colspan: 3 }, name),
+        ...Object.entries(series).map(([name, row], index) => h('tr', { class: 'periodic-series-row' }, [
+          h('th', { scope: 'row', colspan: 3 },
+            props.practice?.running.value && props.practice.options.value.fields.includes('family') ? 'Period ' + (index + 6) : name),
           ...row.map(renderCell),
         ])),
       ]),
@@ -99,6 +105,13 @@ export const PeriodicTable = defineComponent({
         };
       });
     });
+    const practice = usePractice(index => {
+      const target = sheet.value?.querySelector<HTMLElement>(`[data-slot="${index}"]`);
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      if (target instanceof HTMLInputElement) target.select();
+      if (!target.matches(':focus-visible')) reveal(target);
+    });
     let suppressClick = false;
 
     function positionTable(fitZoom: boolean) {
@@ -119,9 +132,11 @@ export const PeriodicTable = defineComponent({
     }
 
     function openMenu(target: Element, x: number, y: number) {
-      const tile = target.closest<HTMLButtonElement>('.periodic-tile');
+      const tile = practice.mode.value === 'Explore' ? target.closest<HTMLButtonElement>('.periodic-tile') : null;
       const actions = viewer.viewActions('table');
       if (tile) {
+        const symbol = explorer.display.value.selected.find(s => s === tile.dataset.symbol);
+        if (symbol) actions.unshift({ label: 'Expand details', run: () => explorer.expand(symbol) });
         const pressed = tile.getAttribute('aria-pressed') === 'true';
         actions.unshift({ label: (pressed ? 'Deselect ' : 'Select ') + tile.dataset.name, run: () => tile.click() });
       }
@@ -129,8 +144,11 @@ export const PeriodicTable = defineComponent({
     }
 
     function revealFocus(event: FocusEvent) {
-      if (!(event.target instanceof HTMLButtonElement) || !event.target.matches(':focus-visible')) return;
-      const tile = event.target.getBoundingClientRect();
+      if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) reveal(event.target);
+    }
+
+    function reveal(target: HTMLElement) {
+      const tile = (target.closest('.periodic-tile') ?? target).getBoundingClientRect();
       const area = canvas.value?.getBoundingClientRect();
       if (!tile || !area) return;
       const dx = Math.min(0, tile.left - area.left) + Math.max(0, tile.right - area.right);
@@ -139,7 +157,7 @@ export const PeriodicTable = defineComponent({
     }
 
     function keydown(event: KeyboardEvent) {
-      if (!(event.target instanceof Element)) return;
+      if (!(event.target instanceof Element) || event.target instanceof HTMLInputElement) return;
       if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
         event.preventDefault();
         const rect = event.target.getBoundingClientRect();
@@ -161,6 +179,7 @@ export const PeriodicTable = defineComponent({
     function pointerDown(event: PointerEvent) {
       if (event.button !== 0 || !event.isPrimary || !canvas.value) return;
       suppressClick = false;
+      if (event.target instanceof HTMLInputElement) return;
       const tile = event.target instanceof Element ? event.target.closest('button') : null;
       viewer.beginDrag(event, tile ?? canvas.value);
     }
@@ -172,10 +191,11 @@ export const PeriodicTable = defineComponent({
 
     function renderCanvas() {
       return h('div', {
-        ref: canvas, role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
+        ref: canvas, inert: practice.mode.value === 'Explore' && explorer.expanded.value, role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
         class: ['viewer-canvas', 'periodic-table', viewer.dragging.value && 'viewer-dragging'],
         onWheel: wheel, onKeydown: keydown, onFocusin: revealFocus,
         onContextmenu: (event: MouseEvent) => {
+          if (event.target instanceof HTMLInputElement) return;
           event.preventDefault();
           if (event.target instanceof Element) openMenu(event.target, event.clientX, event.clientY);
         },
@@ -192,13 +212,24 @@ export const PeriodicTable = defineComponent({
         h('div', { ref: sheet, class: 'periodic-sheet', style: {
           transform: `translate(-50%, -50%) scale(${zoom.value / 100}) translate(${-center.value.x}px, ${-center.value.y}px)`,
         } }, [h(ElementGrid, {
-          display: explorer.display.value, onSelect: (s: Symbol) => explorer.choose(s), onAxis: explorer.axis,
+          key: practice.mode.value + practice.phase.value, practice: practice.mode.value === 'Explore' ? undefined : practice,
+          display: explorer.display.value, onSelect: explorer.click, onExpand: explorer.expand, onAxis: explorer.axis,
         })]),
       ]);
     }
 
-    return () => viewer.frame('118 elements', explorer.controls(), h('div', {
-      class: 'pt-workspace',
-    }, [renderCanvas(), explorer.panel()]), explorer.footer());
+    return () => {
+      const explore = practice.mode.value === 'Explore';
+      const modes = h('div', { class: 'pt-modes', role: 'group', 'aria-label': 'Table mode' },
+        (['Explore', 'Learn', 'Test'] as const).map(mode => viewer.button(mode, () => {
+          if (practice.mode.value === mode) return;
+          explorer.cancelClick();
+          explorer.expanded.value = false;
+          practice.configure(mode);
+        }, { 'aria-pressed': practice.mode.value === mode })));
+      return viewer.frame('118 elements', [modes, ...(explore && !explorer.expanded.value ? explorer.controls() : [])],
+        h('div', { class: 'pt-workspace' }, [renderCanvas(), explore ? explorer.panel() : practicePanel(practice)]),
+        explore ? explorer.footer() : practiceFooter(practice));
+    };
   },
 });
