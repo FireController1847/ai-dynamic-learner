@@ -2,10 +2,10 @@ import { computed, h, ref } from 'vue';
 import type { ElementSymbol } from './elements.ts';
 
 export const palette = {
-  red: '#ef939a', orange: '#f8b47b', yellow: '#f9df76',
-  lime: '#c5df82', green: '#89d59f', teal: '#7bd6c2',
-  cyan: '#82d6ee', blue: '#8bbaf3', indigo: '#a6a3ed',
-  violet: '#c7a1eb', pink: '#eda1cd', gray: '#b8c5d6',
+  red: '#f7a6aa', orange: '#ffc18e', yellow: '#fff09c',
+  lime: '#cde99b', green: '#9ee2b4', teal: '#9de9dc',
+  cyan: '#a3e5f7', blue: '#a8c8fa', indigo: '#b8b5f5',
+  violet: '#d7b8f3', pink: '#f4b6db', gray: '#cbd5e1',
 } as const;
 type PaintColor = string;
 type Painting = Partial<Record<ElementSymbol, PaintColor>>;

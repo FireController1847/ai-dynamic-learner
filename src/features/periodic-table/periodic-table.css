@@ -204,7 +204,7 @@
   border-radius: 2px;
   border: 1px solid #15254055;
 }
-.pt-ramp i { flex: 1; background: linear-gradient(to right, hsl(210 85% 71%), hsl(162.5 85% 71%), hsl(115 85% 71%), hsl(67.5 85% 71%), hsl(20 85% 71%)); }
+.pt-ramp i { flex: 1; background: linear-gradient(to right, hsl(210 76% 81%), hsl(162.5 76% 81%), hsl(115 76% 81%), hsl(67.5 76% 81%), hsl(20 76% 81%)); }
 .pt-ramp, .pt-note { font-size: 12px; color: var(--text-secondary); }
 .pt-range, .pt-ramp { margin-block: 8px; }
 .pt-dim:not(:hover):not(:focus-visible):not([aria-pressed='true']) { opacity: 0.24; }

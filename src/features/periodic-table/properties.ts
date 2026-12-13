@@ -6,9 +6,9 @@ export const symbols = Object.keys(elements) as ElementSymbol[];
 export const positions = new Map(symbols.map(s => [s, location(s)]));
 
 export const familyColors = {
-  'Alkali Metal': '#f5a0a6', 'Alkaline Earth Metal': '#b9adf2', 'Transition Metal': '#91c5f3',
-  'Post-Transition Metal': '#95dca2', Metalloid: '#cbdc87', Nonmetal: '#f9e784', Halogen: '#eeaedc',
-  'Noble Gas': '#f8c08a', Lanthanide: '#84dce9', Actinide: '#8ed9c5',
+  'Alkali Metal': '#f9c1c6', 'Alkaline Earth Metal': '#d3c6f5', 'Transition Metal': '#b9d7f5',
+  'Post-Transition Metal': '#b9e8b0', Metalloid: '#e1ebac', Nonmetal: '#fff0af', Halogen: '#f3d1e8',
+  'Noble Gas': '#ffdfba', Lanthanide: '#b5e9f1', Actinide: '#b4e9d9',
 };
 
 export const metrics = {
@@ -58,7 +58,7 @@ export function label(s: ElementSymbol, mode: Mode): string {
 }
 
 export const missingColor = '#dfe3e9';
-const palette = ['#91c5f3', '#f8b97d', '#95dca2', '#eea6cf', '#b9adf2', '#f9e784', '#7cdedb', '#d9af91', '#c7d986'];
+const palette = ['#b9d7f5', '#ffdbb4', '#b8e8c4', '#f5c6dd', '#d3c6f5', '#fff0a8', '#b4e8e6', '#e7cdb7', '#d6e5a4'];
 
 export function makeScale(mode: Mode) {
   if (!isMetric(mode)) {
@@ -73,7 +73,7 @@ export function makeScale(mode: Mode) {
     const value = properties[s][mode];
     if (value === null) return missingColor;
     const t = (value - min) / (max - min);
-    return `hsl(${210 - 190 * t} 85% 71%)`;
+    return `hsl(${210 - 190 * t} 76% 81%)`;
   };
   return { min, max, color, missing: values.length < symbols.length };
 }
