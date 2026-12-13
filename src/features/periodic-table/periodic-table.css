@@ -399,6 +399,8 @@
 .pt-ion-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 .pt-ion-table th, .pt-ion-table td { padding: 5px 3px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: top; }
 .pt-ion-table th { background: var(--surface-subtle); }
+.pt-ion-table .pt-ion-formula { font-size: 17px; line-height: 1.35; color: var(--text-color); vertical-align: middle; }
+.pt-ion-formula strong { font-weight: 700; }
 .pt-ion-table :is(th, td):nth-child(2), .pt-ion-table :is(th, td):last-child { white-space: nowrap; }
 .pt-grouping-reference a { color: var(--brand-text); }
 @media (prefers-reduced-motion: no-preference) {

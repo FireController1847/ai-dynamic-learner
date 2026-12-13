@@ -52,7 +52,7 @@ export function groupingReference(group: Grouping) {
     h('table', { class: 'pt-ion-table', 'aria-label': group.title }, [
       h('thead', [h('tr', ['Name', 'Symbol/formula', 'Charge'].map(text => h('th', { scope: 'col' }, text)))]),
       h('tbody', group.ions.map(ion => h('tr', { key: ion.formula }, [
-        h('td', ion.name), h('td', ion.formula), h('td', chargeLabel(ion.charge)),
+        h('td', ion.name), h('td', { class: 'pt-ion-formula' }, [h('strong', ion.formula)]), h('td', chargeLabel(ion.charge)),
       ]))),
     ]),
     h('p', { class: 'pt-note' }, ['Reference: ', h('a', {
