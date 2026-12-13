@@ -1,3 +1,4 @@
+import { singletonFeatureIds, isSingletonFeature } from '../../features/singleton-models.ts';
 import type { Workspace } from '../workspace-format.ts';
 import { hydrateWorkspace, workspaceRows, WORKSPACE_RECORD_STORES } from './workspace-mapping.ts';
 import { dataPrimaryKey, type DataStoreName, type IndexedRow } from '../../core/data/indexeddb.ts';
@@ -9,12 +10,12 @@ import { dataPrimaryKey, type DataStoreName, type IndexedRow } from '../../core/
  */
 export const OWNED_FEATURES = [
   'notebook', 'todo-list', 'solve-it-grid', 'index-cards',
-  'word-search', 'crossword', 'guide', 'knowledge-check',
+  'word-search', 'crossword', 'guide', 'knowledge-check', ...singletonFeatureIds,
 ] as const;
 
 type FeatureName = typeof OWNED_FEATURES[number];
 const knownFeatures = new Set<string>(OWNED_FEATURES);
-const statApps = new Set<string>([...OWNED_FEATURES.filter(app => app !== 'solve-it-grid'), 'calculator']);
+const statApps = new Set<string>([...OWNED_FEATURES.filter(app => app !== 'solve-it-grid' && !isSingletonFeature(app)), 'calculator']);
 const featureStores: Partial<Record<DataStoreName, FeatureName>> = {
   notebookDocuments: 'notebook',
   todoLists: 'todo-list', todoSections: 'todo-list', todoTasks: 'todo-list',
@@ -26,7 +27,7 @@ const featureStores: Partial<Record<DataStoreName, FeatureName>> = {
   reviewSets: 'knowledge-check', reviewQuestions: 'knowledge-check',
 };
 const collectionScopes = new Set<string>([
-  ...OWNED_FEATURES, 'index-cards:cards', 'knowledge-check:questions',
+  ...OWNED_FEATURES.filter(app => !isSingletonFeature(app)), 'index-cards:cards', 'knowledge-check:questions',
   'todo-list:sections', 'todo-list:tasks', 'solve-it-grid:tasks',
 ]);
 
@@ -81,6 +82,7 @@ function project(raw: ReadonlyMap<DataStoreName, IndexedRow[]>, workspaceId: str
   const roots = rows.get('collections') ?? [];
   const nodes = rows.get('libraryNodes') ?? [];
   for (const app of OWNED_FEATURES) {
+    if (isSingletonFeature(app)) continue; // Singleton feature state has no library root.
     if (app === 'todo-list') {
       const hasLists = (rows.get('todoLists') ?? []).length > 0;
       if (!hasLists && !roots.some(row => row.app === app && row.parentId === '@root')) {

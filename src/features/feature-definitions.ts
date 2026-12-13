@@ -1,7 +1,7 @@
 // Shared by the browser registry and webpack build; keep this data browser-neutral.
 import type { PageMetadataOverrides } from '../core/metadata.ts';
 
-export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check';
+export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine';
 export type FeatureGroup = 'tools' | 'work' | 'study' | 'master';
 export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'tools', label: 'Tools' },
@@ -11,17 +11,22 @@ export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
 ];
 
 // Folders organize app routes and home cards, but have no app renderer or version.
+export type HomeFolderId = 'formal-languages';
+
 export interface HomeFolderDefinition {
-  id: string;
+  id: HomeFolderId;
+  image?: string;
   group: FeatureGroup;
   label: string;
   description: string;
 }
 
 // Register production folders here when they have applications to organize.
-export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [];
-
-export type HomeFolderId = typeof homeFolderDefinitions[number]['id'];
+export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
+  { id: 'formal-languages', group: 'tools', label: 'Formal Languages & Algorithms',
+    image: 'assets/app-icons/formal-languages.png',
+    description: 'Explore formal languages, computational models, and their algorithms.' },
+];
 
 export function homeFolderPath(id: string): `/${string}/` {
   return `/${id}/`;
@@ -42,6 +47,48 @@ export interface FeatureDefinition {
 }
 
 const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
+  {
+    id: 'regular-expression', label: 'Regular Expression', icon: 'regular-expression',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.3',
+    image: 'assets/app-icons/regular-expression.png',
+    description: 'Build formal regular expressions, explore their syntax, and test words for membership.',
+  },
+  {
+    id: 'finite-automata', label: 'Finite Automata', icon: 'finite-automata',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.0',
+    image: 'assets/app-icons/finite-automata.png',
+    description: 'Draw deterministic finite automata, inspect transitions, and trace words through states.',
+  },
+  {
+    id: 'transition-graph', label: 'Transition Graph', icon: 'transition-graph',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.0',
+    image: 'assets/app-icons/transition-graph.png',
+    description: 'Draw nondeterministic word-labeled graphs and explore accepting paths.',
+  },
+  {
+    id: 'context-free-grammar', label: 'Context-Free Grammar', icon: 'context-free-grammar',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.0',
+    image: 'assets/app-icons/context-free-grammar.png',
+    description: 'Write grammar productions, analyze symbols, and explore derivations and parse trees.',
+  },
+  {
+    id: 'pushdown-automata', label: 'Pushdown Automata', icon: 'pushdown-automata',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.0',
+    image: 'assets/app-icons/pushdown-automata.png',
+    description: 'Build deterministic, nondeterministic and two-stack pushdown machines and explore their execution.',
+  },
+  {
+    id: 'turing-machine', label: 'Turing Machine', icon: 'turing-machine',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.0',
+    image: 'assets/app-icons/turing-machine.png',
+    description: 'Explore deterministic Turing machines with a writable tape, explicit halts and execution traces.',
+  },
+  {
+    id: 'post-machine', label: 'Post Machine', icon: 'post-machine',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.0',
+    image: 'assets/app-icons/post-machine.png',
+    description: 'Build FIFO-store instruction machines and step through their execution.',
+  },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',
     group: 'tools',

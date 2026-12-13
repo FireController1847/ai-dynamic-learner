@@ -1,0 +1,25 @@
+## v1.1.0
+
+<small data-utc="2026-12-13T05:07:43Z">December 12, 2026 at 10:07 PM MST</small>
+
+- **Traversal:** Added shared playback, step seeking, navigable history and clearer current read/write/move display.
+- **Motion:** Animate traversed graph edges, active states, tape changes and head highlighting.
+- **Interface:** Removed duplicate validation and test instructions.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a91376fb1282676a494c502402f329b9f9c0b134">a91376f</a> — Polish all formal-language editors and unify animated traversal</li></ol>
+</details>
+
+## v1.0.0
+
+<small data-utc="2026-12-13T03:09:23Z">December 12, 2026 at 8:09 PM MST</small>
+
+- **Machines:** Build deterministic one-sided tape machines using read/write/move rules, with input alphabet exclusions and operation-shaped halts.
+- **Simulation:** Step through tape and head changes; distinguish acceptance, rejection, crashes, repeated configurations and resource limits.
+- **Workspace:** Eight examples including equal three-block languages, transition and paged trace tables, saved state and validated JSON import/export.
+
+<details>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/91ca40ed38d9640e2cffe881b6ab04f3c09ac50a">91ca40e</a> — Complete formal-language collection with PDA, Turing and Post machines</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/3b8424adf11c471fa3444c878fa90282b61f5d8b">3b8424a</a> — Align machine controls and live traces with reference layouts</li></ol>
+</details>

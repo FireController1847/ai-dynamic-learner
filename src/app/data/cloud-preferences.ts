@@ -1,3 +1,4 @@
+import { singletonFeatureIds, singletonIsEmpty } from '../../features/singleton-models.ts';
 import type { DataStoreName } from '../../core/data/indexeddb.ts';
 import { validateWorkspaceValue, type Workspace } from '../workspace-format.ts';
 
@@ -48,6 +49,10 @@ export function meaningfulCounts(value:unknown):Fields {
   return Object.fromEntries(Object.entries(value).filter(([key,count])=>key!=='views'&&typeof count==='number'&&count!==0));
 }
 export function cloudChangeEquals(store:DataStoreName, before:Fields|undefined, after:Fields|undefined):boolean {
+  if (store === 'featureState' && (!before || !after)) {
+    const row = before ?? after;
+    if (row && singletonIsEmpty(row.app, row)) return true;
+  }
   if(store==='statisticsMeta')return true;
   if(store==='statisticsApps'||store==='statisticsEntries')
     return JSON.stringify(ordered(meaningfulCounts(before?.counts)))===JSON.stringify(ordered(meaningfulCounts(after?.counts)));
@@ -66,7 +71,9 @@ export function activityRepresentation(workspace:Workspace):string {
     }));
     return Object.keys(counts).length||Object.keys(entries).length?[[app,{counts,entries}]]:[];
   }));
-  return JSON.stringify(ordered({features:copy.features,statistics:apps}));
+  const features: Record<string, unknown> = { ...copy.features };
+  for (const app of singletonFeatureIds) if (singletonIsEmpty(app, copy.features[app])) delete features[app];
+  return JSON.stringify(ordered({features,statistics:apps}));
 }
 export function cloudContentEquals(a:Workspace,b:Workspace):boolean {
   return activityRepresentation(a)===activityRepresentation(b);
@@ -79,7 +86,8 @@ export function preserveDevicePreferences(incoming: Workspace, local: Workspace)
   for (const app of Object.keys(copy.features) as (keyof Workspace['features'])[]) {
     const target = fields(copy.features[app]);
     const source = fields(local.features[app]);
-    const items = entries(copy.features[app].items);
+    const model = copy.features[app];
+    const items = 'items' in model ? entries(model.items) : [];
     for (const [key,value] of Object.entries(source)) {
       if (!localField(key)) continue;
       if (key.startsWith('lastSelected') && value !== null &&

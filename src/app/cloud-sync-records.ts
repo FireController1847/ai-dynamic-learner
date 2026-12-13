@@ -1,3 +1,4 @@
+import { singletonIsEmpty } from '../features/singleton-models.ts';
 import { accountApiRequest } from './auth-provider.ts';
 import { parseWorkspace } from './workspace-format.ts';
 import { activityRepresentation, cloudRecordValue, cloudWorkspace } from './data/cloud-preferences.ts';
@@ -34,7 +35,10 @@ export async function recordWorkspaceDigest(json: string): Promise<string> {
 }
 export async function legacyRecordDigest(json:string):Promise<string> { return indexDigest(indexOf(await encode(json,false))); }
 async function encode(json: string, projected = true): Promise<Map<string,WireRecord>> {
-  const rows = workspaceRows(LOGICAL_WORKSPACE,parseWorkspace(json));
+  // An untouched singleton must not change legacy record digests or require a
+  // new cloud record. Clearing the editor removes its authored cloud record.
+  const rows = workspaceRows(LOGICAL_WORKSPACE,parseWorkspace(json)).filter(row =>
+    !(row.store === 'featureState' && singletonIsEmpty(row.value.app, row.value)));
   const records = await Promise.all(rows.map(async row => {
     const parts = Array.isArray(row.key) ? row.key.slice(1) : [];
     const key = JSON.stringify([row.store,...parts]);

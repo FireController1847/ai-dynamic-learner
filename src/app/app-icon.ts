@@ -1,8 +1,8 @@
-import type { FeatureId } from '../features/feature-definitions.ts';
+import type { FeatureId, HomeFolderId } from '../features/feature-definitions.ts';
 
 import { defineComponent, h, type PropType } from 'vue';
 
-export type AppIconName = FeatureId | 'dynamic-learner';
+export type AppIconName = FeatureId | HomeFolderId | 'dynamic-learner';
 type AppIconFormat = 'webp' | 'png' | 'gif';
 
 function appIconUrl(name: AppIconName, format: AppIconFormat): string {

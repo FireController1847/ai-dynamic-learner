@@ -217,6 +217,7 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 .app-content { height: 100%; min-width: 0; overflow: auto; padding: var(--page-padding); }
 .app-content.app-content--home { overflow: hidden; }
 .app-content.app-content--workspace { display: flex; padding: 0; overflow: hidden; }
+.app-content.app-content--formal-language { display: flex; min-height: 0; overflow: hidden; }
 .workspace-tools { padding-top: 12px; border-top: 1px solid var(--border-color); }
 .workspace-tools-heading { margin: 0 0 8px 12px; color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .workspace-tools > .workspace-actions { flex-direction: column; gap: 4px; }

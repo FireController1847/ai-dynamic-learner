@@ -3,7 +3,7 @@ import { AccountApiError, accountApiRequest } from './auth-provider.ts';
 import { AUTO_SYNC_DELAY, automaticSyncAvailable, nextRemoteCheckAt, nextUploadAt,
   recordRemoteCheck, recordUploadAttempt, withSyncLock } from './cloud-sync-schedule.ts';
 import type { AccountSessionController } from './auth-session.ts';
-import { parseWorkspace } from './workspace-format.ts';
+import { parseWorkspace, hasWorkspaceContent } from './workspace-format.ts';
 import { learningContentEquals, meaningfulCounts } from './data/cloud-preferences.ts';
 import type { WorkspaceController } from './workspace.ts';
 import { clearRecordIndexes, downloadRecords, legacyRecordDigest, mergeDisjointRecords, recordActivityDigest, recordWorkspaceDigest, rememberRecordBase, uploadRecords } from './cloud-sync-records.ts';
@@ -78,7 +78,7 @@ function clearPending(accountId: string): void {
 function emptyLearningData(text: string): boolean {
   // Never replace a non-empty guest workspace or statistics with cloud data.
   const data = parseWorkspace(text);
-  if (Object.values(data.features).some(feature => feature.items.length > 0)) return false;
+  if (hasWorkspaceContent(data)) return false;
   return !Object.values(data.statistics?.apps??{}).some(app=>app&&(Object.keys(meaningfulCounts(app.counts)).length||Object.values(app.entries).some(entry=>Object.keys(meaningfulCounts(entry.counts)).length)));
 }
 function activityDigest(text:string,protocol=1):Promise<string> { return protocol===2?recordActivityDigest(text):digest(text,protocol); }

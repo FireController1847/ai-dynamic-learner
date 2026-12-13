@@ -1,5 +1,5 @@
 import { nextTick, onBeforeUnmount, ref } from 'vue';
-import { emptyWorkspace, parseWorkspace, validateWorkspaceValue, MAX_BACKUP_BYTES, type Workspace } from './workspace-format.ts';
+import { emptyWorkspace, hasWorkspaceContent, parseWorkspace, validateWorkspaceValue, MAX_BACKUP_BYTES, type Workspace } from './workspace-format.ts';
 import { downloadText } from '../core/file-download.ts';
 import { useBackupReminders } from './backup-reminders.ts';
 import type { IdentityDirectory } from '../core/data/local-identities.ts';
@@ -14,7 +14,7 @@ export type { Workspace } from './workspace-format.ts';
 export type WorkspaceController = ReturnType<typeof useWorkspace>;
 
 function populated(workspace: Workspace): boolean {
-  return Object.values(workspace.features).some(feature => feature.items.length > 0);
+  return hasWorkspaceContent(workspace);
 }
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

@@ -1,6 +1,7 @@
 import type { TipsHandle } from '../../packages/tips/src/index.ts';
 import '../styles/index.css';
 import { appConfig } from './app-config.ts';
+import { isSingletonFeature } from '../features/singleton-models.ts';
 import { features } from '../features/feature-registry.ts';
 import { homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
 import { NavigationDrawer } from './navigation-drawer.ts';
@@ -269,7 +270,10 @@ const App = defineComponent({
           ? activeFeature.value.image
             ? h(AppIcon, { name: activeFeature.value.id, imageClass: 'app-logo app-header-logo' })
             : h(Icon, { name: activeFeature.value.icon, class: 'app-logo app-header-logo' })
-          : activeFolder.value ? h(Icon, { name: 'folder', class: 'app-logo app-header-logo' })
+          : activeFolder.value
+            ? activeFolder.value.image
+              ? h(AppIcon, { name: activeFolder.value.id, imageClass: 'app-logo app-header-logo' })
+              : h(Icon, { name: 'folder', class: 'app-logo app-header-logo' })
           : currentPath.value === '/'
             ? h(AppIcon, { name: 'dynamic-learner', imageClass: 'app-logo app-header-logo' })
             : h(Icon, { name: isChangelog.value ? 'history-settings' : isProfile.value ? (guestAccount.value ? 'log-in' : 'user-round') : 'document' }),
@@ -467,6 +471,7 @@ const App = defineComponent({
           ref: main,
           class: ['app-content', {
             'app-content--home': isHome.value,
+            'app-content--formal-language': !isStandalonePage.value && isSingletonFeature(activeFeature.value?.id),
             'app-content--workspace': ['notebook', 'todo-list', 'solve-it-grid', 'index-cards', 'word-search', 'crossword', 'guide', 'knowledge-check'].includes(activeFeature.value?.id ?? ''),
           }],
           tabindex: -1,
@@ -493,7 +498,7 @@ const App = defineComponent({
         ]),
       ]),
       statisticsOpen.value ? h(GlobalStatistics, {
-        apps: features.flatMap(feature => feature.id === 'solve-it-grid' ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
+        apps: features.flatMap(feature => feature.id === 'solve-it-grid' || isSingletonFeature(feature.id) ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
         onClose: () => { statisticsOpen.value = false; },
       }) : null,
       activeFeature.value || isHome.value ? h('span', {

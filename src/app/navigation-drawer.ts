@@ -90,7 +90,9 @@ export const NavigationDrawer = defineComponent({
             'aria-current': props.activePath === path ? 'page' : undefined,
             onClick: (event: MouseEvent) => emit('navigate', event, path),
           }, [
-            h(Icon, { name: 'folder', class: 'navigation-folder-icon' }),
+            folder.image
+              ? h(AppIcon, { name: folder.id, imageClass: 'navigation-link-icon' })
+              : h(Icon, { name: 'folder', class: 'navigation-folder-icon' }),
             h('span', folder.label),
           ]),
           h('button', {

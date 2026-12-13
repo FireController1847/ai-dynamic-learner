@@ -3,6 +3,13 @@ import { defineComponent, type PropType, h } from 'vue';
 // Small inline SVGs keep essential controls independent of icon fonts or CDNs.
 const paths: Record<string, string> = {
   calculator: 'M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM7 6h10v4H7M8 14h1M12 14h1M16 14h1M8 18h1M12 18h1M16 18h1',
+  'pushdown-automata': 'M3 5h12v4H3zM3 11h12v4H3zM3 17h12v4H3zM19 3v15m-3-3 3 3 3-3',
+  'turing-machine': 'M1 8h22v8H1zM8 8v8m8-8v8M12 1v5m-3-3 3 3 3-3',
+  'post-machine': 'M2 8h20v8H2zM8 8v8m8-8v8M2 3h18m-3-3 3 3-3 3',
+  'context-free-grammar': 'M12 3v5M5 13V8h14v5M2 13h6v6H2zM16 13h6v6h-6zM9 1h6v5H9z',
+  'transition-graph': 'M7 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM19 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM13 15a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM8 9l3 6m-4-2 4 2 1-4m6-2-3 6m4-2-4 2-1-4',
+  'finite-automata': 'M9 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM23 17a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM21 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 8l7 5m-4 0 4 0-1-4',
+  'regular-expression': 'M4 19h4M6 19V5M6 5h8M12 5v6m-3-4h6m-5 6 4 4m0-4-4 4M18 13v8m-4-4h8',
   folder: 'M3 5h6l2 2h10v13H3Z',
   check: 'm5 12 4 4L19 6',
   'cloud-check': 'M6 17a4.5 4.5 0 1 1 .5-9 6 6 0 0 1 11.5 2 3.5 3.5 0 0 1 0 7h-2M9 16l3 3 5-6',
@@ -12,6 +19,8 @@ const paths: Record<string, string> = {
   lock: 'M5 10h14v12H5ZM8 10V6a4 4 0 0 1 8 0v4M12 15v3',
   heart: 'M20.5 8.5c0 4-8.5 10.5-8.5 10.5S3.5 12.5 3.5 8.5A4.5 4.5 0 0 1 12 6.4a4.5 4.5 0 0 1 8.5 2.1Z',
   'volume-2': 'M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12',
+  'trace-first': 'M5 5v14M19 5 8 12l11 7Z',
+  'trace-last': 'M19 5v14M5 5l11 7-11 7Z',
   play: 'm8 5 11 7-11 7Z',
   pause: 'M8 5v14M16 5v14',
   'help-circle': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9.1 9a3 3 0 1 1 5.1 2.2c-.9.8-2.2 1.3-2.2 3.1M12 18h.01',
