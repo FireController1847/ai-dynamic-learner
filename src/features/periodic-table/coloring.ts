@@ -30,11 +30,13 @@ export function paintTextColor(color: PaintColor) {
 export function useColoring() {
   const active = ref(false);
   const brush = ref<PaintColor>('' + palette.red);
-  const picker = ref<PaintColor>('' + palette.red);
-  function chooseColor(value: string) {
+  const picker = ref<PaintColor>(palette.red);
+  const custom = ref(false);
+  function chooseColor(value: string, fromPicker = false) {
     if (!/^#[0-9a-f]{6}$/i.test(value)) return;
-    picker.value = value.toLowerCase();
-    brush.value = picker.value;
+    brush.value = value.toLowerCase();
+    custom.value = fromPicker;
+    if (fromPicker) picker.value = brush.value;
   }
   const painting = ref<Painting>({});
   const history = ref<Painting[]>([]);
@@ -71,21 +73,24 @@ export function useColoring() {
       h('div', { class: 'pt-palette', role: 'group', 'aria-label': 'Color palette' }, [
         ...colors.map(color => h('button', {
           key: color, type: 'button', class: 'quiet-button pt-color-swatch',
-          'aria-label': color, title: color, 'aria-pressed': brush.value === palette[color],
+          'aria-label': color, title: color, 'aria-pressed': !custom.value && brush.value === palette[color],
           onClick: () => chooseColor(palette[color]),
         }, [h('span', { style: { backgroundColor: palette[color] }, 'aria-hidden': 'true' })])),
-        h('label', { class: 'pt-custom-color', title: 'Choose any color' }, [
+        h('label', {
+          class: ['quiet-button', 'pt-color-swatch', 'pt-custom-color', custom.value && brush.value !== 'erase' && 'pt-custom-active'],
+          title: 'Choose custom color',
+        }, [
+          h('span', { style: { backgroundColor: picker.value, color: paintTextColor(picker.value) }, 'aria-hidden': 'true' }, '+'),
           h('input', {
             type: 'color', value: picker.value, 'aria-label': 'Custom brush color',
-            onClick: () => chooseColor(picker.value),
+            onClick: () => chooseColor(picker.value, true),
             onInput: (event: Event) => {
-              if (event.target instanceof HTMLInputElement) chooseColor(event.target.value);
+              if (event.target instanceof HTMLInputElement) chooseColor(event.target.value, true);
             },
             onChange: (event: Event) => {
-              if (event.target instanceof HTMLInputElement) chooseColor(event.target.value);
+              if (event.target instanceof HTMLInputElement) chooseColor(event.target.value, true);
             },
           }),
-          h('span', 'Custom'),
         ]),
         h('button', {
           type: 'button', class: 'quiet-button', 'aria-pressed': brush.value === 'erase',

@@ -377,15 +377,20 @@
   padding: 4px;
 }
 .pt-color-swatch span { display: block; width: 20px; height: 20px; border: 1px solid #15254050; border-radius: 4px; }
-.pt-color-swatch[aria-pressed='true'] span { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pt-color-swatch[aria-pressed='true'] span,
+.pt-custom-active span { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
   .pt-color-swatch { transition: background-color 140ms ease, border-color 140ms ease; }
 }
 
-.pt-custom-color { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+.pt-custom-color { position: relative; cursor: pointer; }
+.pt-custom-color span { display: grid; place-items: center; font-size: 15px; line-height: 1; }
 .pt-custom-color input[type='color'] {
-  box-sizing: border-box; width: 36px; height: 32px; padding: 3px;
-  background: var(--page-background); border: 1px solid var(--control-border);
-  border-radius: var(--radius); cursor: pointer;
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; padding: 0; opacity: 0; cursor: pointer;
 }
-.pt-custom-color input[type='color']:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pt-custom-color:has(input:focus-visible) { outline: 2px solid var(--text-color); outline-offset: 2px; }
+.pt-custom-color.pt-custom-active {
+  background: var(--surface-pressed);
+  border-color: var(--brand);
+}
