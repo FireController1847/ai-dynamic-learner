@@ -1,8 +1,13 @@
 ## v1.1.1
 
-<small data-utc="2026-12-13T02:06:00Z">December 13, 2026 UTC</small>
+<small data-utc="2026-12-13T02:09:33Z">December 12, 2026 at 7:09 PM MST</small>
 
 - **Layout:** Restored the workspace and analysis cards on the left, grammar controls above the productions, and detail cards on the right. Removed the duplicate title and layout-shifting status messages.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/87e465bb3f00a7c44e29ccdf22777b4632baffdf">87e465b</a> — Restore reference formal-language workspace layouts</li></ol>
+</details>
 
 ## v1.1.0
 

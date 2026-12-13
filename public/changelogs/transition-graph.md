@@ -1,8 +1,13 @@
 ## v1.1.1
 
-<small data-utc="2026-12-13T02:06:00Z">December 13, 2026 UTC</small>
+<small data-utc="2026-12-13T02:09:33Z">December 12, 2026 at 7:09 PM MST</small>
 
 - **Layout:** Restored workspace actions in the left sidebar, graph controls in the canvas header, and selection properties on the right. Enlarged the graph, sized the viewport to the actual canvas, and placed contextual errors in the footer instead of above the editor.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/87e465bb3f00a7c44e29ccdf22777b4632baffdf">87e465b</a> — Restore reference formal-language workspace layouts</li></ol>
+</details>
 
 ## v1.1.0
 
