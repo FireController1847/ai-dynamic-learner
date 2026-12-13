@@ -1,8 +1,13 @@
 ## v1.1.2
 
-<small data-utc="2026-12-13T02:12:00Z">December 13, 2026 UTC</small>
+<small data-utc="2026-12-13T02:42:41Z">December 12, 2026 at 7:42 PM MST</small>
 
 - **Layout:** Fit the graph to the available workspace height and keep the graph header and footer visible. Tool and detail panels scroll independently when necessary.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/8d746a9223a8633a86c36ecc57fdaa726397a386">8d746a9</a> — Constrain formal-language editors to the available workspace height</li></ol>
+</details>
 
 ## v1.1.1
 
