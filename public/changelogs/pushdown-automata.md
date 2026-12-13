@@ -1,3 +1,14 @@
+## v1.1.2
+
+<small data-utc="2026-12-13T21:50:56Z">December 13, 2026 at 21:50 UTC</small>
+
+- **Viewer:** Reduced touchpad zoom sensitivity. Use the diagonal arrows to expand or restore the viewer.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b9ce426e33eba3c1200415723d0b955803cef37b">b9ce426</a> — Reduce touchpad zoom sensitivity, use viewer arrows and list Chemistry first</li></ol>
+</details>
+
 ## v1.1.1
 
 <small data-utc="2026-12-13T21:49:38Z">December 13, 2026 at 21:49 UTC</small>
