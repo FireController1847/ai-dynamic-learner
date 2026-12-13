@@ -1,4 +1,5 @@
 import { h, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, type Ref, type VNode, type VNodeChild } from 'vue';
+import { Icon } from './icon.ts';
 import '../styles/viewer.css';
 
 interface Point { x: number; y: number }
@@ -94,13 +95,31 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
     return { moved };
   }
 
+  // Trackpads send many small pixel deltas, including momentum after the gesture.
+  let wheelDistance = 0;
+  let lastWheel = -Infinity;
+  let lastStep = -Infinity;
   function wheel(event: WheelEvent, anchor: Point | null) {
     if (event.ctrlKey || event.metaKey) return;
     event.preventDefault();
-    if (!drag && event.deltaY) changeZoom(zoom.value + (event.deltaY < 0 ? 25 : -25), anchor);
+    const pixelMode = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL;
+    const delta = event.deltaY;
+    if (drag || !delta || Math.abs(event.deltaX) > Math.abs(delta)) return;
+
+    if (pixelMode) {
+      const now = performance.now();
+      if (now - lastWheel > 180 || wheelDistance * delta < 0) wheelDistance = 0;
+      lastWheel = now;
+      wheelDistance += delta;
+      if (Math.abs(wheelDistance) < 100 || now - lastStep < 100) return;
+      lastStep = now;
+    }
+    wheelDistance = 0;
+    changeZoom(zoom.value + (delta < 0 ? 25 : -25), anchor);
   }
 
   function reset() {
+    wheelDistance = 0;
     endDrag();
     expanded.value = false;
     closeMenu(false);
@@ -111,6 +130,7 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
   const button = (label: string, action: () => void, extra: Record<string, unknown> = {}) =>
     h('button', { type: 'button', class: 'quiet-button', onClick: action, ...extra }, label);
   function frame(summary: string, actions: VNodeChild[], content: VNode, footer: VNodeChild[]) {
+    const expandLabel = expanded.value ? 'Restore' : 'Open in full';
     return h('section', { class: ['viewer-frame', expanded.value && 'viewer-frame-expanded'],
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === 'Escape' && expanded.value && !menu.value) { event.stopPropagation(); expanded.value = false; }
@@ -129,7 +149,11 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
         ]),
         button('+', () => changeZoom(zoom.value + 25), { 'aria-label': 'Zoom in' }),
         button('100%', () => changeZoom(100), { title: 'Reset zoom' }),
-        button(expanded.value ? 'Restore' : 'Expand', () => { expanded.value = !expanded.value; }, { class: 'quiet-button viewer-expand' }),
+        h('button', {
+          type: 'button', class: 'icon-button viewer-expand', title: expandLabel,
+          'aria-label': expandLabel, 'aria-expanded': expanded.value,
+          onClick: () => { expanded.value = !expanded.value; },
+        }, [h(Icon, { name: expanded.value ? 'close-fullscreen' : 'open-in-full' })]),
       ]),
       content,
       h('div', { class: 'fl-footer' }, footer),

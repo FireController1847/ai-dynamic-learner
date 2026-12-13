@@ -23,12 +23,12 @@ export interface HomeFolderDefinition {
 
 // Register production folders here when they have applications to organize.
 export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
-  { id: 'formal-languages', group: 'tools', label: 'Formal Languages & Algorithms',
-    image: 'assets/app-icons/formal-languages.png',
-    description: 'Explore formal languages, computational models, and their algorithms.' },
   { id: 'chemistry', group: 'tools', label: 'Chemistry',
     image: 'assets/app-icons/chemistry.png',
     description: 'Explore the chemical elements and their arrangement in the periodic table.' },
+  { id: 'formal-languages', group: 'tools', label: 'Formal Languages & Algorithms',
+    image: 'assets/app-icons/formal-languages.png',
+    description: 'Explore formal languages, computational models, and their algorithms.' },
 ];
 
 export function homeFolderPath(id: string): `/${string}/` {
@@ -58,13 +58,13 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   },
   {
     id: 'finite-automata', label: 'Finite Automata', icon: 'finite-automata',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.2.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.2',
     image: 'assets/app-icons/finite-automata.png',
     description: 'Draw deterministic finite automata, inspect transitions, and trace words through states.',
   },
   {
     id: 'transition-graph', label: 'Transition Graph', icon: 'transition-graph',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.2.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.2',
     image: 'assets/app-icons/transition-graph.png',
     description: 'Draw nondeterministic word-labeled graphs and explore accepting paths.',
   },
@@ -76,25 +76,25 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   },
   {
     id: 'pushdown-automata', label: 'Pushdown Automata', icon: 'pushdown-automata',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.2',
     image: 'assets/app-icons/pushdown-automata.png',
     description: 'Build deterministic, nondeterministic and two-stack pushdown machines and explore their execution.',
   },
   {
     id: 'post-machine', label: 'Post Machine', icon: 'post-machine',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.2',
     image: 'assets/app-icons/post-machine.png',
     description: 'Build FIFO-store instruction machines and step through their execution.',
   },
   {
     id: 'turing-machine', label: 'Turing Machine', icon: 'turing-machine',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.1.2',
     image: 'assets/app-icons/turing-machine.png',
     description: 'Explore deterministic Turing machines with a writable tape, explicit halts and execution traces.',
   },
   {
     id: 'periodic-table', label: 'Periodic Table', icon: 'periodic-table',
-    group: 'tools', homeFolder: 'chemistry', version: '0.5.0',
+    group: 'tools', homeFolder: 'chemistry', version: '0.5.1',
     image: 'assets/app-icons/periodic-table.png',
     description: 'Find element symbols by group and period.',
   },
