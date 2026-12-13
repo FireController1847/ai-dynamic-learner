@@ -2,11 +2,12 @@
 
 <small data-utc="2026-12-13T23:32:07Z">2026-12-13 at 23:32 UTC</small>
 
-- **Discovery:** Added a Discovery button alongside Home in the Review library, opening a dedicated workspace for the new feature.
+- **Discovery:** Added a Discovery button alongside Home in the Review library, opening a dedicated workspace with the main home page's search bar and responsive catalog grid.
 
 <details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2163845d6cf5086c22b5b16eb669d951fa28cb5e">2163845</a> — Introduce Review Discovery navigation in v1.56.0</li></ol>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2163845d6cf5086c22b5b16eb669d951fa28cb5e">2163845</a> — Introduce Review Discovery navigation in v1.56.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/32b549d08622b652ef55fc3ca961bad23d3c322f">32b549d</a> — Build Discovery search and responsive catalog layout</li></ol>
 </details>
 
 ## v1.55.0
