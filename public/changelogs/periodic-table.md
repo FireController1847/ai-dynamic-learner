@@ -1,3 +1,16 @@
+## v0.6.0
+
+<small data-utc="2026-12-13T21:56:00Z">December 13, 2026 at 21:56 UTC</small>
+
+- **Viewer:** Fit adjusts zoom to show the content. Center keeps the current zoom. Both actions are available in the toolbar and context menu. The expand and restore arrows now have a button border.
+- **Layout:** Left-aligned the lanthanide and actinide labels and outlined their diagonal bands.
+- **Icon:** The table silhouette fills more of the icon without a surrounding frame.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b5f0f98248f838b77a4ef273a137228d7b67a3e0">b5f0f98</a> — Separate Fit and Center in shared viewers and refresh Periodic Table v0.6.0</li></ol>
+</details>
+
 ## v0.5.2
 
 <small data-utc="2026-12-13T21:52:54Z">December 13, 2026 at 21:52 UTC</small>
