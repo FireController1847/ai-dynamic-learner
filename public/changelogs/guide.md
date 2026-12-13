@@ -1,3 +1,16 @@
+## v2.22.0
+
+<small data-utc="2026-12-13T22:45:12Z">2026-12-13 at 22:45 UTC</small>
+
+- **Teaching Blocks:** Add Embedded Tool to map lessons, with configurable interactive illustrations and editable practice. Periodic Table is the first available tool.
+- **Practice:** Check or clear answers without grading, and resume entered responses with the lesson session.
+- **AI:** Embedded Tool blocks are supported in Guide imports and custom teaching mixes.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/cbe5dcd8d80c6576d94df3fb7a769ef46ca623c7">cbe5dcd</a> — Add Embedded Tool teaching blocks to Guide v2.22.0</li></ol>
+</details>
+
 ## v2.21.2
 
 <small data-utc="2026-11-22T16:40:09Z">November 22, 2026 at 9:40 AM MST</small>
