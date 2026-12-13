@@ -1,3 +1,15 @@
+## v0.3.0
+
+<small data-utc="2026-12-13T21:42:02Z">December 13, 2026 at 21:42 UTC</small>
+
+- **Layout:** Restored the compact table with thin borders. Atomic number and weight sit above the centered symbol and name.
+- **Families:** Each tile shows the chemical family by name and color. Hover over a symbol for electrons per shell.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/9e726f0567cca0376cb72818e2391460ef4dcc36">9e726f0</a> — Restore compact tiles and show chemical families in Periodic Table v0.3.0</li></ol>
+</details>
+
 ## v0.2.0
 
 <small data-utc="2026-12-13T21:38:52Z">December 13, 2026 at 21:38 UTC</small>
