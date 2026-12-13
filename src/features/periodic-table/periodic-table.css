@@ -4,27 +4,69 @@
 }
 
 .periodic-table table {
-  width: min(100%, 1200px);
-  min-width: 46rem;
+  width: min(100%, 2400px);
+  min-width: 106rem;
   margin-inline: auto;
   border-spacing: 4px;
   table-layout: fixed;
   text-align: center;
 }
 
-.periodic-table th {
+.periodic-table th,
+.periodic-range {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
 
-.periodic-table td:not(:empty) {
-  padding-block: clamp(8px, 1.5vw, 20px);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius);
-  background: var(--surface-subtle);
-  color: var(--brand-text);
-  font-weight: 600;
+.periodic-table th:first-child { width: 2rem; }
+.periodic-table td { padding: 0; }
+.periodic-range { border: 1px dashed var(--control-border); }
+
+.periodic-tile {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #8bec8f;
+  color: #080e09;
+  box-shadow: inset 0 0 0 3px #79d67e, inset 0 0 8px #276a3559;
+  text-align: left;
+  line-height: 1;
 }
+
+.periodic-tile > * {
+  display: block;
+  margin-inline: 8%;
+  font-size: 15cqi;
+}
+
+.periodic-tile .periodic-number {
+  padding-top: 7%;
+  font-size: 18cqi;
+}
+
+.periodic-tile .periodic-shells {
+  position: absolute;
+  inset: 7% 0 auto auto;
+  font-size: 11cqi;
+  text-align: right;
+  line-height: 1.1;
+}
+
+.periodic-tile strong {
+  font-size: 28cqi;
+  line-height: 1.15;
+}
+
+.periodic-tile a {
+  width: fit-content;
+  line-height: 20cqi;
+  color: #0053a6;
+  text-decoration: underline;
+}
+
+.periodic-tile a:hover { color: #003671; }
+.periodic-tile a:focus-visible { outline-color: currentColor; }
 
 .periodic-table tbody + tbody::before {
   content: '';
