@@ -15,6 +15,7 @@ import { Icon } from '../../components/icon.ts';
 import { LibraryEmptyState } from '../../components/library-empty-state.ts';
 import { usePersistedPanelResize } from '../../components/use-persisted-panel-resize.ts';
 import { KnowledgeCheckLibrary } from './library.ts';
+import { ReviewDiscovery } from './discovery.ts';
 import { CheckBuilder } from './check-builder.ts';
 import { ImportKnowledgeSet } from './import-knowledge-set.ts';
 import { createQuestion, type Question } from './question-model.ts';
@@ -446,15 +447,9 @@ export const KnowledgeCheck = defineComponent({
 
       const item = selection.value?.item;
       if (!item) return discoveryOpen.value ? h('section', {
-        class: 'knowledge-check-detail', 'aria-label': 'Discovery',
+        class: 'knowledge-check-detail is-discovery', 'aria-label': 'Discovery',
         inert: libraryOverlay.value && !libraryCollapsed.value,
-      }, [h('section', { class: 'library-home' }, [
-        h('div', { class: 'library-home-content' }, [
-          h('header', { class: 'library-home-heading' }, [
-            h('h2', { ref: workspaceHeading, tabindex: -1 }, 'Discovery'),
-          ]),
-        ]),
-      ])]) : splashScreen();
+      }, [h(ReviewDiscovery)]) : splashScreen();
       if (item.kind === 'group') {
         return h('section', {
           class: 'knowledge-check-detail',
