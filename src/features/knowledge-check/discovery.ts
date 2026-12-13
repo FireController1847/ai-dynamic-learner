@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, ref, useId, type PropType } from 'vue';
+import { computed, defineComponent, h, onBeforeUnmount, ref, useId, type PropType } from 'vue';
 import { Icon } from '../../components/icon.ts';
 import { inputValue } from '../../core/dom.ts';
 
@@ -15,9 +15,9 @@ export const ReviewDiscovery = defineComponent({
   props: {
     entries: { type: Array as PropType<readonly DiscoveryPreset[]>, default: () => [] },
     message: { type: String, default: '' },
+    addPreset: { type: Function as PropType<(preset: DiscoveryPreset) => boolean>, required: true },
   },
-  emits: { add: (_preset: DiscoveryPreset) => true },
-  setup(props, { emit }) {
+  setup(props) {
     const source = ref<DiscoverySource>('system');
     const query = ref('');
     const activeTag = ref('');
@@ -38,7 +38,22 @@ export const ReviewDiscovery = defineComponent({
       hasEntries: props.entries.some(entry => entry.category === category.id),
     })).filter(category => category.entries.length || (!category.hasEntries && !activeTag.value &&
       words.value.every(word => category.label.toLocaleLowerCase().includes(word)))));
+    const added = ref(new Set<string>());
+    const confirmationTimers = new Map<string, ReturnType<typeof setTimeout>>();
+    onBeforeUnmount(() => {
+      for (const timer of confirmationTimers.values()) clearTimeout(timer);
+      confirmationTimers.clear();
+    });
+    function add(entry: DiscoveryPreset) {
+      if (added.value.has(entry.id) || !props.addPreset(entry)) return;
+      added.value.add(entry.id);
+      confirmationTimers.set(entry.id, setTimeout(() => {
+        added.value.delete(entry.id);
+        confirmationTimers.delete(entry.id);
+      }, 1600));
+    }
     function renderPreset(entry: DiscoveryPreset) {
+      const confirmed = added.value.has(entry.id);
       return h('li', { key: entry.id }, [
         h('article', { class: 'home-app-card review-preset-card' }, [
           h(Icon, { name: 'cards', class: 'home-app-icon' }),
@@ -49,9 +64,17 @@ export const ReviewDiscovery = defineComponent({
               'aria-pressed': activeTag.value === tag,
               onClick: () => { activeTag.value = activeTag.value === tag ? '' : tag; },
             }, tag))),
-          h('button', { type: 'button', class: 'quiet-button review-preset-add',
-            'aria-label': 'Add ' + entry.title + ' to library', onClick: () => emit('add', entry) },
-            [h(Icon, { name: 'plus' }), 'Add to library']),
+          // Use the same success treatment as the AI prompt-copy action.
+          h('button', { type: 'button',
+            class: ['quiet-button review-preset-add ai-exchange-copy', { 'is-copied': confirmed }],
+            'aria-label': confirmed ? entry.title + ' added to library' : 'Add ' + entry.title + ' to library',
+            'aria-disabled': confirmed, onClick: () => add(entry),
+          }, [
+            h('span', { class: 'ai-exchange-copy-label', 'aria-hidden': 'true' },
+              [h(Icon, { name: 'plus' }), 'Add to library']),
+            h('span', { class: 'ai-exchange-copy-success', 'aria-hidden': 'true' },
+              [h(Icon, { name: 'check' }), 'Added!']),
+          ]),
         ]),
       ]);
     }

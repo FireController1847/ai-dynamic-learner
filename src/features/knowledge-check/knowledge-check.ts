@@ -212,7 +212,7 @@ export const KnowledgeCheck = defineComponent({
       focusLibraryDetail(layout.value, '.knowledge-check-detail');
     }
 
-    function addDiscoveryPreset(preset: DiscoveryPreset) {
+    function addDiscoveryPreset(preset: DiscoveryPreset): boolean {
       try {
         const questions = questionsForSave(preset.createQuestions()).map(question => {
           const copy = { ...question, id: createId() };
@@ -224,8 +224,10 @@ export const KnowledgeCheck = defineComponent({
           preset.title, questions, { ...defaultSetOptions(), description: preset.description, ...preset.options });
         library.value?.reveal(item.id);
         message.value = `Added ${item.name} to your library.`;
+        return true;
       } catch (error) {
         message.value = error instanceof Error ? error.message : String(error);
+        return false;
       }
     }
 
@@ -468,7 +470,7 @@ export const KnowledgeCheck = defineComponent({
       if (!item) return discoveryOpen.value ? h('section', {
         class: 'knowledge-check-detail is-discovery', 'aria-label': 'Discovery',
         inert: libraryOverlay.value && !libraryCollapsed.value,
-      }, [h(ReviewDiscovery, { entries: systemPresets, message: message.value, onAdd: addDiscoveryPreset })]) : splashScreen();
+      }, [h(ReviewDiscovery, { entries: systemPresets, message: message.value, addPreset: addDiscoveryPreset })]) : splashScreen();
       if (item.kind === 'group') {
         return h('section', {
           class: 'knowledge-check-detail',

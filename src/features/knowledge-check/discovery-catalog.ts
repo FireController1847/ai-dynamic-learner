@@ -3,8 +3,8 @@ import type { SetOptions } from './set-options.ts';
 import { dynamicLearnerExample } from './discovery-presets/dynamic-learner.ts';
 
 export const discoveryCategories = [
-  { id: 'example', label: 'Example' },
   { id: 'chemistry', label: 'Chemistry' },
+  { id: 'example', label: 'Example' },
 ] as const;
 export type DiscoveryCategory = typeof discoveryCategories[number]['id'];
 

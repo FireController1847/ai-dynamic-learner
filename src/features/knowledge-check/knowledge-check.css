@@ -969,7 +969,9 @@
 }
 .review-community-placeholder svg { width: 88px; height: 74px; opacity: .62; }
 .review-community-placeholder strong { font-size: 14px; font-weight: 500; }
-.review-preset-add { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; }
+.review-preset-add { display: inline-grid; margin-top: auto; }
+.review-preset-add[aria-disabled='true'] { cursor: default; }
+.review-preset-add.ai-exchange-copy.is-copied:is(:hover, :active) { background: var(--success); border-color: var(--success); }
 .review-preset-add .ui-icon { width: 16px; height: 16px; }
 .review-discovery-message { flex-shrink: 0; margin: 0 4px 8px; color: var(--text-secondary); }
 
