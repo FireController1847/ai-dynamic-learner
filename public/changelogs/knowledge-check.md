@@ -1,3 +1,14 @@
+## v1.55.1
+
+<small data-utc="2026-12-13T22:33:41Z">December 13, 2026 at 22:33 UTC</small>
+
+- **Embedded Tool:** Removed the First 20 shortcut. You can still select individual elements, a chemical family, or the entire table.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/377c356bf75b094239a2e9654eb11e87493ec5aa">377c356b</a> — Remove the First 20 shortcut from the embedded table editor in Review v1.55.1</li></ol>
+</details>
+
 ## v1.55.0
 
 <small data-utc="2026-12-13T22:32:41Z">December 13, 2026 at 22:32 UTC</small>
