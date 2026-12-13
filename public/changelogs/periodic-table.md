@@ -1,3 +1,14 @@
+## v1.1.1
+
+<small data-utc="2026-12-13T23:05:01Z">2026-12-13 at 23:05 UTC</small>
+
+- **Polish:** Ion symbols and formulas use larger, bold text for easier reference and memorization.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f28853e0035a4683364eb4e98d8fa11aa091e5e6">f28853e</a> — Emphasize ion formulas in Periodic Table v1.1.1</li></ol>
+</details>
+
 ## v1.1.0
 
 <small data-utc="2026-12-13T23:03:18Z">2026-12-13 at 23:03 UTC</small>
