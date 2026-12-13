@@ -1,3 +1,15 @@
+## v0.4.0
+
+<small data-utc="2026-12-13T21:45:34Z">December 13, 2026 at 21:45 UTC</small>
+
+- **Viewer:** Drag to pan, scroll to zoom around the pointer, or use the toolbar to center, zoom, and expand the table.
+- **Context menu:** Right-click or press Shift+F10 to center the table, reset zoom, or open an element on PubChem.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/28b26df79964916ae79e56a421dde1512571eed1">28b26df</a> — Share the graph viewer controls with Periodic Table v0.4.0</li></ol>
+</details>
+
 ## v0.3.0
 
 <small data-utc="2026-12-13T21:42:02Z">December 13, 2026 at 21:42 UTC</small>
