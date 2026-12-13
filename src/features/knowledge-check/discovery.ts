@@ -2,7 +2,7 @@ import { computed, defineComponent, h, ref, useId, type PropType } from 'vue';
 import { Icon } from '../../components/icon.ts';
 import { inputValue } from '../../core/dom.ts';
 
-import type { DiscoveryPreset } from './discovery-catalog.ts';
+import { discoveryCategories, type DiscoveryPreset } from './discovery-catalog.ts';
 
 const sources = [
   { id: 'system', label: 'System-provided' },
@@ -20,6 +20,7 @@ export const ReviewDiscovery = defineComponent({
   setup(props, { emit }) {
     const source = ref<DiscoverySource>('system');
     const query = ref('');
+    const activeTag = ref('');
     const searchInput = ref<HTMLInputElement | null>(null);
     const id = useId();
     const searchId = id + '-search', resultsId = id + '-results', headingId = id + '-heading';
@@ -27,9 +28,33 @@ export const ReviewDiscovery = defineComponent({
     const tabId = (value: DiscoverySource) => id + '-source-' + value;
     const words = computed(() => query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean));
     const results = computed(() => props.entries.filter(entry => {
-      const text = (entry.title + ' ' + entry.description).toLocaleLowerCase();
-      return words.value.every(word => text.includes(word));
+      const category = discoveryCategories.find(item => item.id === entry.category);
+      const text = [entry.title, entry.description, category?.label ?? '', ...entry.tags].join(' ').toLocaleLowerCase();
+      return (!activeTag.value || entry.tags.includes(activeTag.value)) && words.value.every(word => text.includes(word));
     }));
+    const groups = computed(() => discoveryCategories.map(category => ({
+      ...category,
+      entries: results.value.filter(entry => entry.category === category.id),
+      hasEntries: props.entries.some(entry => entry.category === category.id),
+    })).filter(category => category.entries.length || (!category.hasEntries && !activeTag.value &&
+      words.value.every(word => category.label.toLocaleLowerCase().includes(word)))));
+    function renderPreset(entry: DiscoveryPreset) {
+      return h('li', { key: entry.id }, [
+        h('article', { class: 'home-app-card review-preset-card' }, [
+          h(Icon, { name: 'cards', class: 'home-app-icon' }),
+          h('h4', entry.title),
+          h('p', entry.description),
+          h('div', { class: 'review-preset-tags', 'aria-label': 'Tags' }, entry.tags.map(tag =>
+            h('button', { key: tag, type: 'button', class: 'review-preset-tag',
+              'aria-pressed': activeTag.value === tag,
+              onClick: () => { activeTag.value = activeTag.value === tag ? '' : tag; },
+            }, tag))),
+          h('button', { type: 'button', class: 'quiet-button review-preset-add',
+            'aria-label': 'Add ' + entry.title + ' to library', onClick: () => emit('add', entry) },
+            [h(Icon, { name: 'plus' }), 'Add to library']),
+        ]),
+      ]);
+    }
     function clearSearch() {
       query.value = '';
       searchInput.value?.focus();
@@ -81,21 +106,20 @@ export const ReviewDiscovery = defineComponent({
         h('p', { class: 'visually-hidden', role: 'status' },
           results.value.length + (results.value.length === 1 ? ' item' : ' items') + (words.value.length ? ' found' : '')),
         props.message ? h('p', { class: 'review-discovery-message', role: 'status' }, props.message) : null,
-        h('ul', { id: resultsId, class: 'home-app-grid', 'aria-label': 'Discovery knowledge sets' }, [
-          ...(results.value.length ? results.value.map(entry => h('li', { key: entry.id }, [
-            h('article', { class: 'home-app-card review-preset-card' }, [
-              h(Icon, { name: 'cards', class: 'home-app-icon' }),
-              h('h4', entry.title),
-              h('p', entry.description),
-              h('button', { type: 'button', class: 'quiet-button review-preset-add',
-                'aria-label': 'Add ' + entry.title + ' to library', onClick: () => emit('add', entry) },
-                [h(Icon, { name: 'plus' }), 'Add to library']),
-            ]),
-          ])) : [h('li', { class: 'home-search-empty' }, [
-            h('h3', props.entries.length ? 'No matching knowledge sets' : 'No presets yet'),
-            props.entries.length ? h('p', 'Try another search.') : null,
+        activeTag.value ? h('div', { class: 'review-discovery-filter' }, [
+          h('button', { type: 'button', class: 'review-preset-tag', 'aria-label': 'Clear tag filter: ' + activeTag.value,
+            'aria-pressed': true, onClick: () => { activeTag.value = ''; } },
+            [activeTag.value, h(Icon, { name: 'x' })]),
+        ]) : null,
+        h('ul', { id: resultsId, class: 'home-app-grid', 'aria-label': 'Discovery knowledge sets' },
+          groups.value.length ? groups.value.flatMap(category => [
+            h('li', { key: 'category-' + category.id, class: 'home-app-group-heading' }, [h('h3', category.label)]),
+            ...category.entries.map(renderPreset),
+            ...(!category.entries.length ? [h('li', { key: 'empty-' + category.id, class: 'review-category-empty' }, 'No knowledge sets yet')] : []),
+          ]) : [h('li', { class: 'home-search-empty' }, [
+            h('h3', 'No matching knowledge sets'),
+            h('p', 'Try another search or clear the tag filter.'),
           ])]),
-        ]),
         ] : [
           h('div', { class: 'review-community-placeholder' }, [
             h('svg', { viewBox: '0 0 96 80', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5,

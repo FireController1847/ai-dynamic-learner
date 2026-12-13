@@ -972,3 +972,15 @@
 .review-preset-add { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; }
 .review-preset-add .ui-icon { width: 16px; height: 16px; }
 .review-discovery-message { flex-shrink: 0; margin: 0 4px 8px; color: var(--text-secondary); }
+
+.review-category-empty { grid-column: 1 / -1; padding: 8px 4px 16px; color: var(--text-secondary); font-size: 13px; }
+.review-preset-tags, .review-discovery-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.review-discovery-filter { flex-shrink: 0; margin: 0 4px 12px; }
+.review-preset-tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; min-height: 26px;
+  border: 1px solid var(--border-color); border-radius: 999px;
+  background: var(--page-background); color: var(--text-secondary); font-size: 12px;
+}
+.review-preset-tag:hover, .review-preset-tag[aria-pressed='true'] { border-color: var(--brand); color: var(--brand-text); background: var(--brand-tint); }
+.review-preset-tag .ui-icon { width: 12px; height: 12px; }
+@media (pointer: coarse) { .review-preset-tag { min-height: 44px; } }
