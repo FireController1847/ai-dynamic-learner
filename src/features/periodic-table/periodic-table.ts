@@ -1,4 +1,4 @@
-import { defineComponent, h, ref, type PropType } from 'vue';
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, type PropType } from 'vue';
 import { useViewer } from '../../components/use-viewer.ts';
 import { elements } from './elements.ts';
 import './periodic-table.css';
@@ -57,8 +57,23 @@ const ElementGrid = defineComponent({
   props: { selected: { type: String as PropType<Symbol | null>, default: null } },
   emits: { select: (_symbol: Symbol) => true },
   setup(props, { emit }) {
+    const grid = ref<HTMLTableElement | null>(null);
+    let names: ResizeObserver | undefined;
+    onMounted(() => {
+      // Measure unscaled text so zooming and fitting never feed back into each other.
+      names = new ResizeObserver(entries => {
+        for (const { target, contentRect } of entries) {
+          if (!(target instanceof HTMLElement) || !contentRect.width) continue;
+          const width = target.parentElement?.clientWidth ?? 0;
+          if (width) target.style.scale = String(Math.min(1, width * 0.92 / contentRect.width));
+        }
+      });
+      grid.value?.querySelectorAll('.periodic-name').forEach(name => names?.observe(name));
+    });
+    onBeforeUnmount(() => names?.disconnect());
+
     const renderCell = (symbol: Position) => cell(symbol, props.selected, value => emit('select', value));
-    return () => h('table', { 'aria-label': 'Elements by period and group' }, [
+    return () => h('table', { ref: grid, 'aria-label': 'Elements by period and group' }, [
       h('thead', h('tr', [
         h('th'),
         ...Array.from({ length: 18 }, (_, i) => h('th', { scope: 'col' }, i + 1)),

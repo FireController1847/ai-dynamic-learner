@@ -40,7 +40,7 @@
   padding-top: var(--tile-gap);
 }
 
-.periodic-series-row th { text-align: left; }
+.periodic-series-row th { text-align: center; }
 
 .periodic-series svg {
   position: absolute;
@@ -53,6 +53,7 @@
 
 .periodic-series polygon {
   stroke: #15254030;
+  stroke-width: 0.8px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
@@ -96,7 +97,6 @@
 
 .periodic-values > :first-child { flex: none; }
 .periodic-values > :last-child,
-.periodic-name,
 .periodic-family {
   min-width: 0;
   overflow: hidden;
@@ -111,9 +111,15 @@
 }
 
 .periodic-tile strong { font-size: 30cqi; }
-.periodic-name, .periodic-family { padding-inline: 4%; }
-.periodic-name { font-size: 15cqi; font-weight: 600; }
-.periodic-family { font-size: 11cqi; }
+.periodic-name {
+  justify-self: center;
+  width: max-content;
+  white-space: nowrap;
+  font-size: 15cqi;
+  font-weight: 600;
+}
+
+.periodic-family { padding-inline: 4%; font-size: 11cqi; }
 
 @media (hover: hover) {
   .periodic-tile:hover {

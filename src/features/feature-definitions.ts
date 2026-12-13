@@ -23,12 +23,12 @@ export interface HomeFolderDefinition {
 
 // Register production folders here when they have applications to organize.
 export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
-  { id: 'chemistry', group: 'tools', label: 'Chemistry',
-    image: 'assets/app-icons/chemistry.png',
-    description: 'Explore the chemical elements and their arrangement in the periodic table.' },
   { id: 'formal-languages', group: 'tools', label: 'Formal Languages & Algorithms',
     image: 'assets/app-icons/formal-languages.png',
     description: 'Explore formal languages, computational models, and their algorithms.' },
+  { id: 'chemistry', group: 'tools', label: 'Chemistry',
+    image: 'assets/app-icons/chemistry.png',
+    description: 'Explore the chemical elements and their arrangement in the periodic table.' },
 ];
 
 export function homeFolderPath(id: string): `/${string}/` {
@@ -94,7 +94,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   },
   {
     id: 'periodic-table', label: 'Periodic Table', icon: 'periodic-table',
-    group: 'tools', homeFolder: 'chemistry', version: '0.6.0',
+    group: 'tools', homeFolder: 'chemistry', version: '0.6.1',
     image: 'assets/app-icons/periodic-table.png',
     description: 'Find element symbols by group and period.',
   },
