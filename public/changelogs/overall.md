@@ -1,3 +1,14 @@
+## v1.3.3
+
+<small data-utc="2026-12-13T21:59:53Z">December 13, 2026 at 21:59 UTC</small>
+
+- **Navigation:** Chemistry follows Formal Languages & Algorithms on Home and in the navigation drawer.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/adf0a31f673ba570b046330ff9cea789fe5abb64">adf0a31</a> — Refine Periodic Table v0.6.1 labels and icon and move Chemistry in Dynamic Learner v1.3.3</li></ol>
+</details>
+
 ## v1.3.2
 
 <small data-utc="2026-12-13T21:50:56Z">December 13, 2026 at 21:50 UTC</small>

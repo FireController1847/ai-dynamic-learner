@@ -1,3 +1,16 @@
+## v0.6.1
+
+<small data-utc="2026-12-13T21:59:53Z">December 13, 2026 at 21:59 UTC</small>
+
+- **Tiles:** Long element names scale to fit in full.
+- **Layout:** Centered the lanthanide and actinide labels and thinned the diagonal outlines.
+- **Icon:** Simplified the table silhouette with fewer, larger tiles.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/adf0a31f673ba570b046330ff9cea789fe5abb64">adf0a31</a> — Refine Periodic Table v0.6.1 labels and icon and move Chemistry in Dynamic Learner v1.3.3</li></ol>
+</details>
+
 ## v0.6.0
 
 <small data-utc="2026-12-13T21:56:00Z">December 13, 2026 at 21:56 UTC</small>
