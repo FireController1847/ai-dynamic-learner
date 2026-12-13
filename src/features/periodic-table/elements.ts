@@ -131,3 +131,5 @@ export const elements = {
   Ts: { number: 117, name: 'Tennessine', weight: '294.211', family: 'Halogen', shells: [2, 8, 18, 32, 32, 18, 7] },
   Og: { number: 118, name: 'Oganesson', weight: '295.216', family: 'Noble Gas', shells: [2, 8, 18, 32, 32, 18, 8] },
 } satisfies Record<string, ChemicalElement>;
+
+export type ElementSymbol = keyof typeof elements;

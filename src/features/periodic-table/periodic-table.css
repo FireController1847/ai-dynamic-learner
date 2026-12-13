@@ -1,4 +1,4 @@
-.viewer-frame:has(> .periodic-table):not(.viewer-frame-expanded) { height: 100%; }
+.viewer-frame:has(> .pt-workspace):not(.viewer-frame-expanded) { height: 100%; }
 
 .periodic-table {
   position: relative;
@@ -74,17 +74,6 @@
   line-height: 1;
 }
 
-.periodic-tile[data-family='Alkali Metal'] { background: #ffc3c5; }
-.periodic-tile[data-family='Alkaline Earth Metal'] { background: #d2d2ff; }
-.periodic-tile[data-family='Transition Metal'] { background: #bcddff; }
-.periodic-tile[data-family='Post-Transition Metal'] { background: #bdffc0; }
-.periodic-tile[data-family='Metalloid'] { background: #e3efbc; }
-.periodic-tile[data-family='Nonmetal'],
-.periodic-tile[data-family='Halogen'] { background: #fffdbb; }
-.periodic-tile[data-family='Noble Gas'] { background: #ffe4bc; }
-.periodic-tile[data-family='Lanthanide'] { background: var(--lanthanide); }
-.periodic-tile[data-family='Actinide'] { background: var(--actinide); }
-
 .periodic-values {
   display: flex;
   align-items: center;
@@ -138,3 +127,118 @@
 }
 
 .viewer-dragging .periodic-tile { cursor: grabbing; }
+
+.pt-workspace {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  container: pt / inline-size;
+  background: var(--page-background);
+}
+.pt-workspace .periodic-table { flex: 1; }
+.pt-panel {
+  width: min(318px, 44%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-color);
+  border-left: none;
+  padding: 0 12px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pt-panel.pt-compare { width: min(456px, 50%); }
+.pt-heading, .pt-search, .pt-range, .pt-ramp, .pt-swatches, .pt-models {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pt-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--page-background);
+  justify-content: space-between;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 10px;
+}
+.pt-panel p { margin: 6px 0 10px; }
+.pt-panel .quiet-button, .pt-search input, .pt-range input,
+.viewer-frame:has(> .pt-workspace) select {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.pt-search input, .pt-range input {
+  color: var(--text-color);
+  background: var(--page-background);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.pt-search input { width: 145px; }
+.pt-range label { min-width: 0; flex: 1; }
+.pt-range input { display: block; width: 100%; }
+.pt-legend { padding-bottom: 10px; }
+.pt-swatches { flex-wrap: wrap; gap: 3px; }
+.pt-swatches button, .pt-axis {
+  padding: 3px 5px;
+  font-size: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.pt-axis { width: 100%; padding: 2px; }
+.pt-swatches button:hover, .pt-axis:hover { background: var(--surface-hover); }
+.viewer-frame:has(> .pt-workspace) button[aria-pressed='true']:not(.periodic-tile) {
+  background: var(--surface-pressed);
+  border-color: var(--brand);
+  color: var(--brand-text);
+}
+.pt-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  margin-right: 5px;
+  border-radius: 2px;
+  border: 1px solid #15254030;
+}
+.pt-ramp i { flex: 1; background: linear-gradient(to right, #9cccff, #9cffff, #9cff9c, #ffff9c, #ffbd9c); }
+.pt-ramp, .pt-note { font-size: 12px; color: var(--text-secondary); }
+.pt-range, .pt-ramp { margin-block: 8px; }
+.pt-dim:not(:hover):not(:focus-visible):not([aria-pressed='true']) { opacity: 0.24; }
+.pt-models > div { flex: 1; text-align: center; min-width: 0; }
+.pt-atom { display: block; margin: 4px auto; width: min(100%, 196px); }
+.pt-atom text { text-anchor: middle; fill: var(--text-color); font-size: 11px; }
+.pt-facts {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pt-facts th, .pt-facts td {
+  padding: 5px 3px;
+  vertical-align: top;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+.pt-facts th:first-child { width: 40%; }
+.pt-facts tbody th { color: var(--text-secondary); font-weight: 500; }
+.pt-facts thead { background: var(--surface-subtle); }
+.pt-direction { color: var(--brand-text); font-weight: 600; }
+.pt-panel > details { margin-top: 10px; }
+.pt-panel summary { cursor: pointer; color: var(--brand-text); }
+
+@container pt (max-width: 680px) {
+  .pt-workspace .periodic-table:has(+ .pt-panel) { height: 53%; }
+  .pt-workspace .pt-panel {
+    position: absolute;
+    inset: 53% 0 0;
+    width: 100%;
+    border-left: 1px solid var(--border-color);
+  }
+}
