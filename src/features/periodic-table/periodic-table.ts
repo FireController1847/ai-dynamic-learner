@@ -316,14 +316,14 @@ export const PeriodicTable = defineComponent({
       if (embed) return frame;
 
       const [find, property, grouping, labels, legend, compare] = explorer.controls();
-      const card = (title: string, children: ReturnType<typeof h>[]) => h('section', { class: 'fl-card' }, [h('h3', title), ...children]);
+      const card = (title: string, children: (ReturnType<typeof h> | null)[]) => h('section', { class: 'fl-card' }, [h('h3', title), ...children]);
       return h('div', { class: 'fl-page pt-page' }, [
         h('div', { class: ['fl-workspace', 'fl-no-right', !settingsOpen.value && 'fl-no-left'] }, [
           settingsOpen.value ? h('aside', { id: settingsId, class: 'fl-sidebar fl-left pt-settings', tabindex: 0, 'aria-label': 'Periodic Table settings' },
             coloring.active.value ? [card('Coloring', coloring.controls())] : [
               card('Find', [find]),
               card('Display', [h('label', ['Tile labels', labels]), legend, compare]),
-              card('Properties', [h('label', ['Color property', property]), h('label', ['Grouping', grouping])]),
+              card('Properties', [h('label', ['Color property', property]), h('label', ['Grouping', grouping]), explorer.referenceControl()]),
             ]) : null,
           h('section', { class: 'fl-center fa-center' }, [frame]),
         ]),

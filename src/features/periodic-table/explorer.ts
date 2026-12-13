@@ -23,6 +23,8 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   const ionLabels = ref(false);
   const group = ref(0), period = ref(0), category = ref(''), groupingId = ref('');
   const grouping = computed(() => findGrouping(groupingId.value));
+  const showIonReference = ref(false);
+  const ionReferenceVisible = computed(() => Boolean(grouping.value?.ions && showIonReference.value));
   const search = ref(''), low = ref(''), high = ref('');
   const selected = ref<ElementSymbol[]>([]);
   const expanded = ref(false);
@@ -84,6 +86,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   function clear() {
     search.value = category.value = low.value = high.value = groupingId.value = '';
     group.value = period.value = 0;
+    showIonReference.value = false;
   }
 
   function choose(s: ElementSymbol, toggle = true) {
@@ -91,7 +94,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     if (list.includes(s)) {
       if (toggle) {
         selected.value = list.filter(item => item !== s);
-        if (!selected.value.length) { search.value = ''; expanded.value = false; }
+        if (!selected.value.length) expanded.value = false;
       }
     } else selected.value = compare.value && list.length ? [list[0], s] : [s];
   }
@@ -132,6 +135,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
           const id = event.target.value;
           if (id && !findGrouping(id)) return;
           groupingId.value = id;
+          showIonReference.value = Boolean(grouping.value?.ions);
         },
       }, [h('option', { value: '' }, 'All groupings'),
         ...groupingSections.map(section => h('optgroup', { label: section.title },
@@ -172,8 +176,14 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     ]);
   }
 
+  function referenceControl() {
+    return grouping.value?.ions ? button('Ion reference', () => {
+      showIonReference.value = !showIonReference.value;
+    }, showIonReference.value) : null;
+  }
+
   function panel() {
-    if (!showKey.value && !selected.value.length && !compare.value && !grouping.value) return null;
+    if (!showKey.value && !selected.value.length && !compare.value && !ionReferenceVisible.value) return null;
     return h('aside', {
       ref: panelElement, class: ['pt-panel', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
       'aria-label': 'Table information',
@@ -182,7 +192,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
       },
     }, [
       h('div', { class: 'pt-heading' }, [
-        h('strong', compare.value ? 'Compare elements' : selected.value.length ? 'Element details' : grouping.value ? 'Grouping' : 'Legend'),
+        h('strong', compare.value ? 'Compare elements' : selected.value.length ? 'Element details' : ionReferenceVisible.value ? 'Ion reference' : 'Legend'),
         selected.value.length ? h('button', {
           type: 'button', class: 'quiet-button pt-detail-toggle', 'aria-expanded': expanded.value,
           'aria-label': expanded.value ? 'Restore details' : 'Expand details',
@@ -190,11 +200,10 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
           onClick: () => { expanded.value = !expanded.value; panelElement.value?.scrollTo(0, 0); },
         }, [h(Icon, { name: expanded.value ? 'close-fullscreen' : 'open-in-full' })]) : null,
         button('Close', () => {
+          // The panel owns presentation and selection, not the active filters.
           expanded.value = false;
-          search.value = '';
           selected.value = [];
-          compare.value = showKey.value = false;
-          groupingId.value = '';
+          compare.value = showKey.value = showIonReference.value = false;
         }),
       ]),
       revealSection(() => showKey.value && !expanded.value ? h('div', [
@@ -203,7 +212,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
       ]) : null),
       revealSection(() => selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
         details(selected.value, compare.value, s => choose(s))) : null),
-      revealSection(() => grouping.value && !expanded.value ? groupingReference(grouping.value) : null),
+      revealSection(() => ionReferenceVisible.value && grouping.value && !expanded.value ? groupingReference(grouping.value) : null),
     ]);
   }
 
@@ -211,7 +220,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     return [
       h('span', { class: 'viewer-summary', role: 'status' }, filtered.value
         ? [matches.value.length === 1 ? '1 match' : matches.value.length + ' matches', grouping.value?.title, category.value, group.value && 'Group ' + group.value,
-          period.value && 'Period ' + period.value, result.value && 'First result: ' + elements[result.value].name].filter(Boolean).join(' · ')
+          period.value && 'Period ' + period.value, query.value && result.value && 'First result: ' + elements[result.value].name].filter(Boolean).join(' · ')
         : compare.value ? 'Choose two elements. Select another to replace the second.'
           : 'Select an element for details · Select a group or period number to highlight it'),
       filtered.value ? button('Clear filters', clear) : null,
@@ -222,7 +231,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     mode: mode.value, ionLabels: ionLabels.value, group: group.value, period: period.value, selected: selected.value,
     matches: new Set(matches.value), color: scale.value.color,
   }));
-  return { display, controls, panel, panelElement, footer, click, axis, expand, expanded };
+  return { display, controls, referenceControl, panel, panelElement, footer, click, axis, expand, expanded };
 }
 
 export type Display = ReturnType<typeof useExplorer>['display']['value'];

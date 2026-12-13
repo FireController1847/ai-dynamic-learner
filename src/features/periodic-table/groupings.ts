@@ -41,9 +41,7 @@ export function findGrouping(id: string) {
   return groupingSections.flatMap(section => section.choices).find(group => group.id === id);
 }
 export function groupingReference(group: Grouping) {
-  if (!group.ions) return h('section', { class: 'pt-grouping-reference' }, [
-    h('strong', group.title), h('p', group.matches.size + ' elements in this grouping.'),
-  ]);
+  if (!group.ions) return null;
   return h('section', { class: 'pt-grouping-reference', key: group.id }, [
     h('strong', group.title),
     h('p', group.polyatomic
