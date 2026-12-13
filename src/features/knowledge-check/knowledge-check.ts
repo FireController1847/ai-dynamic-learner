@@ -42,12 +42,13 @@ export const KnowledgeCheck = defineComponent({
     const setupTarget = ref<SetupTarget | null>(null);
     const importTarget = ref<SetupTarget | null>(null);
     const aiTarget = ref<SetupTarget | null>(null);
+    const discoveryOpen = ref(false);
     onDeactivated(() => { aiTarget.value = null; });
     const { selectedId, recentItem, remember } = useLibrarySelection({
       app: 'knowledge-check',
       lookup: (id) => findItem(props.model.items, id)?.item ?? null,
       enabled: () => !setupTarget.value && !importTarget.value && !aiTarget.value,
-      onHome: () => { if (libraryOverlay.value) libraryCollapsed.value = true; },
+      onHome: () => { discoveryOpen.value = false; if (libraryOverlay.value) libraryCollapsed.value = true; },
     });
     const setupVersion = ref(0);
     const workspaceHeading = ref<HTMLElement | null>(null);
@@ -88,6 +89,7 @@ export const KnowledgeCheck = defineComponent({
 
       if (!requestLeave()) throw new Error('The active session was kept open.');
       const previousSelectedId = selectedId.value;
+      const previousDiscoveryOpen = discoveryOpen.value;
       const previousSetupTarget = setupTarget.value;
       const previousLibraryCollapsed = libraryCollapsed.value;
       const item = insertCheck(
@@ -107,6 +109,7 @@ export const KnowledgeCheck = defineComponent({
 
       setupTarget.value = null;
       importTarget.value = null;
+      discoveryOpen.value = false;
       selectedId.value = item.id;
       library.value?.reveal(item.id);
       if (libraryOverlay.value) libraryCollapsed.value = true;
@@ -123,6 +126,7 @@ export const KnowledgeCheck = defineComponent({
           ? previousSelectedId
           : null;
         selectedId.value = restoredId;
+        discoveryOpen.value = previousDiscoveryOpen && !restoredId;
         libraryCollapsed.value = previousLibraryCollapsed;
         if (restoredId) library.value?.reveal(restoredId);
         message.value = '';
@@ -158,7 +162,9 @@ export const KnowledgeCheck = defineComponent({
     });
 
     const selection = computed(() => findItem(props.model.items, selectedId.value));
-    const homeActive = computed(() => !selection.value && !setupTarget.value && !importTarget.value && !aiTarget.value);
+    const landingActive = computed(() => !selection.value && !setupTarget.value && !importTarget.value && !aiTarget.value);
+    const homeActive = computed(() => landingActive.value && !discoveryOpen.value);
+    const discoveryActive = computed(() => landingActive.value && discoveryOpen.value);
     useStatisticsVisits('knowledge-check', () => selection.value?.item.id ?? null, () => setupTarget.value === null && importTarget.value === null && aiTarget.value === null && selection.value?.item.id !== tutorialSetId.value);
 
     function updateLibraryLayout(event: MediaQueryListEvent) {
@@ -185,7 +191,8 @@ export const KnowledgeCheck = defineComponent({
     }
 
     function selectItem(id: string | null) {
-      if ((id !== selectedId.value || setupTarget.value || importTarget.value || aiTarget.value) && !requestLeave()) return false;
+      if ((id !== selectedId.value || discoveryOpen.value || setupTarget.value || importTarget.value || aiTarget.value) && !requestLeave()) return false;
+      discoveryOpen.value = false;
       selectedId.value = id;
       remember(id);
       setupTarget.value = null;
@@ -193,6 +200,13 @@ export const KnowledgeCheck = defineComponent({
       aiTarget.value = null;
       message.value = '';
       return true;
+    }
+
+    function openDiscovery() {
+      if (!discoveryActive.value && !selectItem(null)) return;
+      discoveryOpen.value = true;
+      if (libraryOverlay.value) libraryCollapsed.value = true;
+      focusLibraryDetail(layout.value, '.knowledge-check-detail');
     }
 
     function returnToRecentItem(id: string) {
@@ -245,6 +259,7 @@ export const KnowledgeCheck = defineComponent({
         const item = insertCheck(props.model.items, aiTarget.value, value.title, questionsForSave(value.questions),
           { ...defaultSetOptions(), description: value.description });
         if (value.sourceUnits?.length) item.sourceUnits = value.sourceUnits;
+        discoveryOpen.value = false;
         selectedId.value = item.id; remember(item.id);
         aiTarget.value = null;
         library.value?.reveal(item.id);
@@ -273,6 +288,7 @@ export const KnowledgeCheck = defineComponent({
       if (!importTarget.value) return;
       try {
         const item = insertCheck(props.model.items, importTarget.value, name, questions);
+        discoveryOpen.value = false;
         selectedId.value = item.id; remember(item.id);
         importTarget.value = null;
         library.value?.reveal(item.id);
@@ -288,6 +304,7 @@ export const KnowledgeCheck = defineComponent({
       try {
         validateSetOptions(options);
         const item = insertCheck(props.model.items, setupTarget.value, name, questionsForSave(questions), options);
+        discoveryOpen.value = false;
         selectedId.value = item.id; remember(item.id);
         setupTarget.value = null;
         library.value?.reveal(item.id);
@@ -428,7 +445,16 @@ export const KnowledgeCheck = defineComponent({
       }
 
       const item = selection.value?.item;
-      if (!item) return splashScreen();
+      if (!item) return discoveryOpen.value ? h('section', {
+        class: 'knowledge-check-detail', 'aria-label': 'Discovery',
+        inert: libraryOverlay.value && !libraryCollapsed.value,
+      }, [h('section', { class: 'library-home' }, [
+        h('div', { class: 'library-home-content' }, [
+          h('header', { class: 'library-home-heading' }, [
+            h('h2', { ref: workspaceHeading, tabindex: -1 }, 'Discovery'),
+          ]),
+        ]),
+      ])]) : splashScreen();
       if (item.kind === 'group') {
         return h('section', {
           class: 'knowledge-check-detail',
@@ -509,6 +535,8 @@ export const KnowledgeCheck = defineComponent({
           items: props.model.items,
           selectedId: selectedId.value,
           homeActive: homeActive.value,
+          discoveryActive: discoveryActive.value,
+          onDiscovery: openDiscovery,
           collapsed: libraryCollapsed.value,
           onToggleLibrary: () => setLibraryCollapsed(true),
           onSelect: selectItem,

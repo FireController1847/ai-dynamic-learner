@@ -26,11 +26,13 @@ export const KnowledgeCheckLibrary = defineComponent({
     selectedId: { type: String as PropType<string | null>, default: null },
     collapsed: Boolean,
     homeActive: Boolean,
+    discoveryActive: Boolean,
     beforeChange: { type: Function as PropType<() => boolean>, default: () => true },
   },
   emits: {
     'select': (_id: string | null) => true,
     'open-item': () => true,
+    discovery: () => true,
     'toggle-library': () => true,
     'new-check': (_target: { parentId: string | null; parentName: string; selectedId?: string | null }) => true,
     'import-check': (_target: { parentId: string | null; parentName: string; selectedId?: string | null }) => true,
@@ -371,6 +373,10 @@ export const KnowledgeCheckLibrary = defineComponent({
       ]),
       h('div', { class: 'knowledge-check-library-scroll' }, [
         libraryHomeButton(props.homeActive, () => { emit('select', null); emit('open-item'); }, homeButton),
+        h('button', {
+          type: 'button', class: ['library-home-entry', { 'is-selected': props.discoveryActive }],
+          'aria-pressed': props.discoveryActive, onClick: () => emit('discovery'),
+        }, [h(Icon, { name: 'search' }), 'Discovery']),
         rootTarget('before', 'Top level'),
         props.items.length
           ? h('ul', { class: 'knowledge-check-library-list', 'aria-label': 'Groups and knowledge sets' },
