@@ -10,7 +10,7 @@
 - **Embedded Tools:** Configure the table as an interactive illustration or editable activity in Review and Guide.
 
 <details>
-<summary>View 19 commits</summary>
+<summary>View 20 commits</summary>
 <ol>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f2bf3485bb9a36b03a36fb6d53138ca3d25ee6a1">f2bf348</a> — Add Chemistry and Periodic Table v0.1.0 to Dynamic Learner v1.3.0</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b5caef99beb9380271e4e38e64f5ef47b057327f">b5caef9</a> — Show element details in standard periodic table layout for Periodic Table v0.2.0</li>
@@ -31,5 +31,6 @@
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1f0512f5acf96658a72494db7384385cf60c7387">1f0512f</a> — Consolidate next into Dynamic Learner v1.3.0 release versions</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/6b4d4a11d2eff822855ab283240f0da142cd860c">6b4d4a1</a> — Add freeform Periodic Table coloring mode to v1.0.0</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f917a44bf457615bddcd2d26d81f8c8820fd6776">f917a44</a> — Add custom color picker to Periodic Table coloring mode</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/14b9ee506d7bb5ac306a4b8cffd2c7e0086d7e2d">14b9ee5</a> — Match the custom color picker to Periodic Table palette swatches</li>
 </ol>
 </details>
