@@ -1,10 +1,15 @@
 ## v1.2.0
 
-<small data-utc="2026-12-13T05:03:00Z">December 13, 2026 UTC</small>
+<small data-utc="2026-12-13T05:07:43Z">December 12, 2026 at 10:07 PM MST</small>
 
 - **Traversal:** Added shared playback, step seeking, input-consumption display and a navigable execution history.
 - **Graph:** Distinguish visited states and edges from the current transition, animate sequential traversal and highlight the exact transition label.
 - **Interface:** Removed repeated validation messages and shortened contextual guidance.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a91376fb1282676a494c502402f329b9f9c0b134">a91376f</a> — Polish all formal-language editors and unify animated traversal</li></ol>
+</details>
 
 ## v1.1.2
 
