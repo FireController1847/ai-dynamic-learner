@@ -1,3 +1,9 @@
+## v1.6.1
+
+<small data-utc="2026-12-13T05:02:32Z">December 12, 2026 at 10:02 PM MST</small>
+
+- **Icons:** Each of the seven apps in Formal Languages & Algorithms now has its own icon on the home page, in the navigation drawer, and in the app header.
+
 ## v1.6.0
 
 <small data-utc="2026-12-13T03:09:23Z">December 12, 2026 at 8:09 PM MST</small>
