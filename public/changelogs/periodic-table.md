@@ -1,3 +1,17 @@
+## v0.8.0
+
+<small data-utc="2026-12-13T22:15:17Z">December 13, 2026 at 22:15 UTC</small>
+
+- **Learn:** Fill in missing symbols, names, numbers, weights, and families on the table. Choose a scope, input method, and difficulty, then use hints and retry missed fields.
+- **Test:** Answer in any order or follow a guided sequence. Set an optional timer and review answers after submission.
+- **Progress:** Track first-try results on this browser. Save and resume one Learn or untimed Test round.
+- **Explore:** Double-click an element or expand its details panel to see the shell model and properties across the viewer.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/de8ac36f55147ce0a2d6412853c81b0316ecf1b1">de8ac36</a> — Add Learn, Test and expanded element details to Periodic Table v0.8.0</li></ol>
+</details>
+
 ## v0.7.0
 
 <small data-utc="2026-12-13T22:06:48Z">December 13, 2026 at 22:06 UTC</small>

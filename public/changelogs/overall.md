@@ -1,3 +1,14 @@
+## v1.3.4
+
+<small data-utc="2026-12-13T22:15:56Z">December 13, 2026 at 22:15 UTC</small>
+
+- **Navigation:** Shortened the folder name to Formal Languages. Existing links still work.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/640aee2b36e21aacedc99933cddd1fac1cb2e0c9">640aee2</a> — Rename the folder to Formal Languages in Dynamic Learner v1.3.4</li></ol>
+</details>
+
 ## v1.3.3
 
 <small data-utc="2026-12-13T21:59:53Z">December 13, 2026 at 21:59 UTC</small>
