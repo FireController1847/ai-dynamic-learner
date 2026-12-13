@@ -23,7 +23,7 @@ export interface HomeFolderDefinition {
 
 // Register production folders here when they have applications to organize.
 export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
-  { id: 'formal-languages', group: 'tools', label: 'Formal Languages & Algorithms',
+  { id: 'formal-languages', group: 'tools', label: 'Formal Languages',
     image: 'assets/app-icons/formal-languages.png',
     description: 'Explore formal languages, computational models, and their algorithms.' },
   { id: 'chemistry', group: 'tools', label: 'Chemistry',
