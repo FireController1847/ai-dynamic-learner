@@ -50,7 +50,7 @@ export const ReviewDiscovery = defineComponent({
       confirmationTimers.set(entry.id, setTimeout(() => {
         added.value.delete(entry.id);
         confirmationTimers.delete(entry.id);
-      }, 1600));
+      }, 2000));
     }
     function renderPreset(entry: DiscoveryPreset) {
       const confirmed = added.value.has(entry.id);
@@ -64,16 +64,20 @@ export const ReviewDiscovery = defineComponent({
               'aria-pressed': activeTag.value === tag,
               onClick: () => { activeTag.value = activeTag.value === tag ? '' : tag; },
             }, tag))),
-          // Use the same success treatment as the AI prompt-copy action.
           h('button', { type: 'button',
-            class: ['quiet-button review-preset-add ai-exchange-copy', { 'is-copied': confirmed }],
+            class: ['quiet-button review-preset-add', { 'is-added': confirmed }],
             'aria-label': confirmed ? entry.title + ' added to library' : 'Add ' + entry.title + ' to library',
             'aria-disabled': confirmed, onClick: () => add(entry),
           }, [
-            h('span', { class: 'ai-exchange-copy-label', 'aria-hidden': 'true' },
+            h('span', { class: 'review-add-label', 'aria-hidden': 'true' },
               [h(Icon, { name: 'plus' }), 'Add to library']),
-            h('span', { class: 'ai-exchange-copy-success', 'aria-hidden': 'true' },
-              [h(Icon, { name: 'check' }), 'Added!']),
+            h('span', { class: 'review-add-confirmation', 'aria-hidden': 'true' }, [
+              h('svg', { viewBox: '0 0 24 24', fill: 'none', class: 'review-add-check' }, [
+                h('path', { d: 'M5 12l4 4L19 6', stroke: 'currentColor', 'stroke-width': 2.5,
+                  'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: 1 }),
+              ]),
+              h('span', { class: 'review-add-confirmation-label' }, 'Added!'),
+            ]),
           ]),
         ]),
       ]);
@@ -128,7 +132,9 @@ export const ReviewDiscovery = defineComponent({
         ]),
         h('p', { class: 'visually-hidden', role: 'status' },
           results.value.length + (results.value.length === 1 ? ' item' : ' items') + (words.value.length ? ' found' : '')),
-        props.message ? h('p', { class: 'review-discovery-message', role: 'status' }, props.message) : null,
+        h('span', { class: 'visually-hidden', role: 'status', 'aria-atomic': 'true' },
+          props.entries.filter(entry => added.value.has(entry.id)).map(entry => entry.title + ' added to library.').join(' ')),
+        props.message ? h('p', { class: 'review-discovery-message', role: 'alert' }, props.message) : null,
         activeTag.value ? h('div', { class: 'review-discovery-filter' }, [
           h('button', { type: 'button', class: 'review-preset-tag', 'aria-label': 'Clear tag filter: ' + activeTag.value,
             'aria-pressed': true, onClick: () => { activeTag.value = ''; } },

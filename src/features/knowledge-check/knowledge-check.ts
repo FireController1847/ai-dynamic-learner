@@ -223,7 +223,7 @@ export const KnowledgeCheck = defineComponent({
         const item = insertCheck(props.model.items, { parentId: null, parentName: 'Top level' },
           preset.title, questions, { ...defaultSetOptions(), description: preset.description, ...preset.options });
         library.value?.reveal(item.id);
-        message.value = `Added ${item.name} to your library.`;
+        message.value = '';
         return true;
       } catch (error) {
         message.value = error instanceof Error ? error.message : String(error);
