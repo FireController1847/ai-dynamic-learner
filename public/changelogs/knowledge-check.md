@@ -1,3 +1,14 @@
+## v1.56.0
+
+<small data-utc="2026-12-13T23:32:07Z">2026-12-13 at 23:32 UTC</small>
+
+- **Discovery:** Added a Discovery button alongside Home in the Review library, opening a dedicated workspace for the new feature.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2163845d6cf5086c22b5b16eb669d951fa28cb5e">2163845</a> — Introduce Review Discovery navigation in v1.56.0</li></ol>
+</details>
+
 ## v1.55.0
 
 <small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>
