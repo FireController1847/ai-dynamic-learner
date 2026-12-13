@@ -1,10 +1,15 @@
 ## v1.1.0
 
-<small data-utc="2026-12-13T00:15:00Z">December 13, 2026 UTC</small>
+<small data-utc="2026-12-13T00:14:00Z">December 12, 2026 at 5:14 PM MST</small>
 
 - **Graph:** Added right-click and keyboard context actions for states, edges and the background, plus double-click property dialogs.
 - **Editing:** Edit existing transition symbols directly without overwriting conflicting destinations; incomplete states now show warning markers.
 - **Canvas:** Added background dismissal and validation, table, and property controls in the expanded graph; improved edge routing near grid boundaries.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f87db1fc285181639bd75313c0e9f327dc303bea">f87db1f</a> — Restore formal-language editor interaction parity</li></ol>
+</details>
 
 ## v1.0.0
 
