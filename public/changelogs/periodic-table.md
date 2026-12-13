@@ -1,3 +1,16 @@
+## v1.2.5
+
+<small data-utc="2026-12-13T23:23:54Z">2026-12-13 at 23:23 UTC</small>
+
+- **Filtering:** Closing information panels or deselecting elements no longer clears active filters.
+- **Layout:** Ordinary groupings no longer open an information panel merely to show the element count; the footer displays the current matches instead.
+- **Ion reference:** Independently close and reopen the formula reference for ion groupings without losing their highlights.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/fabea7fe37150359db8d5de8945713020a9d42db">fabea7f</a> — Separate filters from information panels in Periodic Table v1.2.5</li></ol>
+</details>
+
 ## v1.2.4
 
 <small data-utc="2026-12-13T23:19:20Z">2026-12-13 at 23:19 UTC</small>
