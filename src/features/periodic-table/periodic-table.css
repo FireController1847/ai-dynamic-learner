@@ -364,3 +364,20 @@
   from { opacity: 0.6; }
   to { opacity: 1; }
 }
+
+/* Coloring is a separate view; the neutral bands do not reveal family colors. */
+.pt-coloring .pt-muted-bands polygon { fill: var(--surface-subtle); stroke: var(--control-border); }
+.pt-coloring:not(.viewer-dragging) button.periodic-tile { cursor: crosshair; }
+.pt-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.fl-header .pt-color-swatch {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 32px;
+  padding: 4px;
+}
+.pt-color-swatch span { display: block; width: 20px; height: 20px; border: 1px solid #15254050; border-radius: 4px; }
+.pt-color-swatch[aria-pressed='true'] span { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pt-color-swatch { transition: background-color 140ms ease, border-color 140ms ease; }
+}

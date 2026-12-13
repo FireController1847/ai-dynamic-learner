@@ -2,6 +2,7 @@ import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, Transiti
 import { useViewer } from '../../components/use-viewer.ts';
 import { elements, type ElementSymbol as Symbol } from './elements.ts';
 import { useExplorer, type Display } from './explorer.ts';
+import { blankColor, palette, useColoring, type ColoringDisplay } from './coloring.ts';
 import { label, title } from './properties.ts';
 import { periods, series, type Position } from './layout.ts';
 import './periodic-table.css';
@@ -13,12 +14,12 @@ interface GridEmbed {
   hideSeries: boolean;
 }
 
-function cell(symbol: Position, display: Display, select: (symbol: Symbol, event: MouseEvent) => void, expand: (symbol: Symbol) => void, embed?: GridEmbed) {
+function cell(symbol: Position, display: Display, select: (symbol: Symbol, event: MouseEvent) => void, expand: (symbol: Symbol) => void, embed?: GridEmbed, coloring?: ColoringDisplay) {
   if (typeof symbol === 'number') return h('td', { colspan: symbol });
   // Group 3 connects periods 6 and 7 to the two inset rows below.
   if (symbol === 'series') return h('td', { class: 'periodic-series', rowspan: 4 }, [
     embed ? null : h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
-    h('svg', { class: embed && !embed.colors ? 'pt-muted-bands' : undefined, viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+    h('svg', { class: (coloring || (embed && !embed.colors)) ? 'pt-muted-bands' : undefined, viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
       h('polygon', { points: '0,0 100,52 100,75 0,23', fill: 'var(--lanthanide)' }),
       h('polygon', { points: '0,25 100,77 100,100 0,48', fill: 'var(--actinide)' }),
     ]),
@@ -26,10 +27,14 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol, event
 
   if (embed) return embed.tile(symbol);
   const { number, name, weight, shells } = elements[symbol];
+  const painted = coloring?.[symbol];
   return h('td', [h('button', {
-    type: 'button', class: ['periodic-tile', !display.matches.has(symbol) && 'pt-dim'],
-    'data-name': name, 'data-symbol': symbol, style: { backgroundColor: display.color(symbol) },
-    'aria-pressed': display.selected.includes(symbol), onClick: (event: MouseEvent) => select(symbol, event), onDblclick: () => expand(symbol),
+    type: 'button', class: ['periodic-tile', !coloring && !display.matches.has(symbol) && 'pt-dim'],
+    'data-name': name, 'data-symbol': symbol,
+    style: { backgroundColor: coloring ? (painted ? palette[painted] : blankColor) : display.color(symbol) },
+    ...(coloring ? { 'aria-label': name + ', atomic number ' + number + ', ' + (painted ?? 'uncolored') }
+      : { 'aria-pressed': display.selected.includes(symbol), onDblclick: () => expand(symbol) }),
+    onClick: (event: MouseEvent) => select(symbol, event),
   }, [
     h('span', { class: 'periodic-values' }, [
       h('span', { title: 'Atomic number' }, [
@@ -41,13 +46,14 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol, event
     ]),
     h('strong', { title: `Electrons per shell: ${shells.join(', ')}` }, symbol),
     h('span', { class: 'periodic-name', title: name }, name),
-    h('span', { class: 'periodic-family', title: title(display.mode) + ': ' + label(symbol, display.mode) }, label(symbol, display.mode)),
+    coloring ? h('span', { class: 'periodic-family' }, painted ?? '')
+      : h('span', { class: 'periodic-family', title: title(display.mode) + ': ' + label(symbol, display.mode) }, label(symbol, display.mode)),
   ])]);
 }
 
 const ElementGrid = defineComponent({
   name: 'ElementGrid',
-  props: { embed: Object as PropType<GridEmbed>, display: { type: Object as PropType<Display>, required: true } },
+  props: { embed: Object as PropType<GridEmbed>, coloring: Object as PropType<ColoringDisplay>, display: { type: Object as PropType<Display>, required: true } },
   emits: { axis: (_kind: 'period' | 'group', _index: number) => true, select: (_symbol: Symbol, _event: MouseEvent) => true, expand: (_symbol: Symbol) => true },
   setup(props, { emit }) {
     const grid = ref<HTMLTableElement | null>(null);
@@ -66,9 +72,9 @@ const ElementGrid = defineComponent({
     onBeforeUnmount(() => names?.disconnect());
 
     const renderCell = (symbol: Position) => cell(symbol, props.display,
-      (value, event) => emit('select', value, event), value => emit('expand', value), props.embed);
+      (value, event) => emit('select', value, event), value => emit('expand', value), props.embed, props.coloring);
     function axisButton(kind: 'group' | 'period', index: number) {
-      if (props.embed) return String(index);
+      if (props.embed || props.coloring) return String(index);
       return h('button', { type: 'button', class: 'pt-axis', 'aria-label': 'Highlight ' + kind + ' ' + index,
         'aria-pressed': props.display[kind] === index, onClick: () => emit('axis', kind, index) }, index);
     }
@@ -102,6 +108,7 @@ export const PeriodicTable = defineComponent({
     const sheet = ref<HTMLElement | null>(null);
     const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, positionTable);
     const { center, zoom } = viewer;
+    const coloring = useColoring();
     const explorer = useExplorer(symbol => {
       void nextTick(() => {
         const tile = sheet.value?.querySelector(`[data-symbol="${symbol}"]`)?.getBoundingClientRect();
@@ -120,7 +127,7 @@ export const PeriodicTable = defineComponent({
     function visibleArea() {
       const bounds = canvas.value?.getBoundingClientRect();
       const panel = explorer.panelElement.value?.getBoundingClientRect();
-      if (!bounds || !panel || explorer.expanded.value) return bounds;
+      if (!bounds || !panel || explorer.expanded.value || coloring.active.value) return bounds;
       if (panel.width >= bounds.width) {
         return new DOMRect(bounds.left, panel.top <= bounds.top ? panel.bottom : bounds.top,
           bounds.width, bounds.height - panel.height);
@@ -155,7 +162,9 @@ export const PeriodicTable = defineComponent({
     function openMenu(target: Element, x: number, y: number) {
       const tile = !embed ? target.closest<HTMLButtonElement>('.periodic-tile') : null;
       const actions = viewer.viewActions('table');
-      if (tile) {
+      if (tile && coloring.active.value) {
+        actions.unshift({ label: (coloring.brush.value === 'erase' ? 'Erase ' : 'Color ') + tile.dataset.name, run: () => tile.click() });
+      } else if (tile) {
         const symbol = explorer.display.value.selected.find(s => s === tile.dataset.symbol);
         if (symbol) actions.unshift({ label: 'Expand details', run: () => explorer.expand(symbol) });
         const pressed = tile.getAttribute('aria-pressed') === 'true';
@@ -212,8 +221,8 @@ export const PeriodicTable = defineComponent({
 
     function renderCanvas() {
       return h('div', {
-        ref: canvas, inert: !embed && explorer.expanded.value, role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
-        class: ['viewer-canvas', 'periodic-table', viewer.dragging.value && 'viewer-dragging'],
+        ref: canvas, inert: !embed && !coloring.active.value && explorer.expanded.value, role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
+        class: ['viewer-canvas', 'periodic-table', !embed && coloring.active.value && 'pt-coloring', viewer.dragging.value && 'viewer-dragging'],
         ...(navigation ? {
           onWheel: wheel, onKeydown: keydown, onFocusin: revealFocus,
           onContextmenu: (event: MouseEvent) => {
@@ -239,13 +248,19 @@ export const PeriodicTable = defineComponent({
             tile: embed.tile, colors: props.binding.config.colors,
             hideSeries: Object.values(props.binding.config.masks).some(mask => mask.family),
           } : undefined,
-          display: explorer.display.value, onSelect: explorer.click, onExpand: explorer.expand, onAxis: explorer.axis,
+          coloring: !embed && coloring.active.value ? coloring.painting.value : undefined,
+          display: explorer.display.value,
+          onSelect: (symbol: Symbol, event: MouseEvent) => {
+            if (!embed && coloring.active.value) coloring.paint(symbol);
+            else void explorer.click(symbol, event);
+          }, onExpand: explorer.expand, onAxis: explorer.axis,
         })]),
       ]);
     }
 
     return () => {
-      const actions = embed ? embed.controls() : explorer.expanded.value ? [] : explorer.controls();
+      const actions = embed ? embed.controls() : [coloring.toggle(),
+        ...(coloring.active.value ? coloring.controls() : explorer.expanded.value ? [] : explorer.controls())];
       const workspace = h('div', { class: ['pt-workspace', !embed && 'pt-explorer'] },
         [renderCanvas(), h(Transition, {
           name: 'pt-panel-motion',
@@ -262,10 +277,11 @@ export const PeriodicTable = defineComponent({
               }
             });
           },
-        }, { default: () => embed ? embed.panel() : explorer.panel() })]);
+        }, { default: () => embed ? embed.panel() : coloring.active.value ? null : explorer.panel() })]);
       if (embed && !navigation) return h('div', { class: 'pt-static' }, [...actions, workspace]);
-      return viewer.frame(embed ? title(embed.mode.value) : '118 elements', actions, workspace,
-        embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')] : explorer.footer());
+      return viewer.frame(embed ? title(embed.mode.value) : coloring.active.value ? 'Coloring mode' : '118 elements', actions, workspace,
+        embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')]
+          : coloring.active.value ? coloring.footer() : explorer.footer());
     };
   },
 });
