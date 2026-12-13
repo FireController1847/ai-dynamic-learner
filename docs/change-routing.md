@@ -35,6 +35,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Workspace / library statistics | `src/core/statistics.ts`, `src/components/statistics-context.ts`, `entry-statistics.ts`, `global-statistics.ts`, `src/styles/statistics.css`; activity events live in their owning feature/session modules |
 | Backup reminders / study suppression | `src/app/backup-reminders.ts`, `backup-reminder-policy.ts`, `backup-reminder-ui.ts`, `src/core/study-activity.ts`, `src/components/use-study-session.ts` |
 | GitHub Pages / route output | `webpack.config.mts`, `build/site-config.mts`, `build/page-metadata.mts`, `.github/workflows/deploy-pages.yml` |
+| Shared graph and Periodic Table viewer | `src/components/use-viewer.ts`, `src/styles/viewer.css`, `src/styles/viewer-header.css` |
 | Formal languages / shared traversal and motion | `src/features/formal-languages/trace-controls.ts`, `trace-display.ts`, `trace.css`, `graph.ts`, `graph-editor.css`, and `workspace.css` |
 | Formal languages / PDA, TM, PM | `src/features/formal-languages/machine-model.ts`, `machine-simulation.ts`, `machine-examples.ts`, `machine-workspace.ts`, `tape-strip.ts`, and the three app wrappers |
 | Formal languages / Context-Free Grammar | `src/features/context-free-grammar/` (draft model, grammar parsing and analysis, Earley recognition, derivation witnesses and editor) |
@@ -42,6 +43,9 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Formal languages / shared graph | `src/features/formal-languages/` (state placement, graph canvas, routing, styles) |
 | Formal languages / Finite Automata | `src/features/finite-automata/` (DFA model, algorithms and editor); `src/features/singleton-models.ts` (singleton registry) |
 | Formal languages / Regular Expression | `src/features/regular-expression/` (singleton model, parser, membership engine and UI) |
+| Embedded tool contracts and registry | `src/features/tool-embeds/api.ts`, `src/features/tool-embeds/index.ts`, [host integration](tool-embeds.md) |
+| Periodic Table embedding | `src/features/periodic-table/embed.ts`, `embed-model.ts`, `embed-view.ts`, `embed.css` |
+| Chemistry / Periodic Table | `src/features/periodic-table/` |
 | Calculator | `src/features/calculator/` |
 | Notebook composition/library | `src/features/notebook/notebook.ts`, `library.ts`, `library-model.ts`, `document-types.ts` |
 | Notebook Markdown | `markdown-editor.ts`, `markdown-renderer.ts`, `markdown-outline.ts`, `document-files.ts` |
@@ -75,10 +79,11 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Review authoring | `check-builder.ts`, `question-model.ts`, `fill-blank-editor.ts`, `set-options*.ts` |
 | Review solver uploads / AI algorithms | `src/core/parameterized/solver-package.ts`, `solver-sandbox.ts`, `variant-validation.ts`; `src/features/knowledge-check/solver-editor.ts`, `ai-parameterized-format.ts`, `ai-import-format.ts`, `parameterized-session.ts` |
 | Review parameterized questions | `src/core/parameterized/` (expressions, RNG, solvers, rules, instances, numeric matching); `parameterized-model.ts`, `parameterized-editor.ts`, `parameterized-fields.ts`, `parameterized-session.ts`, `session-state.ts`; see `docs/parameterized-questions.md` |
+| Review Embedded Tool questions | `embedded-question.ts`, `embedded-question-view.ts`, `question-model.ts`, `attempt-history.ts`, `knowledge-session.ts`; see `docs/tool-embeds.md` |
 | Review Dropdown matching | `dropdown-model.ts`, `dropdown-editor.ts`, `question-model.ts`, `knowledge-session.ts`, `session-settings.ts` |
 | Review Markdown context | `context-editor.ts`, `question-model.ts`, `knowledge-session.ts`, shared Markdown components |
 | Review / Publish selection cards | `src/features/knowledge-check/choice-screen.ts`, `mode-picker.ts`, `publishing/publication-setup.ts`, `knowledge-check.css` |
-| Review Study/Quiz/Test | `knowledge-set.ts`, `session-setup.ts`, `session-settings.ts`, `session-intro.ts`, `session-state.ts`, `knowledge-session.ts`, `review-motion.ts`, `review-motion.css` |
+| Review Study/Quiz/Test | `assessment-scoring.ts`, `knowledge-set.ts`, `session-setup.ts`, `session-settings.ts`, `session-intro.ts`, `session-state.ts`, `knowledge-session.ts`, `review-motion.ts`, `review-motion.css` |
 | Review publishing modes / Study sheets / Paged.js | `src/features/knowledge-check/publishing/` (`publication-model.ts`, `prepare-publication.ts`, `publication-job.ts`, `paged-runtime.ts`, `publication-viewport.ts`, `publication-setup.ts`, `publication-settings-dialog.ts`, `publication-heading.ts`, `publication-dropdown.ts`, `study-renderer.ts`, `study-sheet.css`); see `docs/review-publishing.md` |
 | Review imports | `import-knowledge-set.ts`, `index-cards-import-picker.ts`, `fill-blank-import-resolution.ts`, `import-index-cards.ts` |
 | Review AI creation / question mix | `ai-creation.ts`, `ai-creation.css`, `ai-import-format.ts`, `ai-question-mix.ts`, `knowledge-check.ts`, `library.ts` |

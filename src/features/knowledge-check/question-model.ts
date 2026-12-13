@@ -1,3 +1,5 @@
+import { embeddedTools, resolveEmbed, type ToolEmbed } from '../tool-embeds/index.ts';
+import { toolResults } from './embedded-question.ts';
 import {
   DEFAULT_ANSWER_STRICTNESS,
   isAnswerCorrect,
@@ -19,7 +21,7 @@ export interface ChoicePool {
 }
 export const MAX_CHOICE_POOL_TERMS = 100;
 
-export type QuestionType = 'multiple-choice' | 'true-false' | 'short-answer' | 'fill-in-the-blanks' | 'dropdown' | 'statement' | 'parameterized';
+export type QuestionType = 'multiple-choice' | 'true-false' | 'short-answer' | 'fill-in-the-blanks' | 'dropdown' | 'statement' | 'parameterized' | 'embedded-tool';
 export interface Question {
   id: string;
   type: QuestionType;
@@ -37,6 +39,7 @@ export interface Question {
   choicePool?: ChoicePool;
   matches?: DropdownMatch[];
   parameters?: Parameterization;
+  embed?: ToolEmbed;
   generated?: GeneratedVariant;
 }
 export type QuestionResponse = string | string[];
@@ -48,6 +51,7 @@ export const QUESTION_TYPES: readonly { id: QuestionType; label: string }[] = [
   { id: 'fill-in-the-blanks', label: 'Fill in the Blanks' },
   { id: 'dropdown', label: 'Dropdown' },
   { id: 'parameterized', label: 'Parameterized' },
+  { id: 'embedded-tool', label: 'Embedded Tool' },
   { id: 'statement', label: 'Statement' },
 ];
 export const MAX_TEXT = 2000;
@@ -57,6 +61,7 @@ export function createQuestion(type: QuestionType = 'multiple-choice'): Question
   return { id: createId(), type, prompt: '', answer: '', explanation: '',
     choices: type === 'multiple-choice' || type === 'dropdown' ? ['', '', '', ''] : [],
     ...(type === 'dropdown' ? { matches: [{ label: '', answer: '' }, { label: '', answer: '' }] } : {}),
+    ...(type === 'embedded-tool' ? { prompt: 'Fill in the missing fields.', embed: embeddedTools[0].create() } : {}),
     ...(type === 'parameterized' ? { prompt: 'What is {{a}} + {{b}}?', parameters: defaultParameterization() } : {}) };
 }
 
@@ -67,6 +72,7 @@ export function cloneQuestion(question: Question): Question {
       displayCount: question.choicePool.displayCount,
       distractors: [...question.choicePool.distractors],
     } } : {}),
+    ...(question.embed ? { embed: resolveEmbed(question.embed).document } : {}),
     ...(question.parameters ? { parameters: JSON.parse(JSON.stringify(question.parameters)) as Parameterization } : {}),
     ...(question.matches ? { matches: question.matches.map(row => ({ ...row })) } : {}) };
 }
@@ -105,6 +111,7 @@ export function choicePoolProblem(question: Question): string {
 
 export function questionReady(question: Question): boolean {
   if (!question.prompt.trim()) return false;
+  if (question.type === 'embedded-tool') return resolveEmbed(question.embed).slots.length > 0;
   if (question.type === 'statement') return true;
   if (question.type === 'parameterized') return question.generated ? true : !parameterizedProblem(question);
   if (question.type === 'dropdown') return !dropdownProblem(question.matches ?? [], question.choices);
@@ -122,7 +129,7 @@ export function questionReady(question: Question): boolean {
 }
 
 export function questionHasContent(question: Question): boolean {
-  return Boolean(question.prompt.trim() || question.explanation.trim() || question.choices.some(choice => choice.trim()) ||
+  return Boolean(question.embed || question.prompt.trim() || question.explanation.trim() || question.choices.some(choice => choice.trim()) ||
     question.answer.trim() || question.correctAnswers?.some(answer => answer.trim()) ||
     question.choicePool?.distractors.some(term => term.trim()) ||
     question.context?.trim() || question.matches?.some(row => row.label.trim() || row.answer.trim()));
@@ -130,6 +137,7 @@ export function questionHasContent(question: Question): boolean {
 
 export function questionProblem(question: Question): string {
   if (!question.prompt.trim()) return question.type === 'statement' ? 'Enter the statement.' : 'Enter the question.';
+  if (question.type === 'embedded-tool') return questionReady(question) ? '' : 'Make at least one tool field editable.';
   if (question.type === 'statement') return '';
   if (question.type === 'parameterized') return parameterizedProblem(question);
   if (question.type === 'dropdown') return dropdownProblem(question.matches ?? [], question.choices);
@@ -178,6 +186,10 @@ export function questionScored(question: Question): boolean {
 
 export function questionResponseAnswered(question: Question, response: QuestionResponse | undefined): boolean {
   if (question.type === 'statement') return true;
+  if (question.type === 'embedded-tool') {
+    const count = resolveEmbed(question.embed).slots.length;
+    return count > 0 && Array.isArray(response) && response.length === count && response.every(value => value.trim());
+  }
   if (question.type === 'parameterized') return Boolean(question.generated?.answers.length) && Array.isArray(response) && question.generated!.answers.every((_answer, index) => Boolean(response[index]?.trim()));
   if (question.type === 'dropdown') return Boolean(question.matches?.length) && Array.isArray(response) &&
     question.matches!.every((_row, index) => question.choices.some(choice => choice.trim() === response[index]?.trim()));
@@ -217,6 +229,10 @@ export function answerCorrect(
   response: QuestionResponse,
   strictness: AnswerStrictness = DEFAULT_ANSWER_STRICTNESS,
 ): boolean {
+  if (question.type === 'embedded-tool') {
+    const results = toolResults(question, response);
+    return results.length > 0 && results.every(result => result.correct);
+  }
   if (question.type === 'statement') return false;
   if (question.type === 'parameterized') return Boolean(question.generated?.answers.length) && Array.isArray(response) && question.generated!.answers.every((answer, index) => generatedAnswerCorrect(answer, response[index] ?? ''));
   if (question.type === 'dropdown') return Boolean(question.matches?.length) && dropdownCorrectness(question.matches!, response).every(Boolean);
@@ -245,7 +261,7 @@ export function validateQuestions(
   for (const question of value as unknown[]) {
     if (!isRecord(question) || !isValidId(question.id) || ids.has(question.id) ||
         !QUESTION_TYPES.some((type) => type.id === question.type) ||
-        Object.keys(question).some((key) => !['id', 'type', 'prompt', 'answer', 'explanation', 'choices', 'correctAnswers', 'choicePool', 'matches', 'context', 'sourceUnit', 'parameters', 'shownCount'].includes(key)) ||
+        Object.keys(question).some((key) => !['id', 'type', 'prompt', 'answer', 'explanation', 'choices', 'correctAnswers', 'choicePool', 'matches', 'context', 'sourceUnit', 'parameters', 'embed', 'shownCount'].includes(key)) ||
         (Object.hasOwn(question, 'shownCount') && (typeof question.shownCount !== 'number' || !Number.isSafeInteger(question.shownCount) || question.shownCount < 0)) ||
         (Object.hasOwn(question, 'context') && (typeof question.context !== 'string' || question.context.length > MAX_QUESTION_CONTEXT)) ||
         (Object.hasOwn(question, 'sourceUnit') && (typeof question.sourceUnit !== 'string' || !question.sourceUnit.trim() || question.sourceUnit.length > 120)) ||
@@ -273,6 +289,8 @@ export function validateQuestions(
         (question.type !== 'multiple-choice' && question.type !== 'dropdown' && question.choices.length !== 0) ||
         (question.type === 'true-false' && !['', 'True', 'False'].includes(String(question.answer))) ||
         ((question.type === 'fill-in-the-blanks' || question.type === 'statement' || question.type === 'dropdown' || question.type === 'parameterized') && question.answer !== '') ||
+        (question.type !== 'embedded-tool' && Object.hasOwn(question, 'embed')) ||
+        (question.type === 'embedded-tool' && (question.answer !== '' || !resolveEmbed(question.embed).slots.length)) ||
         (question.type !== 'parameterized' && Object.hasOwn(question, 'parameters')) ||
         (question.type !== 'dropdown' && Object.hasOwn(question, 'matches')) ||
         (question.type === 'statement' && question.explanation !== '')) {

@@ -24,6 +24,8 @@ const paths: Record<string, string> = {
   play: 'm8 5 11 7-11 7Z',
   pause: 'M8 5v14M16 5v14',
   'help-circle': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9.1 9a3 3 0 1 1 5.1 2.2c-.9.8-2.2 1.3-2.2 3.1M12 18h.01',
+  'open-in-full': 'M4 20 20 4M13 4h7v7M4 13v7h7',
+  'close-fullscreen': 'M4 20l6-6M4 14h6v6M20 4l-6 6M14 4v6h6',
   'arrow-left': 'M20 12H4m7-7-7 7 7 7',
   'arrow-right': 'M4 12h16m-7-7 7 7-7 7',
   'arrow-up': 'M12 20V4m-7 7 7-7 7 7',

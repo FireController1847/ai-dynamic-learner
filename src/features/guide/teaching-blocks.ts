@@ -1,6 +1,7 @@
 import { isValidId } from '../../core/ids.ts';
 import { isRecord } from '../../core/validation.ts';
 import type { MapTopic } from './library-model.ts';
+import { resolveEmbed, type ToolEmbed } from '../tool-embeds/index.ts';
 import { validTeachingContent, type ParameterizedTeachingContent } from './parameterized-teaching.ts';
 
 /**
@@ -20,6 +21,7 @@ export type TeachingBlock =
   | { id: string; kind: 'guided-practice'; title: string; stage: 'guided' | 'apply' | 'revisit';
       setup: string; prompt: string; hint: string; reveal: string; reflection?: string }
   | { id: string; kind: 'check'; title: string; question: string; options: TeachingChoice[]; correctId: string }
+  | { id: string; kind: 'embedded-tool'; title: string; caption?: string; embed: ToolEmbed }
   | { id: string; kind: 'connection'; title: string; body: string; next?: string };
 
 export interface TeachingSide { label: string; description: string; points: string[] }
@@ -163,6 +165,11 @@ export function validateTeachingLesson(value: unknown, ids: Set<string>): assert
           throw new Error('An understanding check has no matching answer.');
         break;
       }
+      case 'embedded-tool':
+        strictKeys(block, ['id','kind','title','caption','embed'], 'Embedded tool');
+        optionalText(block.caption, 'Embedded tool caption');
+        resolveEmbed(block.embed);
+        break;
       case 'connection':
         strictKeys(block, ['id','kind','title','body','next'], 'Connection');
         requiredText(block.body, 'Connection body');

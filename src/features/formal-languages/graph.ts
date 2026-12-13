@@ -1,4 +1,5 @@
-import { computed, defineComponent, h, onBeforeUnmount, onActivated, onMounted, onDeactivated, ref, watch, useId, nextTick, type PropType } from 'vue';
+import { useViewer, type ViewerAction } from '../../components/use-viewer.ts';
+import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, useId, type PropType } from 'vue';
 import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point, type Transition } from './graph-model.ts';
 import { available, snap } from './graph-editing.ts';
 import { connections } from './geometry.ts';
@@ -7,12 +8,7 @@ export type GraphTool = 'select' | 'state' | 'final' | 'transition';
 export type GraphSelection = { kind: 'state'; id: string } | { kind: 'edge'; from: string; to: string };
 export type GraphContextTarget = GraphSelection | { kind: 'background'; point: Point };
 export interface NodePresentation { shape: 'circle' | 'oval' | 'diamond' | 'rectangle'; label: string; sublabel?: string }
-export interface GraphContextAction { label: string; run: () => void; disabled?: boolean }
-const VIEW_WIDTH = 960, VIEW_HEIGHT = 640;
-type Drag = {
-  pointer: number; state: string | null; start: Point; screen: Point; center: Point;
-  scale: number; original: Point | null; moved: boolean;
-};
+export type GraphContextAction = ViewerAction;
 
 export const AutomataGraph = defineComponent({
   name: 'AutomataGraph',
@@ -56,37 +52,17 @@ export const AutomataGraph = defineComponent({
     const gridId = uid + '-grid';
     const arrowId = (tone: string) => uid + '-arrow-' + tone;
     const svg = ref<SVGSVGElement | null>(null);
-    const viewport = ref({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
-    let observer: ResizeObserver | undefined, initialFit = true;
-    const center = ref<Point>({ x: WIDTH / 2, y: HEIGHT / 2 });
-    const zoom = ref(100);
+    const viewer = useViewer('Graph', svg, { x: WIDTH / 2, y: HEIGHT / 2 }, positionGraph);
+    const { viewport, center, zoom, expanded, button } = viewer;
     const motionStep = ref(-1);
     watch(() => props.traceIndex, (current, previous) => { motionStep.value = current === previous + 1 ? current : -1; });
     const visited = computed(() => new Set(props.visitedStates));
     const traversed = computed(() => new Set(props.traversedEdges.map(edge => JSON.stringify([edge.from,edge.to]))));
-    const expanded = ref(false);
-    const section = ref<HTMLElement | null>(null);
-    const menuElement = ref<HTMLElement | null>(null);
-    const menu = ref<{ x: number; y: number; actions: GraphContextAction[] } | null>(null);
-    let menuFocus: HTMLElement | SVGElement | null = null;
     let lastStateClick: { id: string; time: number } | null = null;
-    function closeMenu(restore = true) {
-      menu.value = null;
-      if (restore) void nextTick(() => menuFocus?.isConnected && menuFocus.focus());
-    }
     function openMenu(target: GraphContextTarget, x: number, y: number, focus: Element | null) {
       const actions = props.contextActions(target);
-      if (target.kind === 'background') actions.push({ label: 'Center graph', run: centerGraph }, { label: 'Reset zoom', run: () => changeZoom(100) });
-      if (!actions.length) return;
-      menuFocus = focus instanceof HTMLElement || focus instanceof SVGElement ? focus : null;
-      menu.value = { x, y, actions };
-      void nextTick(() => {
-        const element = menuElement.value;
-        if (!element) return;
-        const rect = element.getBoundingClientRect();
-        if (menu.value) { menu.value.x = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)); menu.value.y = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)); }
-        element.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
-      });
+      if (target.kind === 'background') actions.push(...viewer.viewActions('graph'));
+      viewer.openMenu(actions, x, y, focus);
     }
     function targetAt(element: Element | null): GraphSelection | null {
       const state = element?.closest('[data-state]');
@@ -114,18 +90,7 @@ export const AutomataGraph = defineComponent({
       if (rect) openMenu(target, rect.left + rect.width / 2, rect.top + rect.height / 2, element);
       return true;
     }
-    function menuKey(event: KeyboardEvent) {
-      if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); event.stopPropagation(); closeMenu(); return; }
-      const buttons = Array.from(menuElement.value?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
-      const index = buttons.findIndex(button => button === document.activeElement);
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
-          (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
-        buttons[next]?.focus();
-      }
-    }
-    const drag = ref<Drag | null>(null);
+    let drag: { state: string | null; original: Point | null; start: Point } | null = null;
     const position = ref<{ id: string; point: Point } | null>(null);
     const states = computed(() => props.model.states.map(state =>
       state.id === position.value?.id ? { ...state, ...position.value.point } : state));
@@ -134,9 +99,11 @@ export const AutomataGraph = defineComponent({
       const w = viewport.value.width * 100 / zoom.value, height = viewport.value.height * 100 / zoom.value;
       return { x: center.value.x - w / 2, y: center.value.y - height / 2, w, height };
     });
-    function centerGraph() {
+    function positionGraph(fitZoom: boolean) {
       if (!props.model.states.length) {
-        center.value = { x: WIDTH / 2, y: HEIGHT / 2 }; zoom.value = 100; return;
+        center.value = { x: WIDTH / 2, y: HEIGHT / 2 };
+        if (fitZoom) zoom.value = 100;
+        return;
       }
       const xs = props.model.states.flatMap(state => [state.x - (props.starts.includes(state.id) ? 80 : 38), state.x + 38]);
       const ys = props.model.states.flatMap(state => [state.y - 38, state.y + 54]);
@@ -148,25 +115,12 @@ export const AutomataGraph = defineComponent({
       }
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
       center.value = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+      if (!fitZoom) return;
       zoom.value = Math.max(25, Math.min(100, Math.floor(Math.min(viewport.value.width / (maxX - minX + 96),
         viewport.value.height / (maxY - minY + 96)) * 4) * 25));
     }
-    centerGraph();
-    function observeViewport() {
-      if (observer || !svg.value) return;
-      observer = new ResizeObserver(() => {
-        // Use the CSS viewport, not the SVG content's bounding box.
-        const width = svg.value?.clientWidth ?? 0, height = svg.value?.clientHeight ?? 0;
-        if (width <= 0 || height <= 0) return;
-        viewport.value = { width, height };
-        if (initialFit) { initialFit = false; centerGraph(); }
-      });
-      observer.observe(svg.value);
-    }
-    onMounted(observeViewport); onActivated(observeViewport);
-    function stopObserving() { observer?.disconnect(); observer = undefined; }
-    onDeactivated(stopObserving); onBeforeUnmount(stopObserving);
-    watch(() => props.recenter, centerGraph);
+    positionGraph(false);
+    watch(() => props.recenter, () => positionGraph(true));
     watch(() => props.locate, request => {
       const state = props.model.states.find(state => state.id === request?.id);
       if (state) center.value = { x: state.x, y: state.y };
@@ -177,45 +131,30 @@ export const AutomataGraph = defineComponent({
       const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
       return { x: p.x, y: p.y };
     }
-    function changeZoom(next: number, anchor?: Point | null) {
-      const clamped = Math.max(25, Math.min(300, next));
-      if (anchor) {
-        const ratio = zoom.value / clamped;
-        center.value = { x: anchor.x + (center.value.x - anchor.x) * ratio,
-          y: anchor.y + (center.value.y - anchor.y) * ratio };
-      }
-      zoom.value = clamped;
-    }
     function pointerDown(event: PointerEvent) {
       if (event.button !== 0 || !event.isPrimary) return;
       const target = event.target instanceof Element ? event.target : null;
       const edge = target?.closest('[data-edge-from]');
       if (edge) return;
       const id = target?.closest('[data-state]')?.getAttribute('data-state') ?? null;
-      const point = world(event), matrix = svg.value?.getScreenCTM();
-      if (!point || !matrix) return;
+      const point = world(event), canvas = svg.value, matrix = canvas?.getScreenCTM();
+      if (!point || !canvas || !matrix) return;
       const state = props.model.states.find(state => state.id === id);
-      drag.value = { pointer: event.pointerId, state: id, start: point,
-        screen: { x: event.clientX, y: event.clientY }, center: { ...center.value },
-        scale: Math.hypot(matrix.a, matrix.b), original: state ? { x: state.x, y: state.y } : null, moved: false };
-      svg.value?.setPointerCapture(event.pointerId);
+      drag = { state: id, start: point, original: state ? { x: state.x, y: state.y } : null };
+      viewer.beginDrag(event, canvas, Math.hypot(matrix.a, matrix.b));
     }
     function pointerMove(event: PointerEvent) {
-      const d = drag.value;
-      if (!d || d.pointer !== event.pointerId) return;
-      const dx = event.clientX - d.screen.x, dy = event.clientY - d.screen.y;
-      if (!d.moved && Math.hypot(dx, dy) < 5) return;
-      d.moved = true;
-      if (d.state && d.original && props.tool === 'select') {
-        const point = snap({ x: d.original.x + dx / d.scale, y: d.original.y + dy / d.scale });
+      const d = drag;
+      viewer.moveDrag(event, d?.state ? (dx, dy) => {
+        if (!d.state || !d.original || props.tool !== 'select') return;
+        const point = snap({ x: d.original.x + dx, y: d.original.y + dy });
         if (available(props.model, point, d.state)) position.value = { id: d.state, point };
-      } else if (!d.state) {
-        center.value = { x: d.center.x - dx / d.scale, y: d.center.y - dy / d.scale };
-      }
+      } : undefined);
     }
     function endPointer(event: PointerEvent, cancelled = false) {
-      const d = drag.value;
-      if (!d || d.pointer !== event.pointerId) return;
+      const result = viewer.endDrag(event);
+      if (!result || !drag) return;
+      const d = { ...drag, ...result };
       if (!cancelled) {
         if (d.moved && position.value) emit('move', position.value.id, position.value.point);
         else if (!d.moved) {
@@ -229,12 +168,10 @@ export const AutomataGraph = defineComponent({
             emit('background', d.start);
         }
       }
-      position.value = null; drag.value = null;
-      if (svg.value?.hasPointerCapture(event.pointerId)) svg.value.releasePointerCapture(event.pointerId);
+      position.value = null; drag = null;
     }
     function resetInteraction() {
-      if (drag.value && svg.value?.hasPointerCapture(drag.value.pointer)) svg.value.releasePointerCapture(drag.value.pointer);
-      drag.value = null; position.value = null; expanded.value = false; closeMenu(false); lastStateClick = null;
+      drag = null; position.value = null; lastStateClick = null;
     }
     onDeactivated(resetInteraction); onBeforeUnmount(resetInteraction);
     function keyState(event: KeyboardEvent, id: string) {
@@ -247,35 +184,16 @@ export const AutomataGraph = defineComponent({
         event.preventDefault(); emit('move', id, { x: state.x + offset.x, y: state.y + offset.y });
       }
     }
-    const button = (label: string, action: () => void, extra: Record<string, unknown> = {}) =>
-      h('button', { type: 'button', class: 'quiet-button', onClick: action, ...extra }, label);
-    return () => h('section', { ref: section, class: ['fa-graph', expanded.value && 'fa-graph-expanded'],
-      onKeydown: (event: KeyboardEvent) => {
-        if (event.key === 'Escape' && expanded.value && !menu.value) { event.stopPropagation(); expanded.value = false; }
-      } }, [
-      expanded.value ? h('button', { type: 'button', tabindex: -1, class: 'fa-expanded-backdrop', 'aria-label': 'Restore graph', onClick: () => { expanded.value = false; } }) : null,
-      h('div', { class: 'fl-header' }, [
-        h('div', { class: 'fl-header-info' }, [h('strong', 'Graph'), h('span', { class: 'fl-muted' }, props.model.states.length + ' states · ' + props.model.transitions.length + ' transitions')]),
-        h('div', { class: 'fl-header-actions' }, [
-          button(props.issueCount ? '⚠ Check graph' : '✓ Valid', () => emit('check'), { class: ['quiet-button', props.issueCount ? 'fa-error' : 'fa-success'], title: props.issueCount ? props.issueCount + ' structural issue(s)' : 'All structural checks pass' }),
-          button('Table', () => emit('table')),
-          !expanded.value ? button(props.toolsVisible ? 'Hide tools' : 'Show tools', () => emit('toggleTools'), { 'aria-expanded': props.toolsVisible }) : null,
-          !expanded.value ? button(props.detailsVisible ? 'Hide details' : 'Show details', () => emit('toggleDetails'), { 'aria-expanded': props.detailsVisible }) : null,
-        ]),
-      ]),
-      h('div', { class: 'fa-graph-toolbar' }, [
-        button('Center', centerGraph), button('−', () => changeZoom(zoom.value - 25), { 'aria-label': 'Zoom out' }),
-        h('label', { class: 'fa-zoom' }, [
-          h('span', zoom.value + '%'),
-          h('input', { type: 'range', min: 25, max: 300, step: 25, value: zoom.value, 'aria-label': 'Graph zoom',
-            onInput: (event: Event) => changeZoom(Number((event.target as HTMLInputElement).value)) }),
-        ]),
-        button('+', () => changeZoom(zoom.value + 25), { 'aria-label': 'Zoom in' }),
-        button('100%', () => changeZoom(100), { title: 'Reset zoom' }),
-        button(expanded.value ? 'Restore' : 'Expand', () => { expanded.value = !expanded.value; }, { class: 'quiet-button fa-expand' }),
-      ]),
+    return () => viewer.frame(
+      props.model.states.length + ' states · ' + props.model.transitions.length + ' transitions',
+      [
+        button(props.issueCount ? '⚠ Check graph' : '✓ Valid', () => emit('check'), { class: ['quiet-button', props.issueCount ? 'fa-error' : 'fa-success'], title: props.issueCount ? props.issueCount + ' structural issue(s)' : 'All structural checks pass' }),
+        button('Table', () => emit('table')),
+        !expanded.value ? button(props.toolsVisible ? 'Hide tools' : 'Show tools', () => emit('toggleTools'), { 'aria-expanded': props.toolsVisible }) : null,
+        !expanded.value ? button(props.detailsVisible ? 'Hide details' : 'Show details', () => emit('toggleDetails'), { 'aria-expanded': props.detailsVisible }) : null,
+      ],
       h('svg', {
-        ref: svg, class: ['fa-canvas', drag.value?.moved && 'fa-dragging', 'fa-tool-' + props.tool],
+        ref: svg, class: ['viewer-canvas', viewer.dragging.value && 'viewer-dragging', 'fa-tool-' + props.tool],
         viewBox: [view.value.x, view.value.y, view.value.w, view.value.height].join(' '),
         'aria-label': props.graphLabel, role: 'group', tabindex: 0, onContextmenu: contextMenu,
         onKeydown: (event: KeyboardEvent) => {
@@ -287,10 +205,7 @@ export const AutomataGraph = defineComponent({
         onPointerup: (event: PointerEvent) => endPointer(event),
         onPointercancel: (event: PointerEvent) => endPointer(event, true),
         onLostpointercapture: (event: PointerEvent) => endPointer(event, true),
-        onWheel: (event: WheelEvent) => {
-          if (event.ctrlKey || event.metaKey) return;
-          event.preventDefault(); if (!drag.value && event.deltaY) changeZoom(zoom.value + (event.deltaY < 0 ? 25 : -25), world(event));
-        },
+        onWheel: (event: WheelEvent) => viewer.wheel(event, world(event)),
       }, [
         h('defs', [
           h('pattern', { id: gridId, width: GRID, height: GRID, patternUnits: 'userSpaceOnUse' }, [
@@ -351,16 +266,10 @@ export const AutomataGraph = defineComponent({
           ]);
         }),
       ]),
-      h('div', { class: 'fl-footer' }, [
+      [
         h('span', { class: props.footerError ? 'fa-error' : 'fl-muted', role: props.footerError ? 'alert' : undefined }, props.footerText),
         button('Properties', () => { if (props.selection) emit('properties', props.selection); }, { disabled: !props.selection }),
-      ]),
-      menu.value ? h('div', { class: 'fa-context-layer', onPointerdown: (event: PointerEvent) => { if (event.target === event.currentTarget) closeMenu(); }, onContextmenu: (event: MouseEvent) => { event.preventDefault(); closeMenu(); } }, [
-        h('div', { ref: menuElement, class: 'fa-context-menu', role: 'menu', 'aria-label': 'Graph context actions',
-          style: { left: menu.value.x + 'px', top: menu.value.y + 'px' }, onKeydown: menuKey },
-          menu.value.actions.map(action => h('button', { type: 'button', role: 'menuitem', disabled: action.disabled,
-            onClick: () => { const focus = menuFocus; closeMenu(false); if (focus?.isConnected) focus.focus(); action.run(); } }, action.label))),
-      ]) : null,
-    ]);
+      ],
+    );
   },
 });

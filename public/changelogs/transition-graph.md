@@ -1,3 +1,20 @@
+## v1.2.1
+
+<small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>
+
+- **Viewer:** Graphs open at 125% zoom, with separate Fit and Center actions in the toolbar and context menu. Center preserves the current zoom.
+- **Polish:** Improved touchpad zoom sensitivity and clarified expand and restore controls.
+
+<details>
+<summary>View 4 commits</summary>
+<ol>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b474f2f671109bfb0bfd7c48a9b01464abeb10db">b474f2f</a> — Open viewers at 125% and add element selection in Periodic Table v0.5.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b9ce426e33eba3c1200415723d0b955803cef37b">b9ce426</a> — Reduce touchpad zoom sensitivity, use viewer arrows and list Chemistry first</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b5f0f98248f838b77a4ef273a137228d7b67a3e0">b5f0f98</a> — Separate Fit and Center in shared viewers and refresh Periodic Table v0.6.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1f0512f5acf96658a72494db7384385cf60c7387">1f0512f</a> — Consolidate next into Dynamic Learner v1.3.0 release versions</li>
+</ol>
+</details>
+
 ## v1.2.0
 
 <small data-utc="2026-12-13T05:07:43Z">December 12, 2026 at 10:07 PM MST</small>

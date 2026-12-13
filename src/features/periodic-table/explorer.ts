@@ -1,0 +1,205 @@
+import { computed, h, nextTick, ref, Transition, type VNode } from 'vue';
+import { elements, type ElementSymbol } from './elements.ts';
+import { axisNote, explanation, isMetric, label, makeScale, metrics, missingColor, modes, positions, symbols, title, type Mode } from './properties.ts';
+import { properties } from './reference.ts';
+import { Icon } from '../../components/icon.ts';
+import { details } from './details.ts';
+
+// Animate sections inside an existing panel without changing its measured bounds.
+function revealSection(content: () => VNode | null) {
+  return h(Transition, { name: 'pt-section-motion' }, { default: () => {
+    const child = content();
+    return child ? h('div', { class: 'pt-reveal-section' }, [h('div', [child])]) : null;
+  } });
+}
+
+function button(text: string, run: () => void, pressed?: boolean) {
+  return h('button', { type: 'button', class: 'quiet-button', 'aria-pressed': pressed, onClick: run }, text);
+}
+
+export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
+  const mode = ref<Mode>('family');
+  const group = ref(0), period = ref(0), category = ref('');
+  const search = ref(''), low = ref(''), high = ref('');
+  const selected = ref<ElementSymbol[]>([]);
+  const expanded = ref(false);
+  const panelElement = ref<HTMLElement | null>(null);
+  const panelAtStart = ref(false);
+
+  async function click(s: ElementSymbol, event: MouseEvent) {
+    // Let native dblclick expand the selection without toggling it off first.
+    if (event.detail > 1) return;
+    const opening = !panelElement.value;
+    const tile = opening && !event.detail && event.currentTarget instanceof HTMLElement
+      ? event.currentTarget.getBoundingClientRect() : null;
+    choose(s);
+    if (opening) {
+      await nextTick();
+      const panel = panelElement.value?.getBoundingClientRect();
+      const x = tile ? tile.left + tile.width / 2 : event.clientX;
+      const y = tile ? tile.top + tile.height / 2 : event.clientY;
+      if (panel && x >= panel.left && y >= panel.top) panelAtStart.value = true;
+    }
+  }
+
+  function expand(s: ElementSymbol) {
+    choose(s, false);
+    expanded.value = true;
+    void nextTick(() => {
+      panelElement.value?.scrollTo(0, 0);
+      panelElement.value?.querySelector('button')?.focus();
+    });
+  }
+
+  const compare = ref(false), showKey = ref(false);
+  const scale = computed(() => makeScale(mode.value));
+  const query = computed(() => search.value.toLowerCase().trim().replaceAll(' ', ''));
+  const matches = computed(() => symbols.filter(s => {
+    const e = elements[s], p = positions.get(s)!;
+    const q = query.value;
+    if (/^\d+$/.test(q)) {
+      if (e.number !== Number(q)) return false;
+    } else if (q && ![s, e.name, e.family, properties[s].state, properties[s].configuration].some(text =>
+      text.toLowerCase().replaceAll(' ', '').includes(q))) return false;
+    if ((group.value && group.value !== p.group) || (period.value && period.value !== p.period)) return false;
+    const key = mode.value;
+    if (isMetric(key) && (low.value || high.value)) {
+      const n = properties[s][key];
+      return n !== null && (!low.value || n >= Number(low.value)) && (!high.value || n <= Number(high.value));
+    }
+    return !category.value || category.value === label(s, key);
+  }));
+  const result = computed(() => matches.value.find(s => [s.toLowerCase(), elements[s].name.toLowerCase(),
+    String(elements[s].number)].includes(query.value)) ?? matches.value[0]);
+  const note = computed(() => axisNote(group.value, period.value));
+  const filtered = computed(() => Boolean(query.value || category.value || group.value || period.value || low.value || high.value));
+
+  function clear() {
+    search.value = category.value = low.value = high.value = '';
+    group.value = period.value = 0;
+  }
+
+  function choose(s: ElementSymbol, toggle = true) {
+    const list = selected.value;
+    if (list.includes(s)) {
+      if (toggle) {
+        selected.value = list.filter(item => item !== s);
+        if (!selected.value.length) { search.value = ''; expanded.value = false; }
+      }
+    } else selected.value = compare.value && list.length ? [list[0], s] : [s];
+  }
+
+  function axis(kind: 'group' | 'period', index: number) {
+    const active = kind === 'group' ? group : period;
+    const next = active.value === index ? 0 : index;
+    clear();
+    active.value = next;
+    showKey.value = Boolean(next);
+  }
+
+  function controls() {
+    return [
+      h('form', { class: 'pt-search', role: 'search', onSubmit: (event: Event) => {
+        event.preventDefault();
+        if (result.value) { choose(result.value, false); reveal(result.value); }
+      } }, [
+        h('input', { type: 'search', placeholder: 'Find an element', value: search.value,
+          'aria-label': 'Search name, symbol, number, family, state or configuration',
+          title: 'Name, symbol, number, family, state or electron configuration',
+          onInput: (e: Event) => { search.value = (e.target as HTMLInputElement).value; } }),
+        h('button', { type: 'submit', class: 'quiet-button', disabled: !result.value }, 'Find'),
+      ]),
+      h('select', { 'aria-label': 'Display property', value: mode.value, onChange: (e: Event) => {
+        if (!(e.target instanceof HTMLSelectElement)) return;
+        const value = e.target.value;
+        const next = modes.find(m => m === value);
+        if (!next) return;
+        mode.value = next;
+        category.value = low.value = high.value = '';
+        showKey.value = true;
+      } }, modes.map(m => h('option', { value: m }, title(m)))),
+      button('Legend', () => { showKey.value = !showKey.value; }, showKey.value),
+      button('Compare', () => {
+        compare.value = !compare.value;
+        if (!compare.value) selected.value = selected.value.slice(0, 1);
+      }, compare.value),
+    ];
+  }
+
+  function legend() {
+    const key = mode.value;
+    const colors = scale.value;
+    const range = (text: string, field: typeof low) => h('label', [text, h('input', {
+      type: 'number', step: 'any', value: field.value, onInput: (e: Event) => { field.value = (e.target as HTMLInputElement).value; },
+    })]);
+    return h('section', { class: 'pt-legend', key }, [
+      h('strong', title(key)),
+      h('p', explanation(key)),
+      key === 'radius' || key === 'electronegativity' || key === 'ionization'
+        ? h('p', { class: 'pt-direction' }, key === 'radius' ? '↙ Generally increases down and left' : '↗ Generally increases up and right')
+        : null,
+      colors.legend ? h('div', { class: 'pt-swatches' }, [...colors.legend].map(([value, color]) =>
+        h('button', { type: 'button', 'aria-pressed': category.value === value,
+          onClick: () => { category.value = category.value === value ? '' : value; } },
+        [h('i', { style: { backgroundColor: color } }), value]))) : isMetric(key) ? [
+        h('div', { class: 'pt-ramp' }, [String(colors.min), h('i'), String(colors.max) + ' ' + metrics[key][1]]),
+        colors.missing ? h('span', { class: 'pt-note' }, [h('i', { style: { background: missingColor } }),
+          key === 'discovery' ? 'Ancient' : 'Unknown']) : null,
+        h('div', { class: 'pt-range' }, [range('Min', low), range('Max', high)]),
+      ] : null,
+    ]);
+  }
+
+  function panel() {
+    if (!showKey.value && !selected.value.length && !compare.value) return null;
+    return h('aside', {
+      onVnodeUnmounted: () => { panelAtStart.value = false; },
+      ref: panelElement, class: ['pt-panel', panelAtStart.value && 'pt-panel-start', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
+      'aria-label': 'Table information',
+      onKeydown: (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && expanded.value) { event.stopPropagation(); expanded.value = false; }
+      },
+    }, [
+      h('div', { class: 'pt-heading' }, [
+        h('strong', compare.value ? 'Compare elements' : selected.value.length ? 'Element details' : 'Legend'),
+        selected.value.length ? h('button', {
+          type: 'button', class: 'quiet-button pt-detail-toggle', 'aria-expanded': expanded.value,
+          'aria-label': expanded.value ? 'Restore details' : 'Expand details',
+          title: expanded.value ? 'Restore details' : 'Expand details',
+          onClick: () => { expanded.value = !expanded.value; panelElement.value?.scrollTo(0, 0); },
+        }, [h(Icon, { name: expanded.value ? 'close-fullscreen' : 'open-in-full' })]) : null,
+        button('Close', () => {
+          expanded.value = false;
+          search.value = '';
+          selected.value = [];
+          compare.value = showKey.value = false;
+        }),
+      ]),
+      revealSection(() => showKey.value && !expanded.value ? h('div', [
+        note.value ? h('p', note.value) : null,
+        legend(),
+      ]) : null),
+      revealSection(() => selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
+        details(selected.value, compare.value, s => choose(s))) : null),
+    ]);
+  }
+
+  function footer() {
+    return [
+      h('span', { class: 'viewer-summary', role: 'status' }, filtered.value
+        ? [matches.value.length === 1 ? '1 match' : matches.value.length + ' matches', category.value, group.value && 'Group ' + group.value,
+          period.value && 'Period ' + period.value, result.value && 'First result: ' + elements[result.value].name].filter(Boolean).join(' · ')
+        : compare.value ? 'Choose two elements. Select another to replace the second.'
+          : 'Select an element for details · Select a group or period number to highlight it'),
+      filtered.value ? button('Clear filters', clear) : null,
+    ];
+  }
+
+  const display = computed(() => ({
+    mode: mode.value, group: group.value, period: period.value, selected: selected.value,
+    matches: new Set(matches.value), color: scale.value.color,
+  }));
+  return { display, controls, panel, panelElement, footer, click, axis, expand, expanded };
+}
+
+export type Display = ReturnType<typeof useExplorer>['display']['value'];

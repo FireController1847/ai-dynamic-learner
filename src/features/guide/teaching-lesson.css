@@ -358,3 +358,10 @@
 .guide-practice-retry{justify-self:start}
 .guide-algorithm-reminder{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;background:var(--surface-subtle);overflow-wrap:anywhere}
 .guide-algorithm-reminder :is(pre,table){max-width:100%;overflow-x:auto}
+
+/* Embedded tools use their own responsive viewer and controls within a lesson. */
+.guide-embedded-tool,.guide-tool-editor{display:grid;gap:10px;min-width:0}
+.guide-tool-editor>.guide-teach-field{min-width:0}
+.guide-embedded-tool-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.guide-embedded-tool-results{margin:0;padding-inline-start:24px;overflow-wrap:anywhere}
+.guide-embedded-tool-results li+li{margin-top:6px}

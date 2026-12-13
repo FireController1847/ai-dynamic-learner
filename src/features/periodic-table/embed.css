@@ -1,0 +1,51 @@
+.pt-author { display: grid; gap: 10px; min-width: 0; }
+.pt-author > div:not(.pt-workspace, .pt-static), .pt-author label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pt-author .pt-targets { max-height: 10rem; overflow: auto; }
+.pt-targets button { min-width: 38px; padding: 4px; }
+.pt-targets [aria-pressed='true'] { background: var(--brand-tint); border-color: var(--brand); }
+.pt-author p { margin: 0; font-size: 12px; color: var(--text-secondary); }
+.pt-embed { min-width: 0; }
+:is(.pt-embed, .pt-author) > .viewer-frame:not(.viewer-frame-expanded) { height: clamp(360px, 65vh, 720px); }
+.pt-static .pt-workspace { align-items: flex-start; }
+.pt-static .periodic-table { overflow: auto; height: auto; touch-action: auto; cursor: default; }
+.pt-static .periodic-sheet { position: relative; top: auto; left: auto; margin-inline: auto; }
+.pt-static .pt-panel { max-height: 60vh; }
+.pt-static .periodic-table:has(+ .pt-panel) { height: auto; }
+@container pt (max-width: 680px) {
+  .pt-static .periodic-table:has(+ .pt-panel) { margin-bottom: 18rem; }
+  .pt-static .pt-workspace .pt-panel { inset: auto 0 0; height: 18rem; max-height: none; }
+}
+.pt-omitted::before { content: ''; display: block; aspect-ratio: 1; }
+.pt-muted-bands polygon { fill: var(--surface-subtle); stroke: var(--control-border); }
+.periodic-tile.pt-selected { box-shadow: inset 0 0 0 2px currentColor; opacity: 1; }
+.periodic-values > span:has(.pt-response) { width: 47%; min-width: 0; }
+.periodic-name:has(.pt-response) { width: 100%; }
+.periodic-tile .pt-response {
+  display: block;
+  width: 96%;
+  min-width: 0;
+  margin: auto;
+  padding: 0;
+  border: 1px dashed #42617f;
+  border-radius: 2px;
+  background: #ffffffd9;
+  color: #10192b;
+  text-align: center;
+  font: inherit;
+  font-size: 12cqi;
+  line-height: 1.2;
+  touch-action: manipulation;
+}
+.periodic-tile strong .pt-response { font-size: 20cqi; }
+.periodic-tile .pt-response:focus { border: 1px solid #0f548c; background: white; box-shadow: inset 0 0 0 1px #0f548c; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .periodic-tile .pt-response {
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+}

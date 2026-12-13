@@ -1,10 +1,11 @@
+import { gradeAssessment } from './assessment-scoring.ts';
+import { validateToolResponses } from './embedded-question.ts';
 import type { GeneratedVariant } from '../../core/parameterized/generator.ts';
 import { validateGeneratedVariant } from '../../core/parameterized/variant-validation.ts';
 import { createId, isValidId } from '../../core/ids.ts';
 import { isRecord } from '../../core/validation.ts';
-import { answerCorrect, cloneQuestion, questionScored, validateQuestions, type Question, type QuestionResponse } from './question-model.ts';
-import { validateSetOptions } from './set-options.ts';
-import { answerStrictnessForQuestion, type SessionSettings } from './session-settings.ts';
+import { cloneQuestion, validateQuestions, type Question, type QuestionResponse } from './question-model.ts';
+import { validateSessionSettings, type SessionSettings } from './session-settings.ts';
 
 export type AssessmentMode = 'quiz' | 'test';
 
@@ -45,19 +46,15 @@ export function completedReviewAttempt(
     delete template.generated;
     return template;
   });
-  const correctIds = questions.filter(question => questionScored(question) &&
-    answerCorrect(question, responses[question.id] ?? '', answerStrictnessForQuestion(settings, question.type)))
-    .map(question => question.id);
   return {
     id: createId(), mode, completedAt: Date.now(), settings: copy(settings),
     questions: copy(templates), variants,
     responses: copy(responses), feedbackResponses: copy(feedbackResponses),
-    attempts: { ...attempts }, correctIds,
-    score: correctIds.length, scoredCount: questions.filter(questionScored).length, expired,
+    attempts: { ...attempts }, ...gradeAssessment(questions, responses, settings), expired,
   };
 }
 
-export function reviewedQuestions(attempt: ReviewAttempt): Question[] {
+export function reviewedQuestions(attempt: Pick<ReviewAttempt, 'questions' | 'variants'>): Question[] {
   return attempt.questions.map(question => ({
     ...cloneQuestion(question),
     ...(attempt.variants[question.id] ? { generated: copy(attempt.variants[question.id]) } : {}),
@@ -68,7 +65,7 @@ function natural(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function validResponses(value: unknown, ids: Set<string>): boolean {
+function validResponses(value: unknown, ids: Set<string>): value is Record<string, QuestionResponse> {
   return isRecord(value) && Object.entries(value).every(([id, response]) =>
     ids.has(id) && (typeof response === 'string' && response.length <= 2000 ||
       Array.isArray(response) && response.length <= 1000 &&
@@ -93,19 +90,7 @@ export function validateReviewHistory(value: unknown): asserts value is ReviewAt
     validateQuestions(attempt.questions, { allowGeneratedHistorySnapshots: true });
     if (!attempt.questions.length) throw new Error('A Review attempt has no questions.');
     const ids = new Set((attempt.questions as Question[]).map(question => question.id));
-    if (!isRecord(attempt.settings) || Object.keys(attempt.settings).some(key => ![
-      'order','presentation','allowBack','questionLimit','shuffleChoices','shortAnswerStrictness',
-      'fillBlankAnswerStrictness','quizAttempts','timeLimitMinutes','showTestAnswers',
-    ].includes(key))) throw new Error('A Review attempt has invalid settings.');
-    const settings = attempt.settings;
-    validateSetOptions({
-      description: '', assessmentOrder: settings.order, quizQuestionLimit: settings.questionLimit, testQuestionLimit: settings.questionLimit,
-      quizPresentation: settings.presentation, testPresentation: settings.presentation,
-      quizAllowBack: settings.allowBack, testAllowBack: settings.allowBack,
-      shuffleChoices: settings.shuffleChoices, shortAnswerStrictness: settings.shortAnswerStrictness,
-      fillBlankAnswerStrictness: settings.fillBlankAnswerStrictness, quizAttempts: settings.quizAttempts,
-      timeLimitMinutes: settings.timeLimitMinutes, showTestAnswers: settings.showTestAnswers,
-    });
+    validateSessionSettings(attempt.settings);
     if (!isRecord(attempt.variants) || Object.entries(attempt.variants).some(([id, variant]) => {
       const question = (attempt.questions as Question[]).find(q => q.id === id);
       // Materializing a parameterized template changes its public type for choice,
@@ -121,11 +106,21 @@ export function validateReviewHistory(value: unknown): asserts value is ReviewAt
         !Array.isArray(attempt.correctIds) || attempt.correctIds.length > ids.size ||
         new Set(attempt.correctIds).size !== attempt.correctIds.length ||
         attempt.correctIds.some(id => typeof id !== 'string' || !ids.has(id)) ||
-        !natural(attempt.score) || attempt.score !== attempt.correctIds.length ||
+        !natural(attempt.score) ||
         !natural(attempt.scoredCount) ||
-        attempt.scoredCount !== (attempt.questions as Question[]).filter(questionScored).length ||
         attempt.score > attempt.scoredCount) {
       throw new Error('A Review attempt contains invalid responses or scores.');
+    }
+    const { questions, responses } = attempt;
+    validateToolResponses(questions, attempt.responses);
+    validateToolResponses(questions, attempt.feedbackResponses);
+    const correct = new Set<string>(attempt.correctIds);
+    // Restore generated answers before counting fields in parameterized questions.
+    const variants = attempt.variants as Record<string, GeneratedVariant>;
+    const totals = gradeAssessment(reviewedQuestions({ questions, variants }), responses, attempt.settings, correct);
+    if (totals.score !== attempt.score || totals.scoredCount !== attempt.scoredCount ||
+        totals.correctIds.length !== correct.size || totals.correctIds.some(id => !correct.has(id))) {
+      throw new Error('A Review attempt contains inconsistent scores.');
     }
   }
 }

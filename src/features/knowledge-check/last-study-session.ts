@@ -1,9 +1,9 @@
+import { validateToolResponses } from './embedded-question.ts';
 import type { GeneratedVariant } from '../../core/parameterized/generator.ts';
 import { validateGeneratedVariant } from '../../core/parameterized/variant-validation.ts';
 import { isRecord } from '../../core/validation.ts';
 import { cloneQuestion, validateQuestions, type Question, type QuestionResponse } from './question-model.ts';
-import { validateSetOptions } from './set-options.ts';
-import type { SessionSettings } from './session-settings.ts';
+import { validateSessionSettings, type SessionSettings } from './session-settings.ts';
 
 /** One replaceable Study recap per knowledge set, separate from Quiz/Test history. */
 export interface LastStudySession {
@@ -72,20 +72,7 @@ export function validateLastStudySession(value: unknown): asserts value is LastS
   const questions = value.questions;
   if (!questions.length) throw new Error('The last Study session contains no questions.');
   const ids = new Set(questions.map(question => question.id));
-  if (!isRecord(value.settings) || Object.keys(value.settings).some(key => ![
-    'order', 'presentation', 'allowBack', 'questionLimit', 'shuffleChoices',
-    'shortAnswerStrictness', 'fillBlankAnswerStrictness', 'quizAttempts',
-    'timeLimitMinutes', 'showTestAnswers',
-  ].includes(key))) throw new Error('The last Study session settings are invalid.');
-  const settings = value.settings;
-  validateSetOptions({
-    description: '', assessmentOrder: settings.order, quizQuestionLimit: settings.questionLimit, testQuestionLimit: settings.questionLimit,
-    quizPresentation: settings.presentation, testPresentation: settings.presentation,
-    quizAllowBack: settings.allowBack, testAllowBack: settings.allowBack,
-    shuffleChoices: settings.shuffleChoices, shortAnswerStrictness: settings.shortAnswerStrictness,
-    fillBlankAnswerStrictness: settings.fillBlankAnswerStrictness, quizAttempts: settings.quizAttempts,
-    timeLimitMinutes: settings.timeLimitMinutes, showTestAnswers: settings.showTestAnswers,
-  });
+  validateSessionSettings(value.settings);
   if (!isRecord(value.variants) || Object.entries(value.variants).some(([id, variant]) => {
     const question = questions.find(entry => entry.id === id);
     if (!question || !['parameterized', 'multiple-choice', 'true-false', 'fill-in-the-blanks', 'dropdown'].includes(question.type)) return true;
@@ -98,6 +85,7 @@ export function validateLastStudySession(value: unknown): asserts value is LastS
       response.every(entry => typeof entry === 'string' && entry.length <= 2000)))) {
     throw new Error('The last Study session contains invalid answers.');
   }
+  validateToolResponses(questions, value.feedbackResponses);
   if (!isRecord(value.attempts) || Object.entries(value.attempts).some(([id, count]) => !ids.has(id) || !natural(count))) {
     throw new Error('The last Study session contains invalid checks.');
   }

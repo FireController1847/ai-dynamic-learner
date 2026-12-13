@@ -1,7 +1,8 @@
 # Review publishing
 
 Publish is a browser-local, transient workspace mode like Build. Large choice
-buttons offer Study, Gap, and Bubble. All three layouts are available: Study, Gap and Bubble.
+buttons offer Study, Gap, and Bubble. All layouts warn before excluding interactive Embedded Tool questions.
+The Use Study shortcut appears only when Study can include the entire set.
 
 - **Bubble:** Only Multiple Choice (including multi-select), True/False,
   Dropdown/matching, and informational Statements. Short Answer, Fill in the
@@ -127,7 +128,7 @@ and `knowledge-check-type-*` styles. Publish orders its cards Study, Gap, Bubble
 The Publish heading describes the layout choice instead of repeating the knowledge-set title.
 There are no Publish-specific card sizes or responsive overrides. Gap is selectable
 and, like Bubble, displays the grouped exclusions warning when a mixed bank needs
-confirmation; Study remains the complete-set alternative. The main selector retains
+confirmation. The main selector retains
 its resume labels, statistics, and actions. The Publish Refresh action uses a
 two-arrow circular icon.
 

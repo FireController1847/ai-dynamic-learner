@@ -5,6 +5,7 @@ import type { MapTopic } from './library-model.ts';
 import { lessonForTopic, MAX_TEACHING_BLOCKS, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, validateTeachingLesson,
   type TeachingBlock, type TeachingChoice, type TeachingSide, type TeachingStep, type TeachingNode } from './teaching-blocks.ts';
 import { copyTeachingBlock, newTeachingBlock, newTeachingChoice, TEACHING_BLOCK_KINDS, type TeachingBlockKind } from './teaching-block-factory.ts';
+import { guideToolEditor } from './embedded-teaching-view.ts';
 import { TeachingLessonView } from './teaching-lesson.ts';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { Icon } from '../../components/icon.ts';
@@ -83,7 +84,14 @@ export const TeachingBlocksEditor = defineComponent({
       try {
         // Validate the complete candidate before mutating any persisted content.
         validateTeachingLesson(updated, new Set<string>());
-        current.blocks[index] = copyTeachingBlock(candidate);
+        const previous = current.blocks[index];
+        const saved = copyTeachingBlock(candidate);
+        // Configuration changes invalidate this activity's old response slots.
+        // The existing session validator prunes responses for replaced block IDs.
+        if (previous.kind === 'embedded-tool' && saved.kind === 'embedded-tool' &&
+            JSON.stringify(previous.embed) !== JSON.stringify(saved.embed)) saved.id = createId();
+        current.blocks[index] = saved;
+        selectedId.value = saved.id;
         error.value = '';
         cancelEdit();
       } catch (cause) {
@@ -323,6 +331,13 @@ export const TeachingBlocksEditor = defineComponent({
         case 'check':
           parts.push(field('Question', block.question, value => { block.question = value; }, true),
             choiceFields(block.options, block.correctId, id => { block.correctId = id; }));
+          break;
+        case 'embedded-tool':
+          parts.push(field('Caption or instructions (optional)', block.caption, value => { block.caption = value; }, true),
+            guideToolEditor(block, document => {
+              block.embed = document;
+              editPreviewAnswers.value = {};
+            }));
           break;
         case 'connection':
           parts.push(field('How the ideas connect', block.body, value => { block.body = value; }, true),

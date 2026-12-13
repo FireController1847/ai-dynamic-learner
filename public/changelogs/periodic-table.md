@@ -1,0 +1,36 @@
+## v1.0.0
+
+<small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>
+
+- **Explore:** Browse all 118 elements in the standard layout with chemical family colors, atomic numbers, symbols, names and weights.
+- **Trends:** Switch property views, inspect legends, filter by group, period, category or range, and search for elements.
+- **Details:** Inspect electron shells, example isotopes, physical and chemical properties; compare two elements or expand their details.
+- **Viewer:** Pan, zoom, fit and center the table with responsive controls and reduced-motion-aware animations.
+- **Coloring:** Color individual elements on a neutral table with a 12-color palette, custom color picker, eraser, undo and clear controls. Switch between coloring and exploration without losing the current coloring.
+- **Embedded Tools:** Configure the table as an interactive illustration or editable activity in Review and Guide.
+
+<details>
+<summary>View 20 commits</summary>
+<ol>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f2bf3485bb9a36b03a36fb6d53138ca3d25ee6a1">f2bf348</a> — Add Chemistry and Periodic Table v0.1.0 to Dynamic Learner v1.3.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b5caef99beb9380271e4e38e64f5ef47b057327f">b5caef9</a> — Show element details in standard periodic table layout for Periodic Table v0.2.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/9e726f0567cca0376cb72818e2391460ef4dcc36">9e726f0</a> — Restore compact tiles and show chemical families in Periodic Table v0.3.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/28b26df79964916ae79e56a421dde1512571eed1">28b26df</a> — Share the graph viewer controls with Periodic Table v0.4.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b474f2f671109bfb0bfd7c48a9b01464abeb10db">b474f2f</a> — Open viewers at 125% and add element selection in Periodic Table v0.5.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b9ce426e33eba3c1200415723d0b955803cef37b">b9ce426</a> — Reduce touchpad zoom sensitivity, use viewer arrows and list Chemistry first</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ffae73e7e0df7dcad192386c7347e808def8500e">ffae73e</a> — Truncate long labels and connect the inset rows in Periodic Table v0.5.2</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b5f0f98248f838b77a4ef273a137228d7b67a3e0">b5f0f98</a> — Separate Fit and Center in shared viewers and refresh Periodic Table v0.6.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/adf0a31f673ba570b046330ff9cea789fe5abb64">adf0a31</a> — Refine Periodic Table v0.6.1 labels and icon and move Chemistry in Dynamic Learner v1.3.3</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/8bd49346d9daec0ebb27e5b854c94096e7739a92">8bd4934</a> — Add element details, trends, search and comparison to Periodic Table v0.7.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/de8ac36f55147ce0a2d6412853c81b0316ecf1b1">de8ac36</a> — Add Learn, Test and expanded element details to Periodic Table v0.8.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a7ce7a58f3a84d162a0ba46e655f635b1d5aceac">a7ce7a5</a> — Define the versioned tool embed contract and host-owned responses</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/5507d0819f0da5234a7b67a0161b31a3b6ec7c89">5507d08</a> — Register the Periodic Table embed and retire standalone practice in v1.0.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2b080939fbaff9ca95fa383139da191379bb3923">2b08093</a> — Improve periodic table panel positioning</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a82048222ea15abbddcbe9d30178bbdfbcbed045">a820482</a> — Polish Periodic Table interactions and motion in v1.0.2</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b0e423f8b80a8347f7fbcb5c6b7e813d6d53f805">b0e423f</a> — Complete Periodic Table panel transitions in v1.0.3</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1f0512f5acf96658a72494db7384385cf60c7387">1f0512f</a> — Consolidate next into Dynamic Learner v1.3.0 release versions</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/6b4d4a11d2eff822855ab283240f0da142cd860c">6b4d4a1</a> — Add freeform Periodic Table coloring mode to v1.0.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f917a44bf457615bddcd2d26d81f8c8820fd6776">f917a44</a> — Add custom color picker to Periodic Table coloring mode</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/14b9ee506d7bb5ac306a4b8cffd2c7e0086d7e2d">14b9ee5</a> — Match the custom color picker to Periodic Table palette swatches</li>
+</ol>
+</details>

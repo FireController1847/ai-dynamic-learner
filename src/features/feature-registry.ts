@@ -11,6 +11,7 @@ import { FiniteAutomata } from './finite-automata/finite-automata.ts';
 import type { FiniteAutomataModel } from './finite-automata/model.ts';
 import { RegularExpression } from './regular-expression/regular-expression.ts';
 import type { RegularExpressionModel } from './regular-expression/model.ts';
+import { PeriodicTable } from './periodic-table/periodic-table.ts';
 import { Calculator } from './calculator/calculator.ts';
 import { Notebook } from './notebook/notebook.ts';
 import { TodoList } from './todo-list/todo-list.ts';
@@ -57,6 +58,7 @@ const renderers: Record<FeatureId, (definition: FeatureDefinition, models: Featu
   'transition-graph': (definition, models) => h(TransitionGraph, { key: definition.id, model: models['transition-graph'] }),
   'finite-automata': (definition, models) => h(FiniteAutomata, { key: definition.id, model: models['finite-automata'] }),
   'regular-expression': (definition, models) => h(RegularExpression, { key: definition.id, model: models['regular-expression'] }),
+  'periodic-table': (definition) => h(PeriodicTable, { key: definition.id }),
   calculator: (definition) => h(Calculator, { key: definition.id, title: definition.label }),
   notebook: (definition, models) => h(Notebook, { key: definition.id, title: definition.label, model: models.notebook }),
   'todo-list': (definition, models) => h(TodoList, { key: definition.id, title: definition.label, model: models['todo-list'] }),

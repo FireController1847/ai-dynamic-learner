@@ -16,6 +16,7 @@ All blocks have `id` (unique within the library), `kind`, and `title`.
 | `diagram` | optional `caption`, `nodes: { id, label, detail }[]` | Interactive, left-to-right sequence of connected conceptual nodes |
 | `exploration` | `prompt`, `choices: { id, label, explanation }[]` | Choose a scenario to see what happens, freely change it |
 | `check` | `question`, `options: { id, label, explanation }[]`, `correctId` | Ungraded prediction with immediate explanatory feedback |
+| `embedded-tool` | `embed` (versioned tool document), optional `caption` | Interactive illustration or ungraded editable tool practice |
 | `connection` | `body`, optional `next` | Link current topic to the next idea |
 
 The renderer is `teaching-lesson.ts`; the associated CSS is `teaching-lesson.css`. The schema and validator live in `teaching-blocks.ts`.
@@ -183,3 +184,7 @@ The button has no visible border/background, uses themed low-opacity ink with hi
 Restores the earlier two-arch Water cap silhouette instead of the single shallow hump. A 2× cached sprite paints a subdued main line, then slightly brighter **sharp highlights restricted to each crest's peak** and tiny endpoint foam flecks. The broad `shadowBlur` and all-over glow were removed, so the pattern remains defined in light and dark themes. Animation still varies brightness so caps appear and fade, but horizontal and vertical movement and size fluctuations are reduced to avoid the impression of flapping wings. Existing Water interactions, pause/play, GPU-friendly layered Canvas composition and reduced-motion handling remain unchanged.
 
 Manual check: compare Water in light and dark themes for the original two-part crest silhouette, visible but precise cap highlights, gradual appearance/fade, and a lack of widespread blur or flapping. Click the map to confirm ripples still disturb nearby crests, and verify that pause/play and Fireflies are unaffected. No tests or browser automation were added or run.
+
+## Guide v2.22.0: Embedded Tool
+
+The Embedded Tool block uses the shared registry and configuration editor described in [Embedded tools](tool-embeds.md). The initial registered tool is Periodic Table. Authors can configure a demonstration with no editable fields or practice with optional answer checking. Responses are validated against the tool's slots and saved per block with the existing map session; changing tool configuration resets the activity's response identity. AI imports and custom teaching mixes recognize `embedded-tool`, with a default custom weight of zero. Existing lesson schema version 1 remains valid.

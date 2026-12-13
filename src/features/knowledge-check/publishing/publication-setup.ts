@@ -59,7 +59,7 @@ export const PublicationSetup = defineComponent({
     function schedulePreview() {
       cancelPending(); dirty.value = true; message.value = '';
       if (screen.value !== 'document') return;
-      if (settings.value.layout !== 'study' && exclusionSignature() !== acceptedExclusions) {
+      if (exclusionSignature() !== acceptedExclusions) {
         screen.value = 'warning'; return;
       }
       busy.value = true;
@@ -158,22 +158,24 @@ export const PublicationSetup = defineComponent({
       const included = props.item.questions.length - excluded.length;
       const groups = new Map<string, number[]>();
       for (const { number, reason } of excluded) groups.set(reason, [...(groups.get(reason) ?? []), number]);
-      const gap = settings.value.layout === 'gap';
+      const layout = settings.value.layout;
+      const canUseStudy = layout !== 'study' && !publicationExclusions(props.item.questions, 'study').length;
+      const sheets = layout === 'study' ? 'Study sheet and answer key' : layout === 'gap'
+        ? 'Gap question sheet and answer key' : 'question sheet, bubble sheet, and answer key';
       return h('div', { key: 'warning', class: 'knowledge-check-builder' }, [
-        selectionHeader(gap ? 'Some questions cannot use Gap' : 'Some questions cannot use bubbles', backToSelection),
+        selectionHeader('Some questions cannot be printed in this layout', backToSelection),
         h('div', { class: 'review-publication-warning' }, [
-          h('p', `${excluded.length} ${excluded.length === 1 ? 'question will' : 'questions will'} be left out of the ${gap
-            ? 'Gap question sheet and answer key' : 'question sheet, bubble sheet, and answer key'}.`),
+          h('p', `${excluded.length} ${excluded.length === 1 ? 'question will' : 'questions will'} be left out of the ${sheets}.`),
           h('ul', [...groups].map(([reason, numbers]) => h('li', [
             h('strong', reason), h('p', `Questions: ${numbers.join(', ')}`),
           ]))),
-          h('p', included ? 'Included questions keep their original numbers. Study supports all question types.' :
-            'No supported questions remain. Use Study to publish this set, or go back and choose another layout.'),
+          h('p', included ? 'Included questions keep their original numbers.' :
+            'No supported questions remain.'),
         ]),
         h('div', { class: 'knowledge-actions review-publication-warning-actions' }, [
-          h('button', { type: 'button', class: 'quiet-button', onClick: () => {
+          canUseStudy ? h('button', { type: 'button', class: 'quiet-button', onClick: () => {
             settings.value.layout = 'study'; openDocument();
-          } }, 'Use Study'),
+          } }, 'Use Study') : null,
           h('button', { type: 'button', class: 'card-primary-button', disabled: !included, onClick: openDocument },
             `Continue with ${included} supported ${included === 1 ? 'item' : 'items'}`),
         ]),
@@ -191,7 +193,7 @@ export const PublicationSetup = defineComponent({
         })),
         onChoose: id => {
           settings.value.layout = id;
-          if (id !== 'study' && publicationExclusions(props.item.questions, id).length) screen.value = 'warning';
+          if (publicationExclusions(props.item.questions, id).length) screen.value = 'warning';
           else openDocument();
         },
         onBack: () => emit('close'),

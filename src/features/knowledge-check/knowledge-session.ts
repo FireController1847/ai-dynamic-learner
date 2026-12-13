@@ -1,9 +1,11 @@
+import { canCheckResponse, questionPoints } from './assessment-scoring.ts';
+import { toolAnswerKey, toolFeedback, toolQuestion } from './embedded-question-view.ts';
 import { generatedAnswerCorrect } from '../../core/parameterized/answers.ts';
 import { useStudySession } from '../../components/use-study-session.ts';
 import { maskFillBlankAnswers, parseFillBlankTemplate } from '../../core/fill-blank.ts';
 import type { CheckItem } from './library-model.ts';
 import type { CheckModeId } from './check-types.ts';
-import { answerCorrect, fillBlankCorrectness, questionResponseAnswered, questionScored, type Question, type QuestionResponse } from './question-model.ts';
+import { answerCorrect, fillBlankCorrectness, questionScored, type Question, type QuestionResponse } from './question-model.ts';
 import { inputValue } from '../../core/dom.ts';
 import { Icon } from '../../components/icon.ts';
 import { MarkdownContent } from '../../components/markdown-content.ts';
@@ -12,7 +14,7 @@ import { SessionQuestionCoverage } from './session-question-coverage.ts';
 import { StudySessionReview } from './study-session-review.ts';
 import { reviewedStudyQuestions } from './last-study-session.ts';
 import type { ReviewAttempt } from './attempt-history.ts';
-import { answerStrictnessForQuestion } from './session-settings.ts';
+import { answerStrictnessForQuestion, gradingDescription } from './session-settings.ts';
 import { useKnowledgeSession } from './session-state.ts';
 import { dropdownCorrectness } from './dropdown-model.ts';
 import { enterReviewPanel, leaveReviewPanel, restoreReviewPanel } from './review-motion.ts';
@@ -33,7 +35,7 @@ export const KnowledgeSession = defineComponent({
     const state = useKnowledgeSession(props.item, props.mode, props.settings,
       props.statisticsEnabled && !props.historyAttempt);
     const { questions, questionCount, options, position, responses, feedbackResponses, checked, revealed, hints, submitted, started, expired, ended,
-      answered, resolved, score, scoredCount, remaining, celebrating, attempts, flagged, studyChecks, studyCorrectChecks,
+      answered, resolved, grade, scoredCount, remaining, celebrating, attempts, flagged, studyChecks, studyCorrectChecks,
       start, end, check, submit, tick } = state;
     useStudySession(computed(() => started.value && !submitted.value && !ended.value));
     const fillBlankPrimaryButton = ref<HTMLButtonElement | null>(null);
@@ -42,7 +44,7 @@ export const KnowledgeSession = defineComponent({
     const restartingStudy = ref(false);
     const reviewingStudy = ref(false);
     const viewingLastStudy = ref(false);
-    type ResultFilter = 'all' | 'correct' | 'incorrect';
+    type ResultFilter = 'all' | 'correct' | 'partial' | 'incorrect';
     const resultFilter = ref<ResultFilter>('all');
     watch(submitted, (isSubmitted) => {
       if (!isSubmitted) resultFilter.value = 'all';
@@ -64,7 +66,7 @@ export const KnowledgeSession = defineComponent({
     }
 
     function changeResultsTab(event: KeyboardEvent) {
-      const tabs: ResultFilter[] = ['all', 'correct', 'incorrect'];
+      const tabs: ResultFilter[] = ['all', 'correct', 'partial', 'incorrect'];
       const current = tabs.indexOf(resultFilter.value);
       const next = event.key === 'ArrowRight' ? (current + 1) % tabs.length
         : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length
@@ -231,7 +233,7 @@ export const KnowledgeSession = defineComponent({
     }
 
     function currentResponse(question: Question): QuestionResponse {
-      return responses.value[question.id] ?? (question.type === 'fill-in-the-blanks' || question.type === 'dropdown' ||
+      return responses.value[question.id] ?? (question.type === 'embedded-tool' || question.type === 'fill-in-the-blanks' || question.type === 'dropdown' ||
         question.type === 'parameterized' || (question.type === 'multiple-choice' && question.correctAnswers !== undefined) ? [] : '');
     }
 
@@ -287,6 +289,8 @@ export const KnowledgeSession = defineComponent({
       const next = [...blankResponses(question)];
       if (next[index] === value) return;
       prepareAnswerEdit(question);
+      // Keep skipped fields as strings when a partial response is saved as JSON.
+      while (next.length < index) next.push('');
       next[index] = value;
       responses.value[question.id] = next;
     }
@@ -301,22 +305,29 @@ export const KnowledgeSession = defineComponent({
 
     function feedback(question: Question, showAnswer = true) {
       const submittedResponse = feedbackResponse(question);
-      const correct = props.historyAttempt
-        ? props.historyAttempt.correctIds.includes(question.id)
-        : answerCorrect(question, submittedResponse,
-          answerStrictnessForQuestion(options.value, question.type));
+      const { earned, possible } = questionPoints(question, submittedResponse, options.value,
+        props.historyAttempt?.correctIds.includes(question.id));
+      const correct = possible > 0 && earned === possible;
+      const partial = props.mode !== 'study' && !correct && earned > 0;
       const attemptCount = attempts.value[question.id] ?? 0;
       const quizRetry = props.mode === 'quiz' && !correct && !checked.value.has(question.id) && attemptCount > 0;
       const attemptsRemaining = Math.max(0, options.value.quizAttempts - attemptCount);
       const content = [
         h('strong', correct ? props.mode === 'test' ? 'Correct' : 'Correct — well done!' :
           props.mode === 'study' ? 'Not quite. Give it another try.' :
+            partial ? (quizRetry ? `Partial credit — ${attemptsRemaining} ${attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining.` : 'Partial credit') :
             props.mode === 'test' ? 'Incorrect' :
               quizRetry ? `Not quite — ${attemptsRemaining} ${attemptsRemaining === 1 ? 'attempt' : 'attempts'} remaining.` :
                 question.type === 'multiple-choice' ? 'Not quite.' : 'Not quite — here’s the answer.'),
       ];
 
-      if (question.type === 'parameterized') {
+      if (props.mode !== 'study' && possible > 1) content.push(h('p', `${earned} / ${possible} points`));
+      if (showAnswer && question.correctAnswers && props.mode !== 'study') {
+        content.push(h('p', 'Correct answers: ' + question.correctAnswers.join(', ')));
+      }
+      if (question.type === 'embedded-tool') {
+        content.push(toolFeedback(question, submittedResponse, showAnswer));
+      } else if (question.type === 'parameterized') {
         const values = Array.isArray(submittedResponse) ? submittedResponse : [];
         content.push(h('ol', { class: 'knowledge-fill-blank-feedback-list' }, (question.generated?.answers ?? []).map((answer, index) => h('li', { key: answer.key }, [
           h('strong', `${answer.label}: ${generatedAnswerCorrect(answer, values[index] ?? '') ? 'Correct' : 'Incorrect'}`),
@@ -365,7 +376,7 @@ export const KnowledgeSession = defineComponent({
           style: { right: `${14 + index * 16}px`, animationDelay: `${index * 55}ms` },
         }, index === 1 ? '✧' : '✦')));
       }
-      return h('div', { class: ['knowledge-feedback', correct ? 'is-correct' : 'is-incorrect',
+      return h('div', { class: ['knowledge-feedback', correct ? 'is-correct' : partial ? 'is-partial' : 'is-incorrect',
         { 'is-celebrating': celebrating.value === question.id }], role: 'status' }, content);
     }
 
@@ -433,6 +444,7 @@ export const KnowledgeSession = defineComponent({
     function responseSummary(question: Question) {
       if (!questionScored(question)) return null;
       const value = currentResponse(question);
+      if (question.type === 'embedded-tool') return toolQuestion(question, value);
       if (!Array.isArray(value)) return h('p', `Your answer: ${value || 'No answer'}`);
       if (question.type === 'multiple-choice' && question.correctAnswers !== undefined) {
         return h('p', `Your answers: ${value.length ? value.join(', ') : 'No answer'}`);
@@ -447,7 +459,7 @@ export const KnowledgeSession = defineComponent({
     function submitTest() {
       tick(); if (submitted.value || state.submitting.value || state.generating.value) return;
       const unanswered = scoredCount.value - answered.value;
-      if (unanswered && !window.confirm(`Submit with ${unanswered} unanswered ${unanswered === 1 ? 'question' : 'questions'}? These will count as incorrect.`)) return;
+      if (unanswered && !window.confirm(`Submit with ${unanswered} incomplete ${unanswered === 1 ? 'question' : 'questions'}? Missing answers will count as incorrect.`)) return;
       tick(); if (!submitted.value) submit();
     }
 
@@ -467,7 +479,8 @@ export const KnowledgeSession = defineComponent({
         answerStrictnessForQuestion(options.value, question.type),
       );
       const choices = question.type === 'true-false' ? ['True', 'False'] : question.choices.filter(choice => choice.trim());
-      const canCheck = scored && (question.type === 'fill-in-the-blanks' || questionResponseAnswered(question, currentResponse(question)));
+      const canCheck = scored && canCheckResponse(question, currentResponse(question),
+        props.mode === 'quiz' && options.value.partialCredit);
       const multiChoice = question.type === 'multiple-choice' && question.correctAnswers !== undefined;
       const currentSelections = multiChoice ? blankResponses(question) : [textResponse(question)];
       const checkedSelections = multiChoice && Array.isArray(feedbackResponse(question))
@@ -502,7 +515,12 @@ export const KnowledgeSession = defineComponent({
               onKeydown: (event: KeyboardEvent) => handleTypedAnswerEnter(event, locked),
             }),
           ]))) : null,
-          question.type === 'parameterized' ? null : question.type === 'statement' ? null : question.type === 'fill-in-the-blanks' ? null
+          question.type === 'embedded-tool' ? toolQuestion(question, currentResponse(question), locked ? undefined : values => {
+            tick();
+            if (submitted.value || state.submitting.value || state.generating.value) return;
+            prepareAnswerEdit(question);
+            responses.value[question.id] = values;
+          }) : question.type === 'parameterized' ? null : question.type === 'statement' ? null : question.type === 'fill-in-the-blanks' ? null
             : question.type === 'dropdown' ? h('fieldset', { class: 'knowledge-dropdown-rows', disabled: locked }, [
               h('legend', { class: 'visually-hidden' }, 'Match each row to an answer'),
               ...(question.matches ?? []).map((row, index) => h('label', { class: 'knowledge-dropdown-row', key: index }, [
@@ -567,6 +585,7 @@ export const KnowledgeSession = defineComponent({
               state.toggleStudyAnswer(question.id);
             }, 'aria-expanded': revealed.value.has(question.id), 'aria-controls': `answer-${question.id}` }, revealed.value.has(question.id) ? 'Hide answer' : 'Show answer'),
             reveal(`answer-${question.id}`, revealed.value.has(question.id) ? h('div', { id: `answer-${question.id}`, class: 'knowledge-study-answer' },
+              question.type === 'embedded-tool' ? [toolAnswerKey(question)] :
               question.type === 'parameterized' ? [h('p', 'Answers:'), h('ul', (question.generated?.answers ?? []).map(answer => h('li', `${answer.label}: ${answer.text}`)))] :
               question.type === 'dropdown' ? [h('p', 'Answers:'), h('ul', (question.matches ?? []).map(row => h('li', `${row.label}: ${row.answer}`)))] :
                 question.type === 'fill-in-the-blanks' ? [h('p', 'Answers:'), fillBlankAnswerKey(question)] :
@@ -628,24 +647,22 @@ export const KnowledgeSession = defineComponent({
       const question = questions.value[position.value];
       if (submitted.value) {
         const showAnswers = props.mode !== 'test' || options.value.showTestAnswers;
-        const allResults = questions.value.map((entry, index) => ({
-          entry, index, correct: questionScored(entry) && (props.historyAttempt
-            ? props.historyAttempt.correctIds.includes(entry.id)
-            : answerCorrect(entry, responses.value[entry.id] ?? (entry.type === 'fill-in-the-blanks' ? [] : ''),
-              answerStrictnessForQuestion(options.value, entry.type))),
-        }));
-        const correctCount = allResults.filter(result => result.correct).length;
-        const incorrectCount = allResults.filter(result => questionScored(result.entry) && !result.correct).length;
+        const allResults = questions.value.map((entry, index) => {
+          const { earned, possible } = questionPoints(entry, responses.value[entry.id], options.value,
+            props.historyAttempt?.correctIds.includes(entry.id));
+          const status = !possible ? 'unscored' : earned === possible ? 'correct' : earned ? 'partial' : 'incorrect';
+          return { entry, index, status };
+        });
         const visibleResults = allResults.filter(result =>
-          resultFilter.value === 'all' || (questionScored(result.entry) &&
-            (resultFilter.value === 'correct' ? result.correct : !result.correct)));
+          resultFilter.value === 'all' || resultFilter.value === result.status);
         const tabs: { id: ResultFilter; label: string; count: number }[] = [
           { id: 'all', label: 'All', count: allResults.length },
-          { id: 'correct', label: 'Correct', count: correctCount },
-          { id: 'incorrect', label: 'Incorrect', count: incorrectCount },
+          { id: 'correct', label: 'Correct', count: allResults.filter(result => result.status === 'correct').length },
+          { id: 'partial', label: 'Partial credit', count: allResults.filter(result => result.status === 'partial').length },
+          { id: 'incorrect', label: 'Incorrect', count: allResults.filter(result => result.status === 'incorrect').length },
         ];
-        const finalScore = props.historyAttempt?.score ?? score.value;
-        const finalScored = props.historyAttempt?.scoredCount ?? scoredCount.value;
+        const finalScore = props.historyAttempt?.score ?? grade.value.score;
+        const finalScored = props.historyAttempt?.scoredCount ?? grade.value.scoredCount;
         return h('section', { key: 'results', class: 'knowledge-session knowledge-session-results', 'aria-label': 'Results' }, [
           h('header', { class: 'knowledge-results-heading' }, [
             h('h3', props.historyAttempt
@@ -657,6 +674,7 @@ export const KnowledgeSession = defineComponent({
               ? h('p', { class: 'knowledge-score' }, `${finalScore} / ${finalScored}`)
               : h('p', { class: 'knowledge-score' }, 'No scored questions'),
             finalScored ? h('p', `${Math.round(finalScore / finalScored * 100)}% correct`) : null,
+            showAnswers && finalScored ? h('p', gradingDescription(options.value.partialCredit)) : null,
             expired.value ? h('p', { role: 'status' }, 'Time ran out. Your entered answers were submitted automatically.') : null]),
           !props.historyAttempt ? h(SessionQuestionCoverage, { questions: props.item.questions, selected: questions.value.length }) : null,
           h('div', { class: 'knowledge-results-top-actions' }, [doneReviewingButton()]),
@@ -688,6 +706,7 @@ export const KnowledgeSession = defineComponent({
               ]))
               : h('p', { class: 'knowledge-results-empty' },
                 resultFilter.value === 'correct' ? 'No correct responses to show.' :
+                resultFilter.value === 'partial' ? 'No questions earned partial credit.' :
                 resultFilter.value === 'incorrect' ? 'No incorrect responses to show.' : 'No responses to show.')),
           ] : h('p', 'This set is configured to show the score only.'),
           doneReviewingButton(),

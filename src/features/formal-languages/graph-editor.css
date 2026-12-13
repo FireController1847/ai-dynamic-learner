@@ -1,4 +1,4 @@
-.fa-actions, .fa-graph-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fa-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .fa-panel h3, .fa-panel h4, .fa-panel p, .fa-center p, .fa-page > p { margin: 0; }
 .fa-muted, .fa-message { color: var(--text-secondary); }
 .fa-panel { min-width: 0; }
@@ -15,18 +15,7 @@
 .fa-tool-active { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-text); }
 .fa-error { color: var(--danger); font-weight: 600; }
 .fa-success { color: var(--success); font-weight: 600; }
-.fa-graph { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0; background: var(--page-background); }
-.fa-graph-toolbar { justify-content: flex-start; padding: 6px 10px; border: 1px solid var(--border-color); border-bottom: 0; background: var(--surface-subtle); }
-.fa-graph-toolbar .quiet-button { padding: 4px 8px; min-height: 30px; font-size: 12px; }
-.fa-expand { margin-left: auto; }
-.fa-zoom { display: flex; gap: 6px; align-items: center; }
-.fa-zoom input { width: 90px; accent-color: var(--brand); }
-.fa-zoom span { min-width: 42px; text-align: right; }
-.fa-canvas { display: block; width: 100%; height: 100%; min-height: 0; box-sizing: border-box; min-width: 0; background: var(--surface-workspace); border: 1px solid var(--border-color); border-radius: 0; touch-action: none; user-select: none; cursor: grab; }
-.fa-canvas.fa-tool-state, .fa-canvas.fa-tool-final, .fa-canvas.fa-tool-transition { cursor: crosshair; }
-.fa-canvas.fa-dragging { cursor: grabbing; }
-.fa-graph-expanded { position: fixed; z-index: 1000; inset: 12px; box-shadow: 0 0 0 12px var(--scrim), var(--shadow-overlay); }
-.fa-graph-expanded .fa-canvas { height: 100%; }
+.viewer-canvas.fa-tool-state, .viewer-canvas.fa-tool-final, .viewer-canvas.fa-tool-transition { cursor: crosshair; }
 .fa-edge, .fa-state { cursor: pointer; outline: none; }
 .fa-edge-hit { fill: none; stroke: transparent; stroke-width: 20; pointer-events: stroke; }
 .fa-edge-line { fill: none; stroke: var(--text-secondary); stroke-width: 2.5; pointer-events: none; }
@@ -48,16 +37,6 @@
 .fa-issue-list { display: grid; gap: 8px; max-height: 45vh; overflow: auto; padding: 0; list-style: none; }
 .fa-issue-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-.fa-expanded-backdrop { position: fixed; inset: 0; z-index: -1; background: var(--scrim); border: 0; padding: 0; cursor: default; }
-.fa-graph-expanded { isolation: isolate; border-radius: var(--radius); overflow: visible; }
-.fa-graph-expanded > .fl-header, .fa-graph-expanded > .fl-footer { position: relative; }
-.fa-graph-expanded > .fa-graph-toolbar, .fa-graph-expanded > .fa-canvas { position: relative; background: var(--page-background); }
-.fa-graph-expanded > .fa-canvas { background: var(--surface-workspace); }
-.fa-context-layer { position: fixed; inset: 0; z-index: 1100; }
-.fa-context-menu { position: fixed; display: grid; min-width: 170px; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 4px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--page-background); box-shadow: var(--shadow-overlay); }
-.fa-context-menu button { text-align: left; padding: 7px 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-color); white-space: normal; overflow-wrap: anywhere; }
-.fa-context-menu button:not(:disabled):hover, .fa-context-menu button:focus-visible { background: var(--surface-hover); }
-.fa-context-menu button:disabled { color: var(--text-disabled); }
 .fa-incomplete-marker { fill: var(--danger); font: 700 18px ui-monospace, monospace; pointer-events: none; }
 .fa-properties-dialog { display: grid; gap: 8px; }
 .fa-properties-dialog input:not([type=checkbox]):not([type=radio]), .fa-properties-dialog select { min-width: 0; width: 100%; }
@@ -72,8 +51,6 @@
 .fa-trace-sweep { stroke-width:6; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:fl-edge-sweep 430ms ease-out forwards; }
 .fa-trace-arrival { stroke-width:2; opacity:0; animation:fl-arrival 480ms 180ms ease-out both; }
 .fa-state-circle,.fa-edge-line,.fa-edge-label,.fa-final-ring { transition:fill 140ms ease,stroke 140ms ease,stroke-width 140ms ease,opacity 140ms ease; }
-.fa-context-menu { animation:fl-appear 120ms ease-out both; }
-.fa-graph-expanded { animation:fl-appear 150ms ease-out both; }
 @keyframes fl-edge-sweep { 0% { stroke-dashoffset:1; opacity:1; } 75% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
 @keyframes fl-arrival { from { opacity:.9; stroke-width:4; } to { opacity:0; stroke-width:1; } }
 @media (prefers-reduced-motion:reduce) { .fa-trace-sweep,.fa-trace-arrival { display:none; } }

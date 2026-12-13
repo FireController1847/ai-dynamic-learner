@@ -1,3 +1,4 @@
+import { gradingDescription } from './session-settings.ts';
 import type { AnswerStrictness } from '../../../packages/@dynamic-learner/answer-matching/src/index.ts';
 import { defineComponent, h, type PropType } from 'vue';
 import { AnswerStrictnessField } from '../../components/answer-strictness-field.ts';
@@ -58,6 +59,11 @@ export const SetOptionsEditor = defineComponent({
         'These are independent. Level 1 requires normalized exact answers; higher levels add spelling tolerance, linguistic equivalents, and then conservative semantic equivalents.'),
 
       h('h3', 'Quiz & Test defaults'),
+      h('label', { class: 'knowledge-option-toggle' }, [h('input', {
+        type: 'checkbox', checked: props.options.partialCredit,
+        onChange: (event: Event) => { props.options.partialCredit = (event.target as HTMLInputElement).checked; },
+      }), 'Allow partial credit']),
+      h('p', { class: 'knowledge-muted' }, gradingDescription(props.options.partialCredit)),
       h('label', { class: 'knowledge-field' }, ['Question order', h('select', {
         value: props.options.assessmentOrder,
         onChange: (event: Event) => { props.options.assessmentOrder = inputValue(event) as QuestionOrder; },

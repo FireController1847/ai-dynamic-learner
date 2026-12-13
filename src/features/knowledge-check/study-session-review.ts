@@ -1,3 +1,4 @@
+import { toolResults } from './embedded-question.ts';
 import { defineComponent, h, type PropType } from 'vue';
 import {
   answerCorrect, questionDisplayPrompt, questionScored, type Question, type QuestionResponse,
@@ -114,6 +115,7 @@ export const StudySessionReview = defineComponent({
             const lastResponse = props.feedbackResponses[question.id];
             const lastCorrect = checks > 0 && lastResponse !== undefined && answerCorrect(
               question, lastResponse, answerStrictnessForQuestion(props.settings, question.type));
+            const fields = checks && question.type === 'embedded-tool' ? toolResults(question, lastResponse) : [];
             const status = !questionScored(question) ? 'Not scored'
               : checks === 0 ? 'Not checked'
                 : lastCorrect ? 'Last check correct' : 'Last check incorrect';
@@ -123,6 +125,7 @@ export const StudySessionReview = defineComponent({
                 h('p', questionDisplayPrompt(question)),
                 h('span', { class: 'knowledge-muted' }, [
                   checks + (checks === 1 ? ' check' : ' checks'),
+                  fields.length ? ' · ' + fields.filter(field => field.correct).length + ' of ' + fields.length + ' fields correct on last check' : '',
                   props.hints.has(question.id) ? ' · Hint open' : '',
                   props.revealed.has(question.id) ? ' · Answer revealed' : '',
                 ]),

@@ -1,5 +1,6 @@
 import { createId } from '../../core/ids.ts';
 import type { TeachingBlock, TeachingChoice } from './teaching-blocks.ts';
+import { embeddedTools } from '../tool-embeds/index.ts';
 import { defaultTeachingContent } from './parameterized-teaching.ts';
 
 export type TeachingBlockKind = TeachingBlock['kind'];
@@ -23,6 +24,7 @@ export const TEACHING_BLOCK_KINDS: readonly { kind: TeachingBlockKind; label: st
   { kind: 'exploration', label: 'Exploration', help: 'Let learners try different choices and discover consequences.' },
   { kind: 'guided-practice', label: 'Guided practice', help: 'Teach first, then offer a gentle prediction with a clue and reveal. Revisit ideas later without grading.' },
   { kind: 'check', label: 'Understanding check', help: 'Offer an ungraded question with explanatory feedback.' },
+  { kind: 'embedded-tool', label: 'Embedded Tool', help: 'Explore an interactive tool or practice with editable fields without grading.' },
   { kind: 'connection', label: 'Concept connection', help: 'Connect what was learned with what comes next.' },
 ];
 
@@ -65,6 +67,7 @@ export function newTeachingBlock(kind: TeachingBlockKind): TeachingBlock {
       return { id, kind, title: 'Check your understanding',
         question: 'Which answer best applies?', options, correctId: options[0].id };
     }
+    case 'embedded-tool': return { id, kind, title: 'Explore an embedded tool', embed: embeddedTools[0].create() };
     case 'connection': return { id, kind, title: 'Connect the ideas',
       body: 'Describe how this idea connects with the larger subject.', next: '' };
   }
