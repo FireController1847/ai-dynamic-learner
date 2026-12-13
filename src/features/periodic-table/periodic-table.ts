@@ -4,7 +4,7 @@ import { elements } from './elements.ts';
 import './periodic-table.css';
 
 type Symbol = keyof typeof elements;
-type Position = Symbol | number | '57–71' | '89–103';
+type Position = Symbol | number | 'series';
 
 // Numbers span the empty groups between the s and p blocks.
 const periods: Position[][] = [
@@ -13,8 +13,8 @@ const periods: Position[][] = [
   ['Na', 'Mg', 10, 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],
   ['K', 'Ca', 'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'],
   ['Rb', 'Sr', 'Y', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe'],
-  ['Cs', 'Ba', '57–71', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn'],
-  ['Fr', 'Ra', '89–103', 'Rf', 'Db', 'Sg', 'Bh', 'Hs', 'Mt', 'Ds', 'Rg', 'Cn', 'Nh', 'Fl', 'Mc', 'Lv', 'Ts', 'Og'],
+  ['Cs', 'Ba', 'series', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn'],
+  ['Fr', 'Ra', 'Rf', 'Db', 'Sg', 'Bh', 'Hs', 'Mt', 'Ds', 'Rg', 'Cn', 'Nh', 'Fl', 'Mc', 'Lv', 'Ts', 'Og'],
 ];
 
 const series: Record<string, Symbol[]> = {
@@ -24,7 +24,10 @@ const series: Record<string, Symbol[]> = {
 
 function cell(symbol: Position, selected: Symbol | null, select: (symbol: Symbol) => void) {
   if (typeof symbol === 'number') return h('td', { colspan: symbol });
-  if (symbol === '57–71' || symbol === '89–103') return h('td', { class: 'periodic-range' }, symbol);
+  // Group 3 connects periods 6 and 7 to the two inset rows below.
+  if (symbol === 'series') return h('td', { class: 'periodic-series', rowspan: 4 }, [
+    h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
+  ]);
 
   const { number, name, weight, family, shells } = elements[symbol];
   return h('td', [h('button', {
@@ -40,10 +43,8 @@ function cell(symbol: Position, selected: Symbol | null, select: (symbol: Symbol
       ]),
     ]),
     h('strong', { title: `Electrons per shell: ${shells.join(', ')}` }, symbol),
-    h('span', { class: 'periodic-name',
-      style: { fontSize: `${Math.min(15, 150 / name.length)}cqi` },
-    }, name),
-    h('span', { class: 'periodic-family' }, family),
+    h('span', { class: 'periodic-name', title: name }, name),
+    h('span', { class: 'periodic-family', title: family }, family),
   ])]);
 }
 
@@ -58,14 +59,16 @@ const ElementGrid = defineComponent({
         h('th'),
         ...Array.from({ length: 18 }, (_, i) => h('th', { scope: 'col' }, i + 1)),
       ])),
-      h('tbody', periods.map((row, index) => h('tr', [
-        h('th', { scope: 'row' }, index + 1),
-        ...row.map(renderCell),
-      ]))),
-      h('tbody', Object.entries(series).map(([name, row]) => h('tr', [
-        h('th', { scope: 'row', colspan: 4 }, name),
-        ...row.map(renderCell),
-      ]))),
+      h('tbody', [
+        ...periods.map((row, index) => h('tr', [
+          h('th', { scope: 'row' }, index + 1),
+          ...row.map(renderCell),
+        ])),
+        ...Object.entries(series).map(([name, row]) => h('tr', { class: 'periodic-series-row' }, [
+          h('th', { scope: 'row', colspan: 3 }, name),
+          ...row.map(renderCell),
+        ])),
+      ]),
     ]);
   },
 });

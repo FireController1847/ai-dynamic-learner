@@ -15,20 +15,48 @@
 
 .periodic-table table {
   width: 100%;
-  border-spacing: 4px;
+  --tile-gap: 4px;
+  --lanthanide: #b4fcff;
+  --actinide: #c5fff0;
+  border-spacing: var(--tile-gap);
   table-layout: fixed;
   text-align: center;
 }
 
-.periodic-table th,
-.periodic-range {
+.periodic-table th {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
 
 .periodic-table th:first-child { width: 2rem; }
 .periodic-table td { padding: 0; }
-.periodic-range { border: 1px dashed var(--control-border); }
+
+.periodic-series {
+  position: relative;
+}
+
+/* Four equal rows with one extra gap before the detached series. */
+.periodic-table tr:not(.periodic-series-row) + .periodic-series-row > * {
+  padding-top: var(--tile-gap);
+}
+
+.periodic-series::before,
+.periodic-series::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.periodic-series::before {
+  background: var(--lanthanide);
+  clip-path: polygon(0 0, 100% calc(50% + var(--tile-gap)), 100% 75%, 0 calc(25% - var(--tile-gap)));
+}
+
+.periodic-series::after {
+  background: var(--actinide);
+  clip-path: polygon(0 25%, 100% calc(75% + var(--tile-gap)), 100% 100%, 0 calc(50% - var(--tile-gap)));
+}
 
 .periodic-tile {
   container-type: inline-size;
@@ -36,6 +64,7 @@
   padding: 0;
   text-align: center;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 23% 34% 18% 25%;
   align-items: center;
   width: 100%;
@@ -53,22 +82,39 @@
 .periodic-tile[data-family='Nonmetal'],
 .periodic-tile[data-family='Halogen'] { background: #fffdbb; }
 .periodic-tile[data-family='Noble Gas'] { background: #ffe4bc; }
-.periodic-tile[data-family='Lanthanide'] { background: #b4fcff; }
-.periodic-tile[data-family='Actinide'] { background: #c5fff0; }
+.periodic-tile[data-family='Lanthanide'] { background: var(--lanthanide); }
+.periodic-tile[data-family='Actinide'] { background: var(--actinide); }
 
 .periodic-values {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4%;
   padding-inline: 4%;
   font-size: 17cqi;
   font-variant-numeric: tabular-nums;
 }
 
-.periodic-values > :last-child { font-size: 11cqi; }
-.periodic-tile strong { font-size: 30cqi; }
+.periodic-values > :first-child { flex: none; }
+.periodic-values > :last-child,
+.periodic-name,
+.periodic-family {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
-.periodic-name { font-weight: 600; }
+.periodic-values > :last-child {
+  max-width: 60%;
+  font-size: 11cqi;
+  text-align: right;
+}
+
+.periodic-tile strong { font-size: 30cqi; }
+.periodic-name, .periodic-family { padding-inline: 4%; }
+.periodic-name { font-size: 15cqi; font-weight: 600; }
+.periodic-family { font-size: 11cqi; }
 
 @media (hover: hover) {
   .periodic-tile:hover {
@@ -87,14 +133,3 @@
 }
 
 .viewer-dragging .periodic-tile { cursor: grabbing; }
-
-.periodic-family {
-  font-size: 11cqi;
-  text-wrap: balance;
-}
-
-.periodic-table tbody + tbody::before {
-  content: '';
-  display: table-row;
-  height: 1rem;
-}
