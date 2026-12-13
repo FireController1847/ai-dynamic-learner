@@ -1,26 +1,18 @@
-## v1.55.1
-
-<small data-utc="2026-12-13T22:33:41Z">December 13, 2026 at 22:33 UTC</small>
-
-- **Embedded Tool:** Removed the First 20 shortcut. You can still select individual elements, a chemical family, or the entire table.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/377c356bf75b094239a2e9654eb11e87493ec5aa">377c356b</a> — Remove the First 20 shortcut from the embedded table editor in Review v1.55.1</li></ol>
-</details>
-
 ## v1.55.0
 
-<small data-utc="2026-12-13T22:32:41Z">December 13, 2026 at 22:32 UTC</small>
+<small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>
 
-- **Embedded Tool:** Add an interactive Periodic Table to a knowledge set, choose which fields students fill in, and preview the question in the builder.
-- **Scoring:** Study gives feedback on each field. Quiz and Test award one point per correct field and keep the table together for navigation and retries.
-- **Publishing:** Print layouts warn before leaving out interactive questions.
+- **Embedded Tool:** Add interactive Periodic Table questions to knowledge sets, configure editable fields and preview them in the builder. Study provides per-field feedback.
+- **Scoring:** Configure partial credit for multipart questions in Quiz and Test. Embedded questions stay together for navigation and retries; results and saved attempts retain consistent scoring.
+- **Publishing:** Print layouts warn before excluding interactive questions.
 
 <details>
-<summary>View 1 commit</summary>
+<summary>View 4 commits</summary>
 <ol>
-<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/0c2daa8336b6c758594048db40a889819e3c26a6">0c2daa83</a> — Add Embedded Tool questions and per-field assessment scoring to Review v1.55.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/0c2daa8336b6c758594048db40a889819e3c26a6">0c2daa8</a> — Add Embedded Tool questions and per-field assessment scoring to Review v1.55.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/377c356bf75b094239a2e9654eb11e87493ec5aa">377c356</a> — Remove the First 20 shortcut from the embedded table editor in Review v1.55.1</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/cbb3e16201d3b2f59b3f62cad1044f1203b85b57">cbb3e16</a> — Add configurable partial credit for multipart questions in Review v1.56.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1f0512f5acf96658a72494db7384385cf60c7387">1f0512f</a> — Consolidate next into Dynamic Learner v1.3.0 release versions</li>
 </ol>
 </details>
 

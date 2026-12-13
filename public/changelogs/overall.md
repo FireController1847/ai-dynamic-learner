@@ -1,57 +1,20 @@
-## v1.3.4
-
-<small data-utc="2026-12-13T22:15:56Z">December 13, 2026 at 22:15 UTC</small>
-
-- **Navigation:** Shortened the folder name to Formal Languages. Existing links still work.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/640aee2b36e21aacedc99933cddd1fac1cb2e0c9">640aee2</a> — Rename the folder to Formal Languages in Dynamic Learner v1.3.4</li></ol>
-</details>
-
-## v1.3.3
-
-<small data-utc="2026-12-13T21:59:53Z">December 13, 2026 at 21:59 UTC</small>
-
-- **Navigation:** Chemistry follows Formal Languages & Algorithms on Home and in the navigation drawer.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/adf0a31f673ba570b046330ff9cea789fe5abb64">adf0a31</a> — Refine Periodic Table v0.6.1 labels and icon and move Chemistry in Dynamic Learner v1.3.3</li></ol>
-</details>
-
-## v1.3.2
-
-<small data-utc="2026-12-13T21:50:56Z">December 13, 2026 at 21:50 UTC</small>
-
-- **Navigation:** Chemistry now appears before Formal Languages & Algorithms on Home and in the navigation drawer.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b9ce426e33eba3c1200415723d0b955803cef37b">b9ce426</a> — Reduce touchpad zoom sensitivity, use viewer arrows and list Chemistry first</li></ol>
-</details>
-
-## v1.3.1
-
-<small data-utc="2026-12-13T21:49:38Z">December 13, 2026 at 21:49 UTC</small>
-
-- **Navigation:** Turing Machine now follows Post Machine in Formal Languages & Algorithms.
-- **Icons:** Chemistry now uses a blue folder with a flask, and Periodic Table has a new square icon.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b474f2f671109bfb0bfd7c48a9b01464abeb10db">b474f2f</a> — Open viewers at 125% and add element selection in Periodic Table v0.5.0</li></ol>
-</details>
-
 ## v1.3.0
 
-<small data-utc="2026-12-13T21:36:17Z">December 13, 2026 at 21:36 UTC</small>
+<small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>
 
-- **Tools:** Added a Chemistry folder with the Periodic Table app.
+- **Tools:** Added a Chemistry folder with the new Periodic Table app.
+- **Navigation:** Shortened the Formal Languages folder name, refined tool ordering, and added Chemistry and Periodic Table artwork. Existing links remain compatible.
 
 <details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f2bf3485bb9a36b03a36fb6d53138ca3d25ee6a1">f2bf348</a> — Add Chemistry and Periodic Table v0.1.0 to Dynamic Learner v1.3.0</li></ol>
+<summary>View 6 commits</summary>
+<ol>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f2bf3485bb9a36b03a36fb6d53138ca3d25ee6a1">f2bf348</a> — Add Chemistry and Periodic Table v0.1.0 to Dynamic Learner v1.3.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b474f2f671109bfb0bfd7c48a9b01464abeb10db">b474f2f</a> — Open viewers at 125% and add element selection in Periodic Table v0.5.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b9ce426e33eba3c1200415723d0b955803cef37b">b9ce426</a> — Reduce touchpad zoom sensitivity, use viewer arrows and list Chemistry first</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/adf0a31f673ba570b046330ff9cea789fe5abb64">adf0a31</a> — Refine Periodic Table v0.6.1 labels and icon and move Chemistry in Dynamic Learner v1.3.3</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/640aee2b36e21aacedc99933cddd1fac1cb2e0c9">640aee2</a> — Rename the folder to Formal Languages in Dynamic Learner v1.3.4</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1f0512f5acf96658a72494db7384385cf60c7387">1f0512f</a> — Consolidate next into Dynamic Learner v1.3.0 release versions</li>
+</ol>
 </details>
 
 ## v1.2.0
