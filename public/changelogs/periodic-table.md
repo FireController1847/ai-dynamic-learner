@@ -1,3 +1,15 @@
+## v1.2.3
+
+<small data-utc="2026-12-13T23:17:49Z">2026-12-13 at 23:17 UTC</small>
+
+- **Colors:** Increased contrast across chemical families, categorical properties, trend gradients, coloring swatches, and tile outlines; halogens and other nonmetals now use distinct colors.
+- **Filtering:** The diagonal connectors for lanthanides and actinides independently turn neutral when their corresponding series has no matching elements. Embedded highlights and color settings are also respected.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/29383e2767e7c0acd6848f4137b2d5efc4c4502d">29383e2</a> — Improve periodic table contrast and connector filtering in v1.2.3</li></ol>
+</details>
+
 ## v1.2.2
 
 <small data-utc="2026-12-13T23:16:21Z">2026-12-13 at 23:16 UTC</small>
