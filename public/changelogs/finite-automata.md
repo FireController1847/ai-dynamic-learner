@@ -1,3 +1,9 @@
+## v1.1.1
+
+<small data-utc="2026-12-13T02:06:00Z">December 13, 2026 UTC</small>
+
+- **Layout:** Restored workspace actions in the left sidebar, graph controls in the canvas header, and selection properties on the right. Enlarged the graph, sized the viewport to the actual canvas, and placed contextual errors in the footer instead of above the editor.
+
 ## v1.1.0
 
 <small data-utc="2026-12-13T00:14:00Z">December 12, 2026 at 5:14 PM MST</small>

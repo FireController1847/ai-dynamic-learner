@@ -1,13 +1,6 @@
-.cfg-page { max-width: 1600px; margin: 0 auto; display: grid; gap: 12px; }
-.cfg-header, .cfg-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.cfg-header { justify-content: space-between; }
-.cfg-header h2, .cfg-header p, .cfg-panel h3, .cfg-panel p, .cfg-page > p { margin: 0; }
-.cfg-header p, .cfg-muted { color: var(--text-secondary); }
-.cfg-workspace { display: grid; grid-template-columns: minmax(175px, 1fr) minmax(300px, 3fr) minmax(230px, 1.5fr); gap: 12px; align-items: start; }
-.cfg-workspace.cfg-no-analysis { grid-template-columns: minmax(300px, 3fr) minmax(230px, 1.5fr); }
-.cfg-workspace.cfg-no-tests { grid-template-columns: minmax(175px, 1fr) minmax(300px, 3fr); }
-.cfg-workspace.cfg-no-analysis.cfg-no-tests { grid-template-columns: minmax(0, 1fr); }
-.cfg-panel { min-width: 0; display: grid; gap: 12px; padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--page-background); }
+.cfg-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.cfg-panel h3, .cfg-panel p, .cfg-page > p { margin: 0; }
+.cfg-muted { color: var(--text-secondary); }
 .cfg-panel input, .cfg-panel select { width: 100%; min-width: 0; box-sizing: border-box; }
 .cfg-panel input:not([type=file]) { padding: 8px 10px; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--page-background); }
 .cfg-panel input[aria-invalid=true] { border-color: var(--danger); }
@@ -46,14 +39,6 @@
 .cfg-tree-terminal { color: var(--text-secondary); }
 .cfg-tree-active { background: var(--brand-tint); color: var(--brand-text); border-color: var(--brand); }
 .cfg-tree-cutoff { color: var(--text-secondary); }
-@media (max-width: 1100px) {
-  .cfg-workspace { grid-template-columns: minmax(175px, 1fr) minmax(300px, 3fr); }
-  .cfg-tests { grid-column: 1 / -1; }
-  .cfg-workspace.cfg-no-analysis { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 700px) {
-  .cfg-workspace, .cfg-workspace.cfg-no-analysis, .cfg-workspace.cfg-no-tests { grid-template-columns: minmax(0, 1fr); }
-  .cfg-editor { grid-row: 1; }
-  .cfg-tests { grid-column: auto; }
-  .cfg-panel { padding: 10px; }
-}
+
+.cfg-editor h3 { margin: 0; font-size: 14px; }
+.cfg-editor p { font-size: 12px; }

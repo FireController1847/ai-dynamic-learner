@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, useId, nextTick, type PropType } from 'vue';
+import { computed, defineComponent, h, onBeforeUnmount, onActivated, onMounted, onDeactivated, ref, watch, useId, nextTick, type PropType } from 'vue';
 import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point } from './graph-model.ts';
 import { available, snap } from './graph-editing.ts';
 import { connections } from './geometry.ts';
@@ -19,6 +19,11 @@ export const AutomataGraph = defineComponent({
     model: { type: Object as PropType<GraphData>, required: true },
     starts: { type: Array as PropType<readonly string[]>, required: true },
     contextActions: { type: Function as PropType<(target: GraphContextTarget) => GraphContextAction[]>, required: true },
+    issueCount: { type: Number, default: 0 },
+    toolsVisible: { type: Boolean, default: true },
+    detailsVisible: { type: Boolean, default: true },
+    footerText: { type: String, default: '' },
+    footerError: { type: Boolean, default: false },
     graphLabel: { type: String, default: 'State graph' },
     tool: { type: String as PropType<GraphTool>, required: true },
     selection: { type: Object as PropType<GraphSelection | null>, default: null },
@@ -37,12 +42,16 @@ export const AutomataGraph = defineComponent({
     properties: (_selection: GraphSelection) => true,
     check: () => true,
     table: () => true,
+    toggleTools: () => true,
+    toggleDetails: () => true,
   },
   setup(props, { emit }) {
     const uid = useId();
     const gridId = uid + '-grid';
     const arrowId = (tone: string) => uid + '-arrow-' + tone;
     const svg = ref<SVGSVGElement | null>(null);
+    const viewport = ref({ width: VIEW_WIDTH, height: VIEW_HEIGHT });
+    let observer: ResizeObserver | undefined, initialFit = true;
     const center = ref<Point>({ x: WIDTH / 2, y: HEIGHT / 2 });
     const zoom = ref(100);
     const expanded = ref(false);
@@ -112,20 +121,40 @@ export const AutomataGraph = defineComponent({
       state.id === position.value?.id ? { ...state, ...position.value.point } : state));
     const edges = computed(() => connections(states.value, props.model.transitions));
     const view = computed(() => {
-      const w = VIEW_WIDTH * 100 / zoom.value, height = VIEW_HEIGHT * 100 / zoom.value;
+      const w = viewport.value.width * 100 / zoom.value, height = viewport.value.height * 100 / zoom.value;
       return { x: center.value.x - w / 2, y: center.value.y - height / 2, w, height };
     });
     function centerGraph() {
       if (!props.model.states.length) {
         center.value = { x: WIDTH / 2, y: HEIGHT / 2 }; zoom.value = 100; return;
       }
-      const xs = props.model.states.map(state => state.x), ys = props.model.states.map(state => state.y);
+      const xs = props.model.states.flatMap(state => [state.x - (props.starts.includes(state.id) ? 80 : 38), state.x + 38]);
+      const ys = props.model.states.flatMap(state => [state.y - 38, state.y + 54]);
+      for (const edge of edges.value) {
+        const points = edge.path.match(/-?\\d+(?:\\.\\d+)?/g)?.map(Number) ?? [];
+        for (let i = 0; i + 1 < points.length; i += 2) { xs.push(points[i]!); ys.push(points[i + 1]!); }
+        const width = edge.symbols.join(', ').length * 9 / 2 + 10;
+        xs.push(edge.label.x - width, edge.label.x + width); ys.push(edge.label.y - 14, edge.label.y + 14);
+      }
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
       center.value = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
-      zoom.value = Math.max(25, Math.min(100, Math.floor(Math.min(VIEW_WIDTH / (maxX - minX + 240),
-        VIEW_HEIGHT / (maxY - minY + 240)) * 4) * 25));
+      zoom.value = Math.max(25, Math.min(100, Math.floor(Math.min(viewport.value.width / (maxX - minX + 96),
+        viewport.value.height / (maxY - minY + 96)) * 4) * 25));
     }
     centerGraph();
+    function observeViewport() {
+      if (observer || !svg.value) return;
+      observer = new ResizeObserver(entries => {
+        const bounds = entries[0]?.contentRect;
+        if (!bounds || bounds.width <= 0 || bounds.height <= 0) return;
+        viewport.value = { width: bounds.width, height: bounds.height };
+        if (initialFit) { initialFit = false; centerGraph(); }
+      });
+      observer.observe(svg.value);
+    }
+    onMounted(observeViewport); onActivated(observeViewport);
+    function stopObserving() { observer?.disconnect(); observer = undefined; }
+    onDeactivated(stopObserving); onBeforeUnmount(stopObserving);
     watch(() => props.recenter, centerGraph);
     watch(() => props.locate, request => {
       const state = props.model.states.find(state => state.id === request?.id);
@@ -214,6 +243,15 @@ export const AutomataGraph = defineComponent({
         if (event.key === 'Escape' && expanded.value && !menu.value) { event.stopPropagation(); expanded.value = false; }
       } }, [
       expanded.value ? h('button', { type: 'button', tabindex: -1, class: 'fa-expanded-backdrop', 'aria-label': 'Restore graph', onClick: () => { expanded.value = false; } }) : null,
+      h('div', { class: 'fl-header' }, [
+        h('div', { class: 'fl-header-info' }, [h('strong', 'Graph'), h('span', { class: 'fl-muted' }, props.model.states.length + ' states · ' + props.model.transitions.length + ' transitions')]),
+        h('div', { class: 'fl-header-actions' }, [
+          button(props.issueCount ? '⚠ Check graph' : '✓ Valid', () => emit('check'), { class: ['quiet-button', props.issueCount ? 'fa-error' : 'fa-success'], title: props.issueCount ? props.issueCount + ' structural issue(s)' : 'All structural checks pass' }),
+          button('Table', () => emit('table')),
+          !expanded.value ? button(props.toolsVisible ? 'Hide tools' : 'Show tools', () => emit('toggleTools'), { 'aria-expanded': props.toolsVisible }) : null,
+          !expanded.value ? button(props.detailsVisible ? 'Hide details' : 'Show details', () => emit('toggleDetails'), { 'aria-expanded': props.detailsVisible }) : null,
+        ]),
+      ]),
       h('div', { class: 'fa-graph-toolbar' }, [
         button('Center', centerGraph), button('−', () => changeZoom(zoom.value - 25), { 'aria-label': 'Zoom out' }),
         h('label', { class: 'fa-zoom' }, [
@@ -223,10 +261,7 @@ export const AutomataGraph = defineComponent({
         ]),
         button('+', () => changeZoom(zoom.value + 25), { 'aria-label': 'Zoom in' }),
         button('100%', () => changeZoom(100), { title: 'Reset zoom' }),
-        button(expanded.value ? 'Restore' : 'Expand', () => { expanded.value = !expanded.value; }),
-        expanded.value ? button('Check graph', () => emit('check')) : null,
-        expanded.value ? button('Transition table', () => emit('table')) : null,
-        expanded.value && props.selection ? button('Properties', () => { if (props.selection) emit('properties', props.selection); }) : null,
+        button(expanded.value ? 'Restore' : 'Expand', () => { expanded.value = !expanded.value; }, { class: 'quiet-button fa-expand' }),
       ]),
       h('svg', {
         ref: svg, class: ['fa-canvas', drag.value?.moved && 'fa-dragging', 'fa-tool-' + props.tool],
@@ -294,6 +329,10 @@ export const AutomataGraph = defineComponent({
               (props.starts.includes(state.id) ? '−' : '') + (state.final ? '+' : '')),
           ]);
         }),
+      ]),
+      h('div', { class: 'fl-footer' }, [
+        h('span', { class: props.footerError ? 'fa-error' : 'fl-muted', role: props.footerError ? 'alert' : undefined }, props.footerText),
+        button('Properties', () => { if (props.selection) emit('properties', props.selection); }, { disabled: !props.selection }),
       ]),
       menu.value ? h('div', { class: 'fa-context-layer', onPointerdown: (event: PointerEvent) => { if (event.target === event.currentTarget) closeMenu(); }, onContextmenu: (event: MouseEvent) => { event.preventDefault(); closeMenu(); } }, [
         h('div', { ref: menuElement, class: 'fa-context-menu', role: 'menu', 'aria-label': 'Graph context actions',

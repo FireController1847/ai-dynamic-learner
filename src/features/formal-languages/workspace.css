@@ -1,0 +1,42 @@
+/* Match the reference editor's workspace structure using DL's design tokens.
+   Measure the available app width, not the browser width (the DL drawer can
+   reduce the available space). Each sidebar is a stack of compact cards. */
+.fl-page { width: 100%; min-width: 0; container-type: inline-size; }
+.fl-workspace { display: grid; grid-template-columns: 176px minmax(0, 1fr) 232px; gap: 12px; align-items: start; }
+.fl-workspace.fl-no-left { grid-template-columns: minmax(0, 1fr) 232px; }
+.fl-workspace.fl-no-right { grid-template-columns: 176px minmax(0, 1fr); }
+.fl-workspace.fl-no-left.fl-no-right { grid-template-columns: minmax(0, 1fr); }
+.fl-sidebar, .fl-center { display: grid; min-width: 0; gap: 8px; }
+.fl-center { gap: 0; }
+.fl-card { display: grid; gap: 7px; min-width: 0; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--page-background); overflow-wrap: anywhere; }
+.fl-card h3, .fl-card h4, .fl-card p, .fl-center p { margin: 0; }
+.fl-card h3 { font-size: 14px; font-weight: 600; }
+.fl-card h4, .fl-card label { font-size: 13px; }
+.fl-card p, .fl-muted { font-size: 12px; }
+.fl-muted { color: var(--text-secondary); }
+.fl-card > button { justify-content: flex-start; }
+.fl-card input:not([type=checkbox]):not([type=radio]):not([type=range]), .fl-card select { min-width: 0; width: 100%; box-sizing: border-box; }
+.fl-card .quiet-button, .fl-header .quiet-button, .fl-footer .quiet-button { min-height: 30px; padding: 4px 8px; font-size: 12px; }
+.fl-header, .fl-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--surface-subtle); border: 1px solid var(--border-color); }
+.fl-header { border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; }
+.fl-header strong { font-size: 14px; }
+.fl-header-info, .fl-header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0; }
+.fl-header-actions { margin-left: auto; }
+.fl-header-actions .quiet-button { white-space: nowrap; }
+.fl-footer { border-top: 0; border-radius: 0 0 var(--radius) var(--radius); min-height: 42px; font-size: 12px; }
+.fl-footer > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fl-editor-body { display: grid; gap: 10px; padding: 12px; min-width: 0; background: var(--page-background); border: 1px solid var(--border-color); }
+.fl-error { color: var(--danger); }
+@container (max-width: 830px) {
+  .fl-workspace { grid-template-columns: 164px minmax(0, 1fr); }
+  .fl-workspace.fl-no-left { grid-template-columns: minmax(0, 1fr); }
+  .fl-workspace.fl-no-right { grid-template-columns: 164px minmax(0, 1fr); }
+  .fl-workspace.fl-no-left.fl-no-right { grid-template-columns: minmax(0, 1fr); }
+  .fl-right { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); align-items: start; }
+}
+@container (max-width: 560px) {
+  .fl-workspace, .fl-workspace.fl-no-left, .fl-workspace.fl-no-right, .fl-workspace.fl-no-left.fl-no-right { grid-template-columns: minmax(0, 1fr); }
+  .fl-left { grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr)); align-items: start; }
+  .fl-right { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+  .fl-header-actions { margin-left: 0; }
+}

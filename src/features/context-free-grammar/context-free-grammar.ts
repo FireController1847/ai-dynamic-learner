@@ -9,6 +9,7 @@ import { findWitnesses, type Witnesses } from './derivations.ts';
 import { ParseTree } from './tree-preview.ts';
 import { emptyContextFreeGrammar, contextFreeGrammarIsEmpty, exportContextFreeGrammar, importContextFreeGrammar,
   MAX_ROWS, MAX_DRAFT, MAX_WORD, type ContextFreeGrammarModel } from './model.ts';
+import '../formal-languages/workspace.css';
 import './context-free-grammar.css';
 
 const input = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
@@ -142,31 +143,23 @@ export const ContextFreeGrammar = defineComponent({
         ]),
       ])));
     }
-    return () => h('div', { class: 'cfg-page' }, [
-      h('header', { class: 'cfg-header' }, [
-        h('div', [h('h2', 'Context-Free Grammar'), h('p', 'Write productions and explore the language they generate.')]),
-        h('div', { class: 'cfg-actions' }, [
+    return () => h('div', { class: 'fl-page cfg-page' }, [
+      h('div', { class: 'visually-hidden', role: 'status' }, error.value ? '' : message.value),
+      h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
+        onChange: (event: Event) => { void importFile(event); } }),
+      h('div', { class: ['fl-workspace', !showAnalysis.value && 'fl-no-left', !showTests.value && 'fl-no-right'] }, [
+        showAnalysis.value ? h('aside', { class: 'fl-sidebar fl-left', 'aria-label': 'Grammar tools and analysis' }, [
+          h('section', { class: 'fl-card cfg-panel' }, [
+            h('h3', 'Workspace'),
           button('New', () => replace(emptyContextFreeGrammar(), 'New grammar')),
           button('Import', () => fileInput.value?.click()),
           button('Export', () => { void exportFile(); }),
-          h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
-            onChange: (event: Event) => { void importFile(event); } }),
-        ]),
-      ]),
-      h('div', { class: 'cfg-actions' }, [
-        button(showAnalysis.value ? 'Hide analysis' : 'Show analysis', () => { showAnalysis.value = !showAnalysis.value; }, { 'aria-expanded': showAnalysis.value }),
-        button(showTests.value ? 'Hide tests' : 'Show tests', () => { showTests.value = !showTests.value; }, { 'aria-expanded': showTests.value }),
-        button('Check grammar', () => { dialog.value = 'check'; }),
-        button('Tree preview', () => { dialog.value = 'tree'; }, { disabled: !witness.value }),
-      ]),
-      message.value ? h('p', { class: error.value ? 'cfg-error' : 'cfg-muted', role: error.value ? 'alert' : 'status' }, message.value) : null,
-      h('div', { class: ['cfg-workspace', !showAnalysis.value && 'cfg-no-analysis', !showTests.value && 'cfg-no-tests'] }, [
-        showAnalysis.value ? h('aside', { class: 'cfg-panel', 'aria-label': 'Grammar analysis' }, [
-          h('h3', 'Examples'),
           h('select', { value: '', 'aria-label': 'Load grammar example', onChange: (event: Event) => {
             const field = event.target as HTMLSelectElement, example = examples[Number(field.value)]; field.value = '';
             if (example) replace(example.build(), 'Load example');
           } }, [h('option', { value: '', disabled: true }, 'Choose an example…'), ...examples.map((example, i) => h('option', { value: String(i) }, example.label))]),
+          ]),
+          h('section', { class: 'fl-card cfg-panel' }, [
           h('h3', 'Grammar analysis'),
           h('p', { class: parsed.value.issues.length ? 'cfg-error' : 'cfg-success', role: 'status' },
             parsed.value.issues.length ? parsed.value.issues.length + ' issue(s)' : 'Valid grammar'),
@@ -177,9 +170,21 @@ export const ContextFreeGrammar = defineComponent({
           ].flatMap(([label, values]) => [h('dt', String(label)), h('dd', symbols(values as string[]))])),
           !parsed.value.issues.length && !analysis.value.productive.includes('S') ? h('p', { class: 'cfg-muted' }, 'S is unproductive; this grammar generates the empty language.') : null,
           parsed.value.issues.length ? h('p', { class: 'cfg-muted' }, 'Analysis reflects the valid portions of the draft.') : null,
+          ]),
         ]) : null,
-        h('section', { class: 'cfg-panel cfg-editor', ref: editor }, [
+        h('section', { class: 'fl-center cfg-editor', ref: editor }, [
+          h('div', { class: 'fl-header' }, [
+            h('strong', 'Grammar'),
+            h('div', { class: 'fl-header-actions' }, [
+              button(parsed.value.issues.length ? '⚠ Check grammar' : '✓ Valid', () => { dialog.value = 'check'; }, { class: ['quiet-button', parsed.value.issues.length ? 'cfg-error' : 'cfg-success'] }),
+              button('Tree', () => { dialog.value = 'tree'; }, { disabled: !witness.value }),
+              button(showAnalysis.value ? 'Hide tools' : 'Show tools', () => { showAnalysis.value = !showAnalysis.value; }, { 'aria-expanded': showAnalysis.value }),
+              button(showTests.value ? 'Hide details' : 'Show details', () => { showTests.value = !showTests.value; }, { 'aria-expanded': showTests.value }),
+            ]),
+          ]),
+          h('div', { class: 'fl-editor-body cfg-panel' }, [
           h('h3', 'Productions'),
+          h('p', { class: 'cfg-muted' }, props.model.rows.length + ' rows · ' + parsed.value.grammar.productions.length + ' distinct alternatives'),
           h('p', { class: 'cfg-muted' }, 'Start symbol S. Uppercase letters are nonterminals; other letters and digits are terminals. Separate alternatives with commas or |. Use Λ for the null word.'),
           h('div', { class: 'cfg-production-list' }, props.model.rows.map((row, i) => {
             const issues = parsed.value.issues.filter(issue => issue.rowId === row.id);
@@ -218,13 +223,21 @@ export const ContextFreeGrammar = defineComponent({
             h('h3', 'Parse tree'),
             h(ParseTree, { tree: witness.value.tree, active: step.value - 1 }),
           ]) : null,
+          ]),
+          h('div', { class: 'fl-footer' }, [
+            h('span', { class: error.value ? 'fl-error' : 'fl-muted', role: error.value ? 'alert' : undefined },
+              error.value ? message.value : 'Enter adds another production row.'),
+          ]),
         ]),
-        showTests.value ? h('aside', { class: 'cfg-panel cfg-tests', 'aria-label': 'Symbols and membership testing' }, [
+        showTests.value ? h('aside', { class: 'fl-sidebar fl-right', 'aria-label': 'Symbols and membership testing' }, [
+          h('section', { class: 'fl-card cfg-panel' }, [
           h('h3', 'Inferred symbols'),
           h('dl', { class: 'cfg-analysis' }, [
             h('dt', 'Terminals (Σ)'), h('dd', symbols(parsed.value.grammar.terminals)),
             h('dt', 'Nonterminals'), h('dd', symbols(parsed.value.grammar.nonterminals)), h('dt', 'Start'), h('dd', 'S'),
           ]),
+          ]),
+          h('section', { class: 'fl-card cfg-panel' }, [
           h('h3', 'Test word'),
           h('label', { class: 'cfg-field' }, ['Input', h('input', { value: props.model.word, maxlength: MAX_WORD * 2,
             spellcheck: false, placeholder: 'Λ', onInput: (event: Event) => { setWord(input(event)); },
@@ -239,6 +252,7 @@ export const ContextFreeGrammar = defineComponent({
             witnesses.value.values.length + ' distinct witness(es). ' +
             (witnesses.value.exhaustive ? 'Search exhausted.' : 'Search bounded; more derivations may exist.')) : null,
           witnessPicker(), stepControls(), derivationList(),
+          ]),
         ]) : null,
       ]),
       pending.value ? h(PopupDialog, { title: 'Replace current grammar?', headingId: 'cfg-replace-title', onClose: () => { pending.value = null; } },

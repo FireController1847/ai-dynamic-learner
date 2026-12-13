@@ -7,6 +7,7 @@ import { addState, alphabetOf, completeWithSink, freePoint, graphIssues, missing
   renameTransition, setTransition, targetOf, traceWord } from './machine.ts';
 import { emptyFiniteAutomata, exportFiniteAutomata, finiteAutomataIsEmpty, importFiniteAutomata, MAX_STATES, MAX_WORD,
   validSymbol, type FiniteAutomataModel, type Point } from './model.ts';
+import '../formal-languages/workspace.css';
 import '../formal-languages/graph-editor.css';
 
 const input = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
@@ -221,58 +222,58 @@ export const FiniteAutomata = defineComponent({
         }, { class: 'quiet-button delete-button' }),
       ]);
     }
-    return () => h('div', { class: 'fa-page' }, [
-      h('header', { class: 'fa-header' }, [
-        h('div', [h('h2', 'Finite Automata'), h('p', 'Construct and explore deterministic finite automata.')]),
-        h('div', { class: 'fa-actions' }, [
+    return () => h('div', { class: 'fl-page fa-page' }, [
+      h('div', { class: 'visually-hidden', role: 'status' }, error.value ? '' : message.value),
+      h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
+        onChange: (event: Event) => { void importFile(event); } }),
+      h('div', { class: ['fl-workspace', !showTools.value && 'fl-no-left', !showTests.value && 'fl-no-right'] }, [
+        showTools.value ? h('aside', { class: 'fl-sidebar fl-left', 'aria-label': 'Graph tools' }, [
+          h('section', { class: 'fl-card fa-panel' }, [
+          h('h3', 'Tools'),
+          ...tools.map(entry => button(entry.label, () => chooseTool(entry.id), { 'aria-pressed': tool.value === entry.id,
+            class: ['quiet-button', tool.value === entry.id && 'fa-tool-active'] })),
+          button('Place state automatically', addAtCenter, { disabled: props.model.states.length >= MAX_STATES }),
+          ]),
+          h('section', { class: 'fl-card fa-panel' }, [
+            h('h3', 'Workspace'),
           button('New', () => replace(emptyFiniteAutomata(), 'New graph')),
           button('Import', () => fileInput.value?.click()),
           button('Export', () => { void exportFile(); }),
-          h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
-            onChange: (event: Event) => { void importFile(event); } }),
-        ]),
-      ]),
-      h('div', { class: 'fa-actions' }, [
-        button(showTools.value ? 'Hide tools' : 'Show tools', () => { showTools.value = !showTools.value; }, { 'aria-expanded': showTools.value }),
-        button(showTests.value ? 'Hide tests' : 'Show tests', () => { showTests.value = !showTests.value; }, { 'aria-expanded': showTests.value }),
-        button('Transition table', () => { dialog.value = 'table'; }),
-        button('Check graph', () => { dialog.value = 'check'; }),
-      ]),
-      message.value ? h('p', { class: error.value ? 'fa-error' : 'fa-message', role: error.value ? 'alert' : 'status' }, message.value) : null,
-      h('div', { class: ['fa-workspace', !showTools.value && 'fa-hide-tools', !showTests.value && 'fa-hide-tests'] }, [
-        showTools.value ? h('aside', { class: 'fa-panel fa-tools', 'aria-label': 'Graph tools' }, [
-          h('h3', 'Examples'),
           h('select', { 'aria-label': 'Load example', value: '', onChange: (event: Event) => {
             const field = event.target as HTMLSelectElement, example = examples[Number(field.value)]; field.value = '';
             if (example) replace(example.build(), 'Load example');
           } }, [h('option', { value: '', disabled: true }, 'Choose an example…'), ...examples.map((example, i) => h('option', { value: String(i) }, example.label))]),
-          h('h3', 'Graph tools'),
-          ...tools.map(entry => button(entry.label, () => chooseTool(entry.id), { 'aria-pressed': tool.value === entry.id,
-            class: ['quiet-button', tool.value === entry.id && 'fa-tool-active'] })),
-          h('p', { class: 'fa-muted' }, tools.find(entry => entry.id === tool.value)?.help),
+          ]),
+          tool.value === 'transition' ? h('section', { class: 'fl-card fa-panel' }, [
+            h('h3', 'Transition options'),
           tool.value === 'transition' ? h('label', { class: 'fa-field' }, ['Transition symbol',
             h('input', { value: symbol.value, maxlength: 2, spellcheck: false,
               onInput: (event: Event) => { symbol.value = input(event); source.value = null; } }),
           ]) : null,
-          button('Place state automatically', addAtCenter, { disabled: props.model.states.length >= MAX_STATES }),
-          selection.value ? button('Properties…', () => { if (selection.value) openProperties(selection.value); }) : null,
-          dialog.value === 'properties' ? null : stateInspector(), dialog.value === 'properties' ? null : edgeInspector(),
+            h('p', { class: 'fa-muted' }, source.value ? 'From ' + name(source.value) + ': select destination.' : 'Select source state.'),
+            button('Cancel', () => { source.value = null; }, { disabled: source.value === null }),
+          ]) : null,
         ]) : null,
-        h('section', { class: 'fa-center' }, [
+        h('section', { class: 'fl-center fa-center' }, [
           h(AutomataGraph, { model: props.model, starts: props.model.start === null ? [] : [props.model.start], graphLabel: 'Finite automaton graph', tool: tool.value, selection: selection.value, source: source.value, active: active.value,
             activeEdge: activeEdge.value, incomplete: incomplete.value, recenter: recenter.value, locate: locate.value,
-            contextActions, onProperties: openProperties, onCheck: () => { dialog.value = 'check'; }, onTable: () => { dialog.value = 'table'; },
+            contextActions, issueCount: issues.value.length, toolsVisible: showTools.value, detailsVisible: showTests.value,
+            onToggleTools: () => { showTools.value = !showTools.value; }, onToggleDetails: () => { showTests.value = !showTests.value; },
+            footerText: error.value ? message.value : tool.value === 'transition' ? (source.value ? 'Select destination state.' : 'Select source state.') : 'Right-click for actions · drag background to pan', footerError: error.value,
+            onProperties: openProperties, onCheck: () => { dialog.value = 'check'; }, onTable: () => { dialog.value = 'table'; },
             onBackground: background, onState: selectState, onEdge: selectEdge, onMove: (id: string, point: Point) => { moveState(props.model, id, point); } }),
-          h('p', { class: 'fa-muted' }, props.model.states.length + ' state(s) · ' + props.model.transitions.length + ' transition(s) · Grid: 24 units'),
         ]),
-        showTests.value ? h('aside', { class: 'fa-panel fa-tests', 'aria-label': 'Validation and word testing' }, [
-          h('h3', 'Alphabet'),
+        showTests.value ? h('aside', { class: 'fl-sidebar fl-right', 'aria-label': 'Validation and word testing' }, [
+          h('section', { class: 'fl-card fa-panel' }, [
+          h('h3', 'Graph overview'),
           h('p', { class: 'fa-mono' }, alphabet.value.length ? 'Σ = { ' + alphabet.value.join(', ') + ' }' : 'Σ = ∅'),
           h('h3', 'Validation'),
           h('p', { class: issues.value.length ? 'fa-error' : 'fa-success', role: 'status' },
             issues.value.length ? issues.value.length + ' issue(s)' : 'Complete deterministic automaton'),
           issues.value.length ? h('p', { class: 'fa-muted' }, issues.value[0]) : null,
           missing.value.length ? button('Complete with sink', fillSink, { disabled: props.model.states.length >= MAX_STATES }) : null,
+          ]),
+          h('section', { class: 'fl-card fa-panel' }, [
           h('h3', 'Test word'),
           h('label', { class: 'fa-field' }, ['Input', h('input', { value: props.model.word, maxlength: MAX_WORD, spellcheck: false,
             placeholder: 'Λ', onInput: (event: Event) => { props.model.word = input(event); } })]),
@@ -292,6 +293,8 @@ export const FiniteAutomata = defineComponent({
               class: ['quiet-button', step.value === i && 'fa-tool-active'], 'aria-pressed': step.value === i, key: i,
               onClick: () => { step.value = i; } }, i ? trace.value.symbols[i - 1] + ' → ' + name(id) : name(id)))),
           ]) : null,
+          ]),
+          dialog.value !== 'properties' && (selectedState.value || selectedEdges.value.length) ? h('section', { class: 'fl-card fa-panel' }, [stateInspector(), edgeInspector()]) : null,
         ]) : null,
       ]),
       pending.value ? h(PopupDialog, { title: 'Replace current graph?', headingId: 'fa-replace-title', onClose: () => { pending.value = null; } },
