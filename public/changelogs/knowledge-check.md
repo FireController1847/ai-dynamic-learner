@@ -1,3 +1,18 @@
+## v1.55.0
+
+<small data-utc="2026-12-13T22:32:41Z">December 13, 2026 at 22:32 UTC</small>
+
+- **Embedded Tool:** Add an interactive Periodic Table to a knowledge set, choose which fields students fill in, and preview the question in the builder.
+- **Scoring:** Study gives feedback on each field. Quiz and Test award one point per correct field and keep the table together for navigation and retries.
+- **Publishing:** Print layouts warn before leaving out interactive questions.
+
+<details>
+<summary>View 1 commit</summary>
+<ol>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/0c2daa8336b6c758594048db40a889819e3c26a6">0c2daa83</a> — Add Embedded Tool questions and per-field assessment scoring to Review v1.55.0</li>
+</ol>
+</details>
+
 ## v1.54.8
 
 <small data-utc="2026-11-22T19:08:08Z">November 22, 2026 at 12:08 PM MST</small>
