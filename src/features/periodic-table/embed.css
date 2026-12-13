@@ -49,3 +49,11 @@
     transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
   }
 }
+
+.pt-ion-author, .pt-ion-worksheet { display: grid; gap: 8px; min-width: 0; }
+.pt-ion-author-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pt-ion-scroll { overflow: auto; min-width: 0; }
+.pt-ion-worksheet { padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--page-background); }
+.pt-ion-worksheet .pt-ion-table { font-size: 13px; table-layout: auto; }
+.pt-ion-worksheet .pt-ion-table th, .pt-ion-worksheet .pt-ion-table td { padding: 7px 6px; }
+.pt-ion-answer { width: 100%; min-width: 5rem; max-width: 14rem; padding: 5px 6px; color: var(--text-color); background: var(--page-background); border: 1px solid var(--control-border); border-radius: var(--radius); }

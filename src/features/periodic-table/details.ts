@@ -2,7 +2,7 @@ import { h } from 'vue';
 import { elements, type ElementSymbol } from './elements.ts';
 import { label, metricKeys, metrics, positions } from './properties.ts';
 import { properties } from './reference.ts';
-import { exampleIons } from './ions.ts';
+import { exampleIons, ionsForElement, polyatomicIons, chargeLabel } from './ions.ts';
 
 function shellModel(symbol: ElementSymbol) {
   const { number, shells, name } = elements[symbol];
@@ -26,6 +26,23 @@ function shellModel(symbol: ElementSymbol) {
         }),
       ]);
     }),
+  ]);
+}
+
+function ionSummary(symbol: ElementSymbol) {
+  const ions = ionsForElement(symbol);
+  const related = polyatomicIons.filter(ion => ion.atoms.includes(symbol));
+  return h('div', { class: 'pt-ion-summary' }, [
+    h('span', { class: 'pt-note' }, 'Common monatomic ions'),
+    ions.length ? h('div', { class: 'pt-ion-badges' }, ions.map(ion => h('div', { key: ion.formula }, [
+      h('strong', ion.formula), h('span', ion.name + ' · ' + chargeLabel(ion.charge)),
+    ]))) : h('span', { class: 'pt-note' }, 'No common example listed'),
+    related.length ? h('details', [
+      h('summary', 'Polyatomic ions containing ' + symbol),
+      h('div', { class: 'pt-ion-badges' }, related.map(ion => h('div', { key: ion.formula }, [
+        h('strong', ion.formula), h('span', ion.name),
+      ]))),
+    ]) : null,
   ]);
 }
 
@@ -61,6 +78,7 @@ export function details(selected: ElementSymbol[], compare: boolean, remove: (s:
     h('div', { class: 'pt-models' }, selected.map(s => h('div', { key: s }, [
       h('strong', elements[s].name + ' (' + s + ')'),
       shellModel(s),
+      ionSummary(s),
       pair && removable ? h('button', { type: 'button', class: 'quiet-button', onClick: () => remove(s),
         'aria-label': 'Remove ' + elements[s].name }, 'Remove') : null,
     ]))),

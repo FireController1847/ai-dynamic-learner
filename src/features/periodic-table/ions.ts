@@ -54,6 +54,10 @@ export const polyatomicIons: readonly Ion[] = [
   poly('hydrogen phosphate', 'HPO₄', -2, ['H', 'P', 'O']),
   poly('oxalate', 'C₂O₄', -2, ['C', 'O']), poly('phosphate', 'PO₄', -3, ['P', 'O']),
 ];
+export const allIons = [...monatomicIons, ...polyatomicIons];
+export function ionsForElement(symbol: ElementSymbol) {
+  return monatomicIons.filter(ion => ion.atoms.includes(symbol));
+}
 export function exampleIons(symbol: ElementSymbol) {
-  return monatomicIons.filter(ion => ion.atoms.includes(symbol)).map(ion => ion.formula).join(', ') || '—';
+  return ionsForElement(symbol).map(ion => ion.formula).join(', ') || '—';
 }

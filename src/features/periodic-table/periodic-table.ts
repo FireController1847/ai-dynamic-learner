@@ -1,9 +1,11 @@
-import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, Transition, type PropType } from 'vue';
+import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, Transition, useId, type PropType } from 'vue';
 import { useViewer } from '../../components/use-viewer.ts';
 import { elements, type ElementSymbol as Symbol } from './elements.ts';
 import { useExplorer, type Display } from './explorer.ts';
 import { blankColor, colorName, paintTextColor, useColoring, type ColoringDisplay } from './coloring.ts';
 import { label, title } from './properties.ts';
+import { ionsForElement } from './ions.ts';
+import '../formal-languages/workspace.css';
 import { periods, series, type Position } from './layout.ts';
 import './periodic-table.css';
 import { useTableEmbed, type TableBinding } from './embed-view.ts';
@@ -28,6 +30,7 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol, event
   if (embed) return embed.tile(symbol);
   const { number, name, weight, shells } = elements[symbol];
   const painted = coloring?.[symbol];
+  const formulas = !coloring && display.ionLabels ? ionsForElement(symbol).map(ion => ion.formula) : [];
   return h('td', [h('button', {
     type: 'button', class: ['periodic-tile', !coloring && !display.matches.has(symbol) && 'pt-dim'],
     'data-name': name, 'data-symbol': symbol,
@@ -45,7 +48,9 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol, event
         h('span', { class: 'visually-hidden' }, 'Atomic weight '), weight,
       ]),
     ]),
-    h('strong', { title: `Electrons per shell: ${shells.join(', ')}` }, symbol),
+    formulas.length ? h('strong', { class: ['pt-tile-ions', formulas.length > 1 && 'pt-tile-ions-multiple'],
+      title: 'Common monatomic ions: ' + formulas.join(', ') }, formulas.map(formula => h('span', { key: formula }, formula)))
+      : h('strong', { title: `Electrons per shell: ${shells.join(', ')}` }, symbol),
     h('span', { class: 'periodic-name', title: name }, name),
     coloring ? h('span', { class: 'periodic-family' }, painted ? colorName(painted) : '')
       : h('span', { class: 'periodic-family', title: title(display.mode) + ': ' + label(symbol, display.mode) }, label(symbol, display.mode)),
@@ -110,6 +115,11 @@ export const PeriodicTable = defineComponent({
     const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, positionTable);
     const { center, zoom } = viewer;
     const coloring = useColoring();
+    const settingsOpen = ref(true);
+    const settingsId = useId();
+    const settingsToggle = ref<HTMLButtonElement | null>(null);
+    const toggleSettings = () => { settingsOpen.value = !settingsOpen.value; };
+    const closeSettings = () => { settingsOpen.value = false; void nextTick(() => settingsToggle.value?.focus()); };
     const explorer = useExplorer(symbol => {
       void nextTick(() => {
         const tile = sheet.value?.querySelector(`[data-symbol="${symbol}"]`)?.getBoundingClientRect();
@@ -260,8 +270,10 @@ export const PeriodicTable = defineComponent({
     }
 
     return () => {
-      const actions = embed ? embed.controls() : [coloring.toggle(),
-        ...(coloring.active.value ? coloring.controls() : explorer.expanded.value ? [] : explorer.controls())];
+      const actions = embed ? embed.controls() : [h('button', {
+        ref: settingsToggle, type: 'button', class: 'quiet-button', 'aria-expanded': settingsOpen.value,
+        'aria-controls': settingsId, onClick: toggleSettings,
+      }, settingsOpen.value ? 'Hide settings' : 'Show settings')];
       const workspace = h('div', { class: ['pt-workspace', !embed && 'pt-explorer'] },
         [renderCanvas(), h(Transition, {
           name: 'pt-panel-motion',
@@ -280,7 +292,20 @@ export const PeriodicTable = defineComponent({
           },
         }, { default: () => embed ? embed.panel() : coloring.active.value ? null : explorer.panel() })]);
       if (embed && !navigation) return h('div', { class: 'pt-static' }, [...actions, workspace]);
-      return viewer.frame(embed ? title(embed.mode.value) : coloring.active.value ? 'Coloring mode' : '118 elements', actions, workspace,
+      const controls = explorer.controls();
+      const card = (title: string, children: ReturnType<typeof h>[]) => h('section', { class: 'fl-card' }, [h('h3', title), ...children]);
+      const layout = embed ? workspace : h('div', { class: 'pt-layout-shell' }, [h('div', { class: ['pt-layout', 'fl-workspace', 'fl-no-left', !settingsOpen.value && 'fl-no-right'] }, [
+        h('div', { class: 'pt-center fl-center' }, [workspace]),
+        settingsOpen.value ? h('aside', { id: settingsId, class: 'fl-sidebar fl-right pt-settings', 'aria-label': 'Periodic Table settings' }, [
+          card('Settings', [h('button', { type: 'button', class: 'quiet-button', onClick: closeSettings }, 'Close'), coloring.toggle()]),
+          ...(coloring.active.value ? [card('Coloring', coloring.controls())] : [
+            card('Find', [controls[0]]),
+            card('Display', [h('label', ['Color property', controls[1]]), h('label', ['Tile labels', controls[3]])]),
+            card('Groupings', [controls[2], controls[4], controls[5]]),
+          ]),
+        ]) : null,
+      ])]);
+      return viewer.frame(embed ? title(embed.mode.value) : coloring.active.value ? 'Coloring mode' : '118 elements', actions, layout,
         embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')]
           : coloring.active.value ? coloring.footer() : explorer.footer());
     };

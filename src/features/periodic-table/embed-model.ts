@@ -2,6 +2,7 @@ import { isRecord } from '../../core/validation.ts';
 import { exactRecord, type AnswerRule } from '../tool-embeds/api.ts';
 import { elements, type ElementSymbol } from './elements.ts';
 import { modes, positions, symbols, type Mode } from './properties.ts';
+import { ionAnswerRules, parseIonRows, type IonRows } from './ion-assessment.ts';
 
 export const fields = {
   number: 'Atomic number', weight: 'Atomic weight', symbol: 'Symbol', name: 'Name', family: 'Chemical family',
@@ -20,6 +21,7 @@ export interface TableConfig {
   displayControls: boolean;
   navigation: boolean;
   masks: Partial<Record<ElementSymbol, Mask>>;
+  ionRows?: IonRows;
 }
 
 export function defaults(): TableConfig {
@@ -42,7 +44,9 @@ function symbolList(raw: unknown, allowed: ElementSymbol[]) {
 }
 
 export function parseConfig(raw: unknown): TableConfig {
-  if (!exactRecord(raw, Object.keys(defaults())) || !member(modes, raw.property) ||
+  const keys = Object.keys(defaults());
+  if (isRecord(raw) && Object.hasOwn(raw, 'ionRows')) keys.push('ionRows');
+  if (!exactRecord(raw, keys) || !member(modes, raw.property) ||
       typeof raw.colors !== 'boolean' || typeof raw.selection !== 'boolean' ||
       typeof raw.displayControls !== 'boolean' || typeof raw.navigation !== 'boolean' || !isRecord(raw.masks)) {
     throw new Error('Invalid Periodic Table configuration.');
@@ -62,12 +66,17 @@ export function parseConfig(raw: unknown): TableConfig {
     }
     masks[symbol] = mask;
   }
+  const ionRows = Object.hasOwn(raw, 'ionRows') ? parseIonRows(raw.ionRows) : undefined;
+  if (ionRows !== undefined && (Object.keys(masks).length || raw.selection || raw.displayControls || selected.length)) {
+    throw new Error('Ion worksheets require no element masks, selection or display controls.');
+  }
   // Details and alternate property views would expose the original data.
   if (Object.keys(masks).length && (raw.selection || raw.displayControls || selected.length)) {
     throw new Error('Disable selection and display controls before hiding fields.');
   }
   return { visible, highlighted, selected, masks, property: raw.property, colors: raw.colors,
-    selection: raw.selection, displayControls: raw.displayControls, navigation: raw.navigation };
+    selection: raw.selection, displayControls: raw.displayControls, navigation: raw.navigation,
+    ...(ionRows !== undefined ? { ionRows } : {}) };
 }
 
 function accepts(field: Field, expected: string, input: string) {
@@ -91,5 +100,6 @@ export function rule(symbol: ElementSymbol, field: Field): AnswerRule {
 }
 
 export function answerRules(config: TableConfig) {
-  return symbols.flatMap(s => fieldKeys.filter(f => config.masks[s]?.[f] === 'answer').map(f => rule(s, f)));
+  return config.ionRows !== undefined ? ionAnswerRules(config.ionRows)
+    : symbols.flatMap(s => fieldKeys.filter(f => config.masks[s]?.[f] === 'answer').map(f => rule(s, f)));
 }

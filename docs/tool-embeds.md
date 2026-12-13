@@ -58,6 +58,19 @@ Version 1 supports `visible`, `highlighted`, up to two initially `selected` elem
 
 A mask can hide or request a symbol, name, number, weight or family. Hidden fields have no slot. Masks disable selection, initial details and alternate display controls to avoid revealing answers. Family masks require the family property. Colors can provide clues. Slots are ordered by atomic number and then field order, independent of author selection order. The example produces `Na:symbol` and `Cl:number`. Symbols are case-sensitive. Weights accept a difference of up to 0.01 u. Names and families ignore case and normalize spaces and hyphens.
 
+An optional `ionRows` object selects the ion reference activity instead of the element grid. Use the exact formula from the ion catalog as a row key; an empty object for a row displays all three fields. Each row can independently mask `name`, `formula` or `charge` as `hidden` or `answer`. Leave at least one visible clue per row. Set element masks to an empty object, selection and displayControls to false, and selected to an empty array. For example:
+
+```ts
+const exercise = tool.create();
+exercise.config.ionRows = {
+  'SO₄²⁻': { formula: 'answer' },
+  'NH₄⁺': { name: 'answer' },
+  'Fe³⁺': { charge: 'answer' },
+};
+```
+
+Ion slots have stable IDs such as `ion:SO₄²⁻:formula`, ordered by the ion catalog and then field order (name, formula, charge). Formula answers preserve element case and atom counts; Unicode subscripts/superscripts and explicit ASCII notation such as SO4^2- are accepted. Charges require a sign. Version 1 documents without ionRows remain valid and preserve their previous slot order.
+
 ## Adding another tool
 
 Implement `defineTool` in the owning feature and register it in `tool-embeds/index.ts`. Import shared types and helpers from `tool-embeds/api.ts` to avoid a circular registry import. Validate and copy configuration from unknown values, provide fresh defaults and render using Vue. Omit answer rules for illustration-only tools. Keep standalone navigation, storage and session code out of the embed.

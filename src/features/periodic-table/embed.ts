@@ -3,6 +3,8 @@ import { defineTool } from '../tool-embeds/api.ts';
 import { elements, type ElementSymbol } from './elements.ts';
 import { answerRules, defaults, fieldKeys, fields, parseConfig, type TableConfig } from './embed-model.ts';
 import { PeriodicTable } from './periodic-table.ts';
+import { IonEditor, ionWorksheet } from './ion-embed.ts';
+import type { IonRows } from './ion-assessment.ts';
 import { familyColors, modes, symbols, title } from './properties.ts';
 import './embed.css';
 
@@ -54,6 +56,13 @@ const Editor = defineComponent({
           onChange: () => replace({ [key]: !config[key] }) }), text]);
       }
       return h('section', { class: 'pt-author', 'aria-label': 'Configure Periodic Table' }, [
+        h('div', [select('Activity', ['elements', 'ions'] as const, config.ionRows !== undefined ? 'ions' : 'elements',
+          value => value === 'ions' ? 'Ion reference' : 'Periodic table', value => {
+            if (value === 'ions') replace({ ionRows: {}, masks: {}, selection: false, selected: [], displayControls: false });
+            else { const next = { ...config }; delete next.ionRows; emit('replace', next); }
+          })]),
+        ...(config.ionRows !== undefined ? [h(IonEditor, { rows: config.ionRows, onReplace: (rows: IonRows) => replace({ ionRows: rows }) }),
+          h('strong', 'Preview · ' + answerRules(config).length + ' answer slots'), ionWorksheet(config.ionRows, { readOnly: true })] : [
         h('div', [
           select('Property', familyMasked ? ['family'] : modes, config.property, title, property => replace({ property })),
           check('colors', 'Colors'), check('navigation', 'Viewer controls'),
@@ -87,6 +96,7 @@ const Editor = defineComponent({
         h('p', 'Hiding or editing fields turns off element details and property controls.'),
         h('strong', 'Preview · ' + answerRules(config).length + ' answer slots'),
         h(PeriodicTable, { key: JSON.stringify(config), binding: { config, host: { readOnly: true } } }),
+        ]),
       ]);
     };
   },
@@ -97,6 +107,7 @@ export const periodicTableTool = defineTool<TableConfig>({
   parse: parseConfig, defaults, answers: answerRules,
   author: (config, replace) => h(Editor, { config, onReplace: replace }),
   render: (config, host) => h('div', { class: 'pt-embed' }, [
-    h(PeriodicTable, { key: JSON.stringify(config), binding: { config, host } }),
+    config.ionRows !== undefined ? ionWorksheet(config.ionRows, host)
+      : h(PeriodicTable, { key: JSON.stringify(config), binding: { config, host } }),
   ]),
 });

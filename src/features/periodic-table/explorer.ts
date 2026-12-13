@@ -20,6 +20,7 @@ function button(text: string, run: () => void, pressed?: boolean) {
 
 export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   const mode = ref<Mode>('family');
+  const ionLabels = ref(false);
   const group = ref(0), period = ref(0), category = ref(''), groupingId = ref('');
   const grouping = computed(() => findGrouping(groupingId.value));
   const search = ref(''), low = ref(''), high = ref('');
@@ -132,6 +133,10 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
       }, [h('option', { value: '' }, 'All groupings'),
         ...groupingSections.map(section => h('optgroup', { label: section.title },
           section.choices.map(choice => h('option', { value: choice.id }, choice.title))))]),
+      h('select', { 'aria-label': 'Tile symbol display', title: 'Tile symbol display', value: ionLabels.value ? 'ions' : 'symbols',
+        onChange: (event: Event) => {
+          if (event.target instanceof HTMLSelectElement) ionLabels.value = event.target.value === 'ions';
+        } }, [h('option', { value: 'symbols' }, 'Element symbols'), h('option', { value: 'ions' }, 'Ion formulas')]),
       button('Legend', () => { showKey.value = !showKey.value; }, showKey.value),
       button('Compare', () => {
         compare.value = !compare.value;
@@ -194,9 +199,9 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
         note.value ? h('p', note.value) : null,
         legend(),
       ]) : null),
-      revealSection(() => grouping.value && !expanded.value ? groupingReference(grouping.value) : null),
       revealSection(() => selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
         details(selected.value, compare.value, s => choose(s))) : null),
+      revealSection(() => grouping.value && !expanded.value ? groupingReference(grouping.value) : null),
     ]);
   }
 
@@ -212,7 +217,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   }
 
   const display = computed(() => ({
-    mode: mode.value, group: group.value, period: period.value, selected: selected.value,
+    mode: mode.value, ionLabels: ionLabels.value, group: group.value, period: period.value, selected: selected.value,
     matches: new Set(matches.value), color: scale.value.color,
   }));
   return { display, controls, panel, panelElement, footer, click, axis, expand, expanded };
