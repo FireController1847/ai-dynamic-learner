@@ -1,3 +1,16 @@
+## v1.1.0
+
+<small data-utc="2026-12-13T23:03:18Z">2026-12-13 at 23:03 UTC</small>
+
+- **Groupings:** Highlight chemical families, metal classifications, and common monatomic or polyatomic ions independently of the display colors.
+- **Ion reference:** Browse ion names, symbols/formulas, and charges, including separate cation and anion categories. Polyatomic selections highlight their constituent elements.
+- **Details:** Expanded the monatomic ion examples in element details.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/19fb65b3ce13847954245518e9457362e2cfac3a">19fb65b</a> — Add common chemical groupings and ion reference in Periodic Table v1.1.0</li></ol>
+</details>
+
 ## v1.0.0
 
 <small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>
