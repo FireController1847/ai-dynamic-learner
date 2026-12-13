@@ -7,15 +7,35 @@ export const palette = {
   cyan: '#a3e5f7', blue: '#a8c8fa', indigo: '#b8b5f5',
   violet: '#d7b8f3', pink: '#f4b6db', gray: '#cbd5e1',
 } as const;
-type PaintColor = keyof typeof palette;
+type PaintColor = string;
 type Painting = Partial<Record<ElementSymbol, PaintColor>>;
 export type ColoringDisplay = Readonly<Painting>;
-const colors = Object.keys(palette) as PaintColor[];
+const colors = Object.keys(palette) as (keyof typeof palette)[];
 export const blankColor = '#eef2f7';
+
+export function colorName(color: PaintColor) {
+  return colors.find(name => palette[name] === color) ?? color.toUpperCase();
+}
+
+export function paintTextColor(color: PaintColor) {
+  // Choose black or white by relative luminance for readable custom colors.
+  const channels = [1, 3, 5].map(offset => {
+    const s = Number.parseInt(color.slice(offset, offset + 2), 16) / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return luminance > 0.179 ? '#000000' : '#ffffff';
+}
 
 export function useColoring() {
   const active = ref(false);
-  const brush = ref<PaintColor | 'erase'>('red');
+  const brush = ref<PaintColor>('' + palette.red);
+  const picker = ref<PaintColor>('' + palette.red);
+  function chooseColor(value: string) {
+    if (!/^#[0-9a-f]{6}$/i.test(value)) return;
+    picker.value = value.toLowerCase();
+    brush.value = picker.value;
+  }
   const painting = ref<Painting>({});
   const history = ref<Painting[]>([]);
   const count = computed(() => Object.keys(painting.value).length);
@@ -51,9 +71,22 @@ export function useColoring() {
       h('div', { class: 'pt-palette', role: 'group', 'aria-label': 'Color palette' }, [
         ...colors.map(color => h('button', {
           key: color, type: 'button', class: 'quiet-button pt-color-swatch',
-          'aria-label': color, title: color, 'aria-pressed': brush.value === color,
-          onClick: () => { brush.value = color; },
+          'aria-label': color, title: color, 'aria-pressed': brush.value === palette[color],
+          onClick: () => chooseColor(palette[color]),
         }, [h('span', { style: { backgroundColor: palette[color] }, 'aria-hidden': 'true' })])),
+        h('label', { class: 'pt-custom-color', title: 'Choose any color' }, [
+          h('input', {
+            type: 'color', value: picker.value, 'aria-label': 'Custom brush color',
+            onClick: () => chooseColor(picker.value),
+            onInput: (event: Event) => {
+              if (event.target instanceof HTMLInputElement) chooseColor(event.target.value);
+            },
+            onChange: (event: Event) => {
+              if (event.target instanceof HTMLInputElement) chooseColor(event.target.value);
+            },
+          }),
+          h('span', 'Custom'),
+        ]),
         h('button', {
           type: 'button', class: 'quiet-button', 'aria-pressed': brush.value === 'erase',
           onClick: () => { brush.value = 'erase'; },
@@ -65,7 +98,7 @@ export function useColoring() {
   }
   function footer() {
     return [h('span', { class: 'viewer-summary', role: 'status' },
-      count.value + ' of 118 colored · ' + (brush.value === 'erase' ? 'Eraser' : 'Brush: ' + brush.value)),
+      count.value + ' of 118 colored · ' + (brush.value === 'erase' ? 'Eraser' : 'Brush: ' + colorName(brush.value))),
       h('span', { class: 'viewer-summary' }, 'Select a tile to color it · Drag to pan')];
   }
   return { active, painting, brush, paint, toggle, controls, footer };

@@ -2,7 +2,7 @@ import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, Transiti
 import { useViewer } from '../../components/use-viewer.ts';
 import { elements, type ElementSymbol as Symbol } from './elements.ts';
 import { useExplorer, type Display } from './explorer.ts';
-import { blankColor, palette, useColoring, type ColoringDisplay } from './coloring.ts';
+import { blankColor, colorName, paintTextColor, useColoring, type ColoringDisplay } from './coloring.ts';
 import { label, title } from './properties.ts';
 import { periods, series, type Position } from './layout.ts';
 import './periodic-table.css';
@@ -31,8 +31,9 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol, event
   return h('td', [h('button', {
     type: 'button', class: ['periodic-tile', !coloring && !display.matches.has(symbol) && 'pt-dim'],
     'data-name': name, 'data-symbol': symbol,
-    style: { backgroundColor: coloring ? (painted ? palette[painted] : blankColor) : display.color(symbol) },
-    ...(coloring ? { 'aria-label': name + ', atomic number ' + number + ', ' + (painted ?? 'uncolored') }
+    style: { backgroundColor: coloring ? (painted ?? blankColor) : display.color(symbol),
+      color: coloring && painted ? paintTextColor(painted) : undefined },
+    ...(coloring ? { 'aria-label': name + ', atomic number ' + number + ', ' + (painted ? colorName(painted) : 'uncolored') }
       : { 'aria-pressed': display.selected.includes(symbol), onDblclick: () => expand(symbol) }),
     onClick: (event: MouseEvent) => select(symbol, event),
   }, [
@@ -46,7 +47,7 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol, event
     ]),
     h('strong', { title: `Electrons per shell: ${shells.join(', ')}` }, symbol),
     h('span', { class: 'periodic-name', title: name }, name),
-    coloring ? h('span', { class: 'periodic-family' }, painted ?? '')
+    coloring ? h('span', { class: 'periodic-family' }, painted ? colorName(painted) : '')
       : h('span', { class: 'periodic-family', title: title(display.mode) + ': ' + label(symbol, display.mode) }, label(symbol, display.mode)),
   ])]);
 }

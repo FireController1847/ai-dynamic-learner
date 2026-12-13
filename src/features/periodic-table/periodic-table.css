@@ -381,3 +381,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .pt-color-swatch { transition: background-color 140ms ease, border-color 140ms ease; }
 }
+
+.pt-custom-color { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+.pt-custom-color input[type='color'] {
+  box-sizing: border-box; width: 36px; height: 32px; padding: 3px;
+  background: var(--page-background); border: 1px solid var(--control-border);
+  border-radius: var(--radius); cursor: pointer;
+}
+.pt-custom-color input[type='color']:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
