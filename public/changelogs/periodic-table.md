@@ -1,3 +1,16 @@
+## v1.0.0
+
+<small data-utc="2026-12-13T22:27:17Z">December 13, 2026 at 22:27 UTC</small>
+
+- **Explore:** The table opens directly into exploration with search, trends, comparison, and expandable element details.
+- **Practice:** Removed standalone Learn and Test modes. Previously saved rounds and progress remain in browser storage but are no longer accessible from the table.
+
+<details>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/5507d0819f0da5234a7b67a0161b31a3b6ec7c89">5507d08</a> — Register the Periodic Table embed and retire standalone practice in v1.0.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a7ce7a58f3a84d162a0ba46e655f635b1d5aceac">a7ce7a5</a> — Define the versioned tool embed contract and host-owned responses</li></ol>
+</details>
+
 ## v0.8.0
 
 <small data-utc="2026-12-13T22:15:17Z">December 13, 2026 at 22:15 UTC</small>
