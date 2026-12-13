@@ -2,13 +2,14 @@
 
 <small data-utc="2026-12-13T23:32:07Z">2026-12-13 at 23:32 UTC</small>
 
-- **Discovery:** Added a Discovery button alongside Home in the Review library, opening a dedicated workspace with the main home page's search bar and responsive catalog grid, a system-provided knowledge set catalog, and a Community coming-soon section. Presets can be copied into the user's own library.
+- **Discovery:** Added a Discovery button alongside Home in the Review library, opening a dedicated workspace with the main home page's search bar and responsive catalog grid, separate System-provided and Community tabs, and a Community coming-soon view. Presets can be copied into the user's own library.
 
 <details>
-<summary>View 3 commits</summary>
+<summary>View 4 commits</summary>
 <ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2163845d6cf5086c22b5b16eb669d951fa28cb5e">2163845</a> — Introduce Review Discovery navigation in v1.56.0</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/32b549d08622b652ef55fc3ca961bad23d3c322f">32b549d</a> — Build Discovery search and responsive catalog layout</li>
-<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/e76350e5daae6f8c69edc29bdcf5aca68c6c752e">e76350e</a> — Organize Discovery into system presets and community sections</li></ol>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/e76350e5daae6f8c69edc29bdcf5aca68c6c752e">e76350e</a> — Organize Discovery into system presets and community sections</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/fcc5ce7bcb025e49767e74e3db3a07fb60786b85">fcc5ce7</a> — Separate Discovery catalogs into persistent source tabs</li></ol>
 </details>
 
 ## v1.55.0
