@@ -1,6 +1,6 @@
 import { QUESTION_TYPES, type QuestionType } from './question-model.ts';
 
-export type AiQuestionType = QuestionType;
+export type AiQuestionType = typeof AI_QUESTION_TYPES[number];
 export type QuestionWeights = Record<AiQuestionType, number>;
 export const AI_QUESTION_TYPES = ['multiple-choice', 'true-false', 'fill-in-the-blanks', 'dropdown', 'short-answer', 'statement', 'parameterized'] as const;
 export const DEFAULT_AI_WEIGHTS: QuestionWeights = {

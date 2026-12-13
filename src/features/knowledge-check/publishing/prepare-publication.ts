@@ -13,6 +13,7 @@ function normalizeQuestion(question: Question, number: number, sourceType: Quest
     explanation: question.explanation, choices: [] as string[], responseLabels: [] as string[], selection: null,
   };
   switch (question.type) {
+    case 'embedded-tool': throw new Error('Embedded tools require an interactive session.');
     case 'statement': return { ...base, kind: 'statement', answers: [] };
     case 'multiple-choice': return { ...base, kind: 'choice', choices: [...question.choices],
       selection: question.correctAnswers !== undefined ? 'multiple' : 'single',
@@ -63,9 +64,9 @@ function gapExclusion(question: Pick<Question, 'type'>): string {
 export function publicationExclusions(
   questions: readonly Pick<Question, 'type' | 'choices'>[], layout: PublicationSettings['layout'],
 ) {
-  if (layout === 'study') return [];
   return questions.flatMap((question, index) => {
-    const reason = layout === 'bubble' ? bubbleExclusion(question) : gapExclusion(question);
+    const reason = question.type === 'embedded-tool' ? 'Embedded Tool requires an interactive session'
+      : layout === 'study' ? '' : layout === 'bubble' ? bubbleExclusion(question) : gapExclusion(question);
     return reason ? [{ number: index + 1, reason }] : [];
   });
 }
@@ -90,7 +91,7 @@ export async function preparePublication(
   const excludedNumbers = new Set(publicationExclusions(snapshot, settings.layout).map(item => item.number));
   const included = snapshot.map((question, index) => ({ question, number: index + 1 }))
     .filter(({ number }) => !excludedNumbers.has(number));
-  if (!included.length) throw new Error(`No supported questions remain for ${settings.layout}. Choose Study or another layout.`);
+  if (!included.length) throw new Error(`No supported questions remain for ${settings.layout}.`);
   if (included.some(({ question }) => !questionReady(question))) throw new Error('Complete every included question before publishing.');
   const questions: PublicationQuestion[] = [];
   for (const { question: original, number } of included) {

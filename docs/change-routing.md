@@ -79,6 +79,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Review authoring | `check-builder.ts`, `question-model.ts`, `fill-blank-editor.ts`, `set-options*.ts` |
 | Review solver uploads / AI algorithms | `src/core/parameterized/solver-package.ts`, `solver-sandbox.ts`, `variant-validation.ts`; `src/features/knowledge-check/solver-editor.ts`, `ai-parameterized-format.ts`, `ai-import-format.ts`, `parameterized-session.ts` |
 | Review parameterized questions | `src/core/parameterized/` (expressions, RNG, solvers, rules, instances, numeric matching); `parameterized-model.ts`, `parameterized-editor.ts`, `parameterized-fields.ts`, `parameterized-session.ts`, `session-state.ts`; see `docs/parameterized-questions.md` |
+| Review Embedded Tool questions | `embedded-question.ts`, `embedded-question-view.ts`, `question-model.ts`, `attempt-history.ts`, `knowledge-session.ts`; see `docs/tool-embeds.md` |
 | Review Dropdown matching | `dropdown-model.ts`, `dropdown-editor.ts`, `question-model.ts`, `knowledge-session.ts`, `session-settings.ts` |
 | Review Markdown context | `context-editor.ts`, `question-model.ts`, `knowledge-session.ts`, shared Markdown components |
 | Review / Publish selection cards | `src/features/knowledge-check/choice-screen.ts`, `mode-picker.ts`, `publishing/publication-setup.ts`, `knowledge-check.css` |

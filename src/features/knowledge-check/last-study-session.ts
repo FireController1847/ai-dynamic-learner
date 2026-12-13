@@ -1,3 +1,4 @@
+import { validateToolResponses } from './embedded-question.ts';
 import type { GeneratedVariant } from '../../core/parameterized/generator.ts';
 import { validateGeneratedVariant } from '../../core/parameterized/variant-validation.ts';
 import { isRecord } from '../../core/validation.ts';
@@ -98,6 +99,7 @@ export function validateLastStudySession(value: unknown): asserts value is LastS
       response.every(entry => typeof entry === 'string' && entry.length <= 2000)))) {
     throw new Error('The last Study session contains invalid answers.');
   }
+  validateToolResponses(questions, value.feedbackResponses);
   if (!isRecord(value.attempts) || Object.entries(value.attempts).some(([id, count]) => !ids.has(id) || !natural(count))) {
     throw new Error('The last Study session contains invalid checks.');
   }

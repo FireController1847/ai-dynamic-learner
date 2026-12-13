@@ -1,3 +1,4 @@
+import { toolEditor } from './embedded-question-view.ts';
 import { defaultSetOptions, validateSetOptions, type SetOptions } from './set-options.ts';
 import { SetOptionsEditor } from './set-options-editor.ts';
 import { ReviewQuestionImport } from './question-import.ts';
@@ -119,6 +120,11 @@ export const CheckBuilder = defineComponent({
       delete draftProblems.value[question.id];
       if (replacement.parameters) { question.parameters = replacement.parameters;
         if (!question.prompt.trim()) question.prompt = replacement.prompt; }
+      delete question.embed;
+      if (replacement.embed) {
+        question.embed = replacement.embed;
+        if (!question.prompt.trim()) question.prompt = replacement.prompt;
+      }
       delete question.matches;
       if (replacement.matches) question.matches = replacement.matches;
       if (replacement.type === 'statement') question.explanation = '';
@@ -198,6 +204,7 @@ export const CheckBuilder = defineComponent({
               ? h(ReviewFillBlankEditor, { question, onMessage: (value: string) => { message.value = value; } })
               : textField(question.type === 'parameterized' ? 'Question template' : question.type === 'statement' ? 'Statement' : 'Question', 'prompt', question),
             h(QuestionContextEditor, { key: question.id, question }),
+            question.type === 'embedded-tool' ? toolEditor(question) :
             question.type === 'parameterized' ? h(ParameterizedEditor, { question, key: question.id, packages: uploadedSolvers.value,
               onUploadSolver: (pkg: SolverPackage) => { if (!uploadedSolvers.value.some(entry => entry.id === pkg.id && entry.solverVersion === pkg.solverVersion)) uploadedSolvers.value.push(pkg); },
               onDraftProblem: (value: string) => { draftProblems.value[question.id] = value; } }) : question.type === 'statement' ? null : question.type === 'dropdown' ? h(DropdownEditor, { question }) : question.type === 'multiple-choice' ? h('fieldset', { class: 'knowledge-choice-editor' }, [

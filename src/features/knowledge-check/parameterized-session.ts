@@ -1,3 +1,4 @@
+import { validateToolResponses } from './embedded-question.ts';
 import type { GeneratedVariant } from '../../core/parameterized/generator.ts';
 import { validateGeneratedVariant } from '../../core/parameterized/variant-validation.ts';
 import { formatAnswer } from '../../core/parameterized/answers.ts';
@@ -66,6 +67,7 @@ export function validateSessionSnapshot(value: unknown): asserts value is Parame
     if (!isRecord(entries) || Object.entries(entries).some(([id, response]) => !ids.has(id) ||
       !(typeof response === 'string' && response.length <= 2000 || Array.isArray(response) && response.length <= 1000 &&
         response.every(text => typeof text === 'string' && text.length <= 2000)))) throw new Error('Invalid saved responses.');
+    validateToolResponses(value.templates, entries);
   }
   if (!isRecord(value.attempts) || Object.entries(value.attempts).some(([id, count]) => !ids.has(id) || !natural(count))) throw new Error('Invalid saved attempts.');
   if (value.instances !== undefined) {

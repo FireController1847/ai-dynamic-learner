@@ -1,3 +1,4 @@
+import { assessmentPoints, validateToolResponses } from './embedded-question.ts';
 import type { GeneratedVariant } from '../../core/parameterized/generator.ts';
 import { validateGeneratedVariant } from '../../core/parameterized/variant-validation.ts';
 import { createId, isValidId } from '../../core/ids.ts';
@@ -29,6 +30,13 @@ function copy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+export function gradeAssessment(questions: readonly Question[], responses: Record<string, QuestionResponse>, settings: SessionSettings) {
+  const correctIds = questions.filter(question => questionScored(question) &&
+    answerCorrect(question, responses[question.id] ?? '', answerStrictnessForQuestion(settings, question.type)))
+    .map(question => question.id);
+  return { correctIds, ...assessmentPoints(questions, responses, new Set(correctIds)) };
+}
+
 export function completedReviewAttempt(
   mode: AssessmentMode,
   settings: SessionSettings,
@@ -45,15 +53,11 @@ export function completedReviewAttempt(
     delete template.generated;
     return template;
   });
-  const correctIds = questions.filter(question => questionScored(question) &&
-    answerCorrect(question, responses[question.id] ?? '', answerStrictnessForQuestion(settings, question.type)))
-    .map(question => question.id);
   return {
     id: createId(), mode, completedAt: Date.now(), settings: copy(settings),
     questions: copy(templates), variants,
     responses: copy(responses), feedbackResponses: copy(feedbackResponses),
-    attempts: { ...attempts }, correctIds,
-    score: correctIds.length, scoredCount: questions.filter(questionScored).length, expired,
+    attempts: { ...attempts }, ...gradeAssessment(questions, responses, settings), expired,
   };
 }
 
@@ -68,7 +72,7 @@ function natural(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-function validResponses(value: unknown, ids: Set<string>): boolean {
+function validResponses(value: unknown, ids: Set<string>): value is Record<string, QuestionResponse> {
   return isRecord(value) && Object.entries(value).every(([id, response]) =>
     ids.has(id) && (typeof response === 'string' && response.length <= 2000 ||
       Array.isArray(response) && response.length <= 1000 &&
@@ -121,11 +125,20 @@ export function validateReviewHistory(value: unknown): asserts value is ReviewAt
         !Array.isArray(attempt.correctIds) || attempt.correctIds.length > ids.size ||
         new Set(attempt.correctIds).size !== attempt.correctIds.length ||
         attempt.correctIds.some(id => typeof id !== 'string' || !ids.has(id)) ||
-        !natural(attempt.score) || attempt.score !== attempt.correctIds.length ||
+        !natural(attempt.score) ||
         !natural(attempt.scoredCount) ||
-        attempt.scoredCount !== (attempt.questions as Question[]).filter(questionScored).length ||
         attempt.score > attempt.scoredCount) {
       throw new Error('A Review attempt contains invalid responses or scores.');
+    }
+    const { questions, responses } = attempt;
+    validateToolResponses(questions, attempt.responses);
+    validateToolResponses(questions, attempt.feedbackResponses);
+    const correct = new Set<string>(attempt.correctIds);
+    const totals = assessmentPoints(questions, attempt.responses, correct);
+    if (totals.score !== attempt.score || totals.scoredCount !== attempt.scoredCount ||
+        questions.some(question => question.type === 'embedded-tool' &&
+          correct.has(question.id) !== answerCorrect(question, responses[question.id] ?? []))) {
+      throw new Error('A Review attempt contains inconsistent scores.');
     }
   }
 }

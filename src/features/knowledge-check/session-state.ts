@@ -1,5 +1,6 @@
+import { resolveEmbed } from '../tool-embeds/index.ts';
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';
-import { completedReviewAttempt, reviewedQuestions, type ReviewAttempt } from './attempt-history.ts';
+import { completedReviewAttempt, gradeAssessment, reviewedQuestions, type ReviewAttempt } from './attempt-history.ts';
 import { completedStudySession } from './last-study-session.ts';
 import { useStatistics } from '../../components/statistics-context.ts';
 import { registerLeaveGuard } from '../../core/leave-guards.ts';
@@ -48,12 +49,7 @@ export function useKnowledgeSession(item: CheckItem, mode: CheckModeId, settings
     questionScored(question) && questionResponseAnswered(question, responses.value[question.id])).length);
   const resolved = computed(() => questions.value.filter(question =>
     !questionScored(question) || checked.value.has(question.id)).length);
-  const score = computed(() => questions.value.filter(question =>
-    questionScored(question) && answerCorrect(
-      question,
-      responses.value[question.id] ?? (question.type === 'fill-in-the-blanks' ? [] : ''),
-      answerStrictnessForQuestion(options.value, question.type),
-    )).length);
+  const grade = computed(() => gradeAssessment(questions.value, responses.value, options.value));
   const remaining = computed(() => deadline.value === null ? null : Math.max(0, Math.ceil((deadline.value - now.value) / 1000)));
   let timer: number | null = null;
   let celebrationTimer: number | null = null;
@@ -77,7 +73,7 @@ export function useKnowledgeSession(item: CheckItem, mode: CheckModeId, settings
   const generatedIds = new Set<string>();
   const lastSignatures = new Map<string, string>();
   const signature = (question: Question) => JSON.stringify([question.type, question.prompt, question.context,
-    question.explanation, question.answer, [...question.choices].sort(), question.matches,
+    question.explanation, question.answer, [...question.choices].sort(), question.matches, question.embed,
     question.generated?.answers.map(answer => [answer.key, answer.label, answer.text, answer.value])]);
   try { if (statisticsEnabled) { saved = readSession(storageKey); resumable.value = Boolean(saved); savedCompleted.value = Boolean(saved?.submitted); } }
   catch (error) { storageMessage.value = `Saved session unavailable: ${error instanceof Error ? error.message : String(error)}`; }
@@ -203,8 +199,8 @@ export function useKnowledgeSession(item: CheckItem, mode: CheckModeId, settings
       if (currentEpoch !== epoch) return;
       if (mode !== 'study') {
         statistics?.record('knowledge-check', item.id, mode === 'quiz' ? 'quizzes' : 'tests');
-        statistics?.record('knowledge-check', item.id, 'assessmentQuestions', scoredCount.value);
-        statistics?.record('knowledge-check', item.id, 'assessmentCorrect', score.value);
+        statistics?.record('knowledge-check', item.id, 'assessmentQuestions', grade.value.scoredCount);
+        statistics?.record('knowledge-check', item.id, 'assessmentCorrect', grade.value.score);
       }
       expired.value = timedOut; submitted.value = true; deadline.value = null; clearCelebration();
       if (statisticsEnabled && mode !== 'study') {
@@ -355,8 +351,9 @@ export function useKnowledgeSession(item: CheckItem, mode: CheckModeId, settings
     const question = questions.value[index];
     if (!question) return;
     if (!questionScored(question) || (mode === 'quiz' && checked.value.has(question.id))) return;
-    const response = responses.value[question.id];
-    if (question.type !== 'fill-in-the-blanks' && !questionResponseAnswered(question, response)) return;
+    const response = responses.value[question.id] ?? (question.type === 'embedded-tool'
+      ? resolveEmbed(question.embed).slots.map(() => '') : undefined);
+    if (question.type !== 'fill-in-the-blanks' && question.type !== 'embedded-tool' && !questionResponseAnswered(question, response)) return;
     // Retry feedback describes the last check, never a newly selected answer.
     feedbackResponses.value[question.id] = Array.isArray(response) ? [...response] : response ?? '';
     const nextAttempt = (attempts.value[question.id] ?? 0) + 1;
@@ -423,7 +420,7 @@ export function useKnowledgeSession(item: CheckItem, mode: CheckModeId, settings
     persist(); resetGeneration(); detach();
   });
   return { questions, questionCount, options, position, responses, feedbackResponses, checked, revealed, hints, submitted, started, expired, ended,
-    active, answered, resolved, score, scoredCount, remaining, celebrating, attempts, flagged, toggleFlag, toggleStudyAnswer,
+    active, answered, resolved, grade, scoredCount, remaining, celebrating, attempts, flagged, toggleFlag, toggleStudyAnswer,
     studyChecks, studyCorrectChecks, studyUncreditedChecks, studyAnswersSeen,
     generationError, generating, submitting, storageMessage, resumable, savedCompleted, resume,
     start, pause, end, check, submit, leave, tick, showHistory, finishStudyPass, completeStudyScrollPass, saveStudyReview, resetStudyPass };

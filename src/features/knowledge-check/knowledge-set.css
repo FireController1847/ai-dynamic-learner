@@ -53,6 +53,9 @@
 .knowledge-choice-editor, .knowledge-answer-choices { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
 .knowledge-choice-editor legend, .knowledge-answer-choices legend { font-weight: 600; margin-bottom: 8px; }
 .knowledge-choice-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.knowledge-tool-editor, .knowledge-tool-question { min-width: 0; margin-block: 16px; }
+.knowledge-tool-editor > p, .knowledge-tool-question > p { margin: 0 0 12px; }
+.knowledge-prompt:has(.knowledge-tool-question) { min-width: 0; }
 .knowledge-choice-row > input[type='radio'], .knowledge-choice-row > input[type='checkbox'], .knowledge-answer-choice input {
   flex: 0 0 auto;
   width: auto;
