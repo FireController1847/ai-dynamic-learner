@@ -1,3 +1,17 @@
+## v1.2.0
+
+<small data-utc="2026-12-13T23:11:27Z">2026-12-13 at 23:11 UTC</small>
+
+- **Settings:** Find, display, grouping and coloring controls now live in a collapsible right sidebar with the Formal Languages workspace style.
+- **Ion formulas:** Switch element tiles to common monatomic ion formulas. Element details prominently display ion examples near the electron-shell diagram and list related polyatomic ions.
+- **Embedded Tools:** Create ion reference activities in Guide and Review with individually editable names, formulas and charges, including plain-text formula notation and partial-credit grading in Review.
+- **Polish:** Reduced emphasis on formulas in the grouping reference table.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/72534889c3678f7983d6eff9da00a6051974c2d7">7253488</a> — Add ion assessments, formula displays and sidebar in Periodic Table v1.2.0</li></ol>
+</details>
+
 ## v1.1.1
 
 <small data-utc="2026-12-13T23:05:01Z">2026-12-13 at 23:05 UTC</small>
