@@ -43,6 +43,8 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Formal languages / shared graph | `src/features/formal-languages/` (state placement, graph canvas, routing, styles) |
 | Formal languages / Finite Automata | `src/features/finite-automata/` (DFA model, algorithms and editor); `src/features/singleton-models.ts` (singleton registry) |
 | Formal languages / Regular Expression | `src/features/regular-expression/` (singleton model, parser, membership engine and UI) |
+| Embedded tool contracts and registry | `src/features/tool-embeds/api.ts`, `src/features/tool-embeds/index.ts`, [host integration](tool-embeds.md) |
+| Periodic Table embedding | `src/features/periodic-table/embed.ts`, `embed-model.ts`, `embed-view.ts`, `embed.css` |
 | Chemistry / Periodic Table | `src/features/periodic-table/` |
 | Calculator | `src/features/calculator/` |
 | Notebook composition/library | `src/features/notebook/notebook.ts`, `library.ts`, `library-model.ts`, `document-types.ts` |

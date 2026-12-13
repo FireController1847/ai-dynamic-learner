@@ -61,7 +61,7 @@ const facts: Fact[] = [
   }),
 ];
 
-export function details(selected: ElementSymbol[], compare: boolean, remove: (s: ElementSymbol) => void) {
+export function details(selected: ElementSymbol[], compare: boolean, remove: (s: ElementSymbol) => void, removable = true) {
   if (!selected.length) return h('p', 'Select two elements on the table to compare them.');
   const pair = selected.length === 2;
   return [
@@ -69,7 +69,7 @@ export function details(selected: ElementSymbol[], compare: boolean, remove: (s:
     h('div', { class: 'pt-models' }, selected.map(s => h('div', [
       h('strong', elements[s].name + ' (' + s + ')'),
       shellModel(s),
-      pair ? h('button', { type: 'button', class: 'quiet-button', onClick: () => remove(s),
+      pair && removable ? h('button', { type: 'button', class: 'quiet-button', onClick: () => remove(s),
         'aria-label': 'Remove ' + elements[s].name }, 'Remove') : null,
     ]))),
     h('p', { class: 'pt-note' }, 'Neutral atoms · The colored ring marks the outer shell. Dots represent electrons, not fixed paths.'),

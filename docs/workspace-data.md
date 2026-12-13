@@ -193,9 +193,9 @@ Generated-session snapshots now optionally include validated `instances` keyed b
 Review AI import optionally accepts solver packages without a fixed count limit in a top-level `solvers` array, resolving id/version references into embedded packages atomically before creating a set. Missing, duplicate, conflicting, or malformed packages are rejected; valid unused packages produce a warning and are omitted. The Parameterized mix weight defaults to 0%; prior percentage defaults stay unchanged.
 
 
-## Periodic Table practice
+## Periodic Table
 
-Learn and Test share browser-local preferences and per-element first-try totals in `dynamic-learner.ui.periodic-table.practice.v1`. Save & exit stores one Learn or untimed Test round in `dynamic-learner.ui.periodic-table.paused.v1`, including the selected fields, answer order, choices, responses, hints, and current position. Resume validates those fields and consumes the snapshot. Timed tests use a fixed deadline and cannot be paused. These browser-local records are shared on this browser profile and excluded from workspace backups and sync.
+Standalone exploration is transient. Version 0.8.0 stored practice preferences and results under `dynamic-learner.ui.periodic-table.practice.v1` and a paused round under `dynamic-learner.ui.periodic-table.paused.v1`. The standalone tool no longer reads, writes, or clears these browser-local keys. They are outside backups and sync. Tool embeds do not create workspace records on their own.
 
 ## Paused Review sessions
 

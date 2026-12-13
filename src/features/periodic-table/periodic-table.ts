@@ -5,21 +5,26 @@ import { useExplorer, type Display } from './explorer.ts';
 import { label, title } from './properties.ts';
 import { periods, series, type Position } from './layout.ts';
 import './periodic-table.css';
-import { usePractice, type Practice } from './practice.ts';
-import { practiceCell, practiceFooter, practicePanel } from './practice-view.ts';
+import { useTableEmbed, type TableBinding } from './embed-view.ts';
 
-function cell(symbol: Position, display: Display, select: (symbol: Symbol, event: MouseEvent) => void, expand: (symbol: Symbol) => void, practice?: Practice) {
+interface GridEmbed {
+  tile: ReturnType<typeof useTableEmbed>['tile'];
+  colors: boolean;
+  hideSeries: boolean;
+}
+
+function cell(symbol: Position, display: Display, select: (symbol: Symbol, event: MouseEvent) => void, expand: (symbol: Symbol) => void, embed?: GridEmbed) {
   if (typeof symbol === 'number') return h('td', { colspan: symbol });
   // Group 3 connects periods 6 and 7 to the two inset rows below.
   if (symbol === 'series') return h('td', { class: 'periodic-series', rowspan: 4 }, [
-    practice?.running.value ? null : h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
-    h('svg', { class: practice && !practice.options.value.colors ? 'pt-muted-bands' : undefined, viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+    embed ? null : h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
+    h('svg', { class: embed && !embed.colors ? 'pt-muted-bands' : undefined, viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
       h('polygon', { points: '0,0 100,52 100,75 0,23', fill: 'var(--lanthanide)' }),
       h('polygon', { points: '0,25 100,77 100,100 0,48', fill: 'var(--actinide)' }),
     ]),
   ]);
 
-  if (practice) return practiceCell(practice, symbol);
+  if (embed) return embed.tile(symbol);
   const { number, name, weight, shells } = elements[symbol];
   return h('td', [h('button', {
     type: 'button', class: ['periodic-tile', !display.matches.has(symbol) && 'pt-dim'],
@@ -42,7 +47,7 @@ function cell(symbol: Position, display: Display, select: (symbol: Symbol, event
 
 const ElementGrid = defineComponent({
   name: 'ElementGrid',
-  props: { practice: Object as PropType<Practice>, display: { type: Object as PropType<Display>, required: true } },
+  props: { embed: Object as PropType<GridEmbed>, display: { type: Object as PropType<Display>, required: true } },
   emits: { axis: (_kind: 'period' | 'group', _index: number) => true, select: (_symbol: Symbol, _event: MouseEvent) => true, expand: (_symbol: Symbol) => true },
   setup(props, { emit }) {
     const grid = ref<HTMLTableElement | null>(null);
@@ -61,9 +66,9 @@ const ElementGrid = defineComponent({
     onBeforeUnmount(() => names?.disconnect());
 
     const renderCell = (symbol: Position) => cell(symbol, props.display,
-      (value, event) => emit('select', value, event), value => emit('expand', value), props.practice);
+      (value, event) => emit('select', value, event), value => emit('expand', value), props.embed);
     function axisButton(kind: 'group' | 'period', index: number) {
-      if (props.practice) return String(index);
+      if (props.embed) return String(index);
       return h('button', { type: 'button', class: 'pt-axis', 'aria-label': 'Highlight ' + kind + ' ' + index,
         'aria-pressed': props.display[kind] === index, onClick: () => emit('axis', kind, index) }, index);
     }
@@ -79,7 +84,7 @@ const ElementGrid = defineComponent({
         ])),
         ...Object.entries(series).map(([name, row], index) => h('tr', { class: 'periodic-series-row' }, [
           h('th', { scope: 'row', colspan: 3 },
-            props.practice?.running.value && props.practice.options.value.fields.includes('family') ? 'Period ' + (index + 6) : name),
+            props.embed?.hideSeries ? 'Period ' + (index + 6) : name),
           ...row.map(renderCell),
         ])),
       ]),
@@ -89,7 +94,10 @@ const ElementGrid = defineComponent({
 
 export const PeriodicTable = defineComponent({
   name: 'PeriodicTable',
-  setup() {
+  props: { binding: Object as PropType<TableBinding> },
+  setup(props) {
+    const embed = props.binding ? useTableEmbed(() => props.binding!) : null;
+    const navigation = props.binding?.config.navigation ?? true;
     const canvas = ref<HTMLElement | null>(null);
     const sheet = ref<HTMLElement | null>(null);
     const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, positionTable);
@@ -104,13 +112,6 @@ export const PeriodicTable = defineComponent({
           y: center.value.y + (tile.top + tile.height / 2 - area.top - area.height / 2) * 100 / zoom.value,
         };
       });
-    });
-    const practice = usePractice(index => {
-      const target = sheet.value?.querySelector<HTMLElement>(`[data-slot="${index}"]`);
-      if (!target) return;
-      target.focus({ preventScroll: true });
-      if (target instanceof HTMLInputElement) target.select();
-      if (!target.matches(':focus-visible')) reveal(target);
     });
     let suppressClick = false;
 
@@ -132,7 +133,7 @@ export const PeriodicTable = defineComponent({
     }
 
     function openMenu(target: Element, x: number, y: number) {
-      const tile = practice.mode.value === 'Explore' ? target.closest<HTMLButtonElement>('.periodic-tile') : null;
+      const tile = !embed ? target.closest<HTMLButtonElement>('.periodic-tile') : null;
       const actions = viewer.viewActions('table');
       if (tile) {
         const symbol = explorer.display.value.selected.find(s => s === tile.dataset.symbol);
@@ -191,45 +192,44 @@ export const PeriodicTable = defineComponent({
 
     function renderCanvas() {
       return h('div', {
-        ref: canvas, inert: practice.mode.value === 'Explore' && explorer.expanded.value, role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
+        ref: canvas, inert: !embed && explorer.expanded.value, role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
         class: ['viewer-canvas', 'periodic-table', viewer.dragging.value && 'viewer-dragging'],
-        onWheel: wheel, onKeydown: keydown, onFocusin: revealFocus,
-        onContextmenu: (event: MouseEvent) => {
-          if (event.target instanceof HTMLInputElement) return;
-          event.preventDefault();
-          if (event.target instanceof Element) openMenu(event.target, event.clientX, event.clientY);
-        },
-        onPointerdown: pointerDown,
-        onPointermove: (event: PointerEvent) => viewer.moveDrag(event),
-        onPointerup: endPointer, onPointercancel: endPointer, onLostpointercapture: endPointer,
-        onClickCapture: (event: MouseEvent) => {
-          if (suppressClick && event.detail > 0) {
+        ...(navigation ? {
+          onWheel: wheel, onKeydown: keydown, onFocusin: revealFocus,
+          onContextmenu: (event: MouseEvent) => {
+            if (event.target instanceof HTMLInputElement) return;
             event.preventDefault();
-            event.stopPropagation();
-          }
-        },
+            if (event.target instanceof Element) openMenu(event.target, event.clientX, event.clientY);
+          },
+          onPointerdown: pointerDown,
+          onPointermove: (event: PointerEvent) => viewer.moveDrag(event),
+          onPointerup: endPointer, onPointercancel: endPointer, onLostpointercapture: endPointer,
+          onClickCapture: (event: MouseEvent) => {
+            if (suppressClick && event.detail > 0) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          },
+        } : {}),
       }, [
-        h('div', { ref: sheet, class: 'periodic-sheet', style: {
+        h('div', { ref: sheet, class: 'periodic-sheet', style: navigation ? {
           transform: `translate(-50%, -50%) scale(${zoom.value / 100}) translate(${-center.value.x}px, ${-center.value.y}px)`,
-        } }, [h(ElementGrid, {
-          key: practice.mode.value + practice.phase.value, practice: practice.mode.value === 'Explore' ? undefined : practice,
+        } : undefined }, [h(ElementGrid, {
+          embed: embed && props.binding ? {
+            tile: embed.tile, colors: props.binding.config.colors,
+            hideSeries: Object.values(props.binding.config.masks).some(mask => mask.family),
+          } : undefined,
           display: explorer.display.value, onSelect: explorer.click, onExpand: explorer.expand, onAxis: explorer.axis,
         })]),
       ]);
     }
 
     return () => {
-      const explore = practice.mode.value === 'Explore';
-      const modes = h('div', { class: 'pt-modes', role: 'group', 'aria-label': 'Table mode' },
-        (['Explore', 'Learn', 'Test'] as const).map(mode => viewer.button(mode, () => {
-          if (practice.mode.value === mode) return;
-          explorer.cancelClick();
-          explorer.expanded.value = false;
-          practice.configure(mode);
-        }, { 'aria-pressed': practice.mode.value === mode })));
-      return viewer.frame('118 elements', [modes, ...(explore && !explorer.expanded.value ? explorer.controls() : [])],
-        h('div', { class: 'pt-workspace' }, [renderCanvas(), explore ? explorer.panel() : practicePanel(practice)]),
-        explore ? explorer.footer() : practiceFooter(practice));
+      const actions = embed ? embed.controls() : explorer.expanded.value ? [] : explorer.controls();
+      const workspace = h('div', { class: 'pt-workspace' }, [renderCanvas(), embed ? embed.panel() : explorer.panel()]);
+      if (embed && !navigation) return h('div', { class: 'pt-static' }, [...actions, workspace]);
+      return viewer.frame(embed ? title(embed.mode.value) : '118 elements', actions, workspace,
+        embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')] : explorer.footer());
     };
   },
 });
