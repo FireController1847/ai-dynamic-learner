@@ -119,7 +119,6 @@ export const PeriodicTable = defineComponent({
     const settingsId = useId();
     const settingsToggle = ref<HTMLButtonElement | null>(null);
     const toggleSettings = () => { settingsOpen.value = !settingsOpen.value; };
-    const closeSettings = () => { settingsOpen.value = false; void nextTick(() => settingsToggle.value?.focus()); };
     const explorer = useExplorer(symbol => {
       void nextTick(() => {
         const tile = sheet.value?.querySelector(`[data-symbol="${symbol}"]`)?.getBoundingClientRect();
@@ -270,10 +269,18 @@ export const PeriodicTable = defineComponent({
     }
 
     return () => {
-      const actions = embed ? embed.controls() : [h('button', {
-        ref: settingsToggle, type: 'button', class: 'quiet-button', 'aria-expanded': settingsOpen.value,
-        'aria-controls': settingsId, onClick: toggleSettings,
-      }, settingsOpen.value ? 'Hide settings' : 'Show settings')];
+      const actions = embed ? embed.controls() : [
+        coloring.toggle(active => {
+          if (active) {
+            settingsOpen.value = true;
+            viewer.expanded.value = false;
+          }
+        }),
+        !viewer.expanded.value ? h('button', {
+          ref: settingsToggle, type: 'button', class: 'quiet-button', 'aria-expanded': settingsOpen.value,
+          'aria-controls': settingsId, onClick: toggleSettings,
+        }, settingsOpen.value ? 'Hide settings' : 'Show settings') : null,
+      ];
       const workspace = h('div', { class: ['pt-workspace', !embed && 'pt-explorer'] },
         [renderCanvas(), h(Transition, {
           name: 'pt-panel-motion',
@@ -292,22 +299,24 @@ export const PeriodicTable = defineComponent({
           },
         }, { default: () => embed ? embed.panel() : coloring.active.value ? null : explorer.panel() })]);
       if (embed && !navigation) return h('div', { class: 'pt-static' }, [...actions, workspace]);
-      const controls = explorer.controls();
-      const card = (title: string, children: ReturnType<typeof h>[]) => h('section', { class: 'fl-card' }, [h('h3', title), ...children]);
-      const layout = embed ? workspace : h('div', { class: 'pt-layout-shell' }, [h('div', { class: ['pt-layout', 'fl-workspace', 'fl-no-left', !settingsOpen.value && 'fl-no-right'] }, [
-        h('div', { class: 'pt-center fl-center' }, [workspace]),
-        settingsOpen.value ? h('aside', { id: settingsId, class: 'fl-sidebar fl-right pt-settings', 'aria-label': 'Periodic Table settings' }, [
-          card('Settings', [h('button', { type: 'button', class: 'quiet-button', onClick: closeSettings }, 'Close'), coloring.toggle()]),
-          ...(coloring.active.value ? [card('Coloring', coloring.controls())] : [
-            card('Find', [controls[0]]),
-            card('Display', [h('label', ['Color property', controls[1]]), h('label', ['Tile labels', controls[3]])]),
-            card('Groupings', [controls[2], controls[4], controls[5]]),
-          ]),
-        ]) : null,
-      ])]);
-      return viewer.frame(embed ? title(embed.mode.value) : coloring.active.value ? 'Coloring mode' : '118 elements', actions, layout,
+      const frame = viewer.frame(embed ? title(embed.mode.value) : coloring.active.value ? 'Coloring mode' : '118 elements', actions, workspace,
         embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')]
           : coloring.active.value ? coloring.footer() : explorer.footer());
+      if (embed) return frame;
+
+      const [find, property, grouping, labels, legend, compare] = explorer.controls();
+      const card = (title: string, children: ReturnType<typeof h>[]) => h('section', { class: 'fl-card' }, [h('h3', title), ...children]);
+      return h('div', { class: 'fl-page pt-page' }, [
+        h('div', { class: ['fl-workspace', 'fl-no-left', !settingsOpen.value && 'fl-no-right'] }, [
+          h('section', { class: 'fl-center fa-center' }, [frame]),
+          settingsOpen.value ? h('aside', { id: settingsId, class: 'fl-sidebar fl-right pt-settings', tabindex: 0, 'aria-label': 'Periodic Table settings' },
+            coloring.active.value ? [card('Coloring', coloring.controls())] : [
+              card('Find', [find]),
+              card('Display', [h('label', ['Tile labels', labels]), legend, compare]),
+              card('Properties', [h('label', ['Color property', property]), h('label', ['Grouping', grouping])]),
+            ]) : null,
+        ]),
+      ]);
     };
   },
 });

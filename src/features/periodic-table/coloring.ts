@@ -62,10 +62,10 @@ export function useColoring() {
     if (previous) painting.value = previous;
   }
 
-  function toggle() {
+  function toggle(onToggle?: (active: boolean) => void) {
     return h('button', {
       type: 'button', class: 'quiet-button', 'aria-pressed': active.value,
-      onClick: () => { active.value = !active.value; },
+      onClick: () => { active.value = !active.value; onToggle?.(active.value); },
     }, 'Coloring');
   }
   function controls() {
