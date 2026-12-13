@@ -1,3 +1,27 @@
+## v1.0.2
+
+<small data-utc="2026-12-13T22:41:46Z">2026-12-13 at 22:41 UTC</small>
+
+- **Polish:** Smooth color, highlight, selection and filter transitions make changes easier to follow.
+- **Details:** Legends and element models appear with subtle motion, including staggered shell reveals. Expanded details fade in, and reduced-motion preferences disable the animations.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a82048222ea15abbddcbe9d30178bbdfbcbed045">a820482</a> — Polish Periodic Table interactions and motion in v1.0.2</li></ol>
+</details>
+
+## v1.0.1
+
+<small data-utc="2026-12-13T22:39:57Z">December 13, 2026 at 22:39 UTC</small>
+
+- **Viewer:** Element details open away from the selected tile, and fitting, centering and focus navigation account for the visible table area.
+- **Interaction:** Double-clicking an element expands its details without deselecting it.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2b080939fbaff9ca95fa383139da191379bb3923">2b08093</a> — Improve periodic table panel positioning</li></ol>
+</details>
+
 ## v1.0.0
 
 <small data-utc="2026-12-13T22:27:17Z">December 13, 2026 at 22:27 UTC</small>
