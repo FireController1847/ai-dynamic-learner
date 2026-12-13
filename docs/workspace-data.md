@@ -15,6 +15,7 @@ interface Workspace {
     'regular-expression': RegularExpressionModel;
     'finite-automata': FiniteAutomataModel;
     'transition-graph': TransitionGraphModel;
+    'context-free-grammar': ContextFreeGrammarModel;
     notebook: Notebook;
     'todo-list': TodoLists;
     'solve-it-grid': SolveItGridModel;
@@ -47,7 +48,7 @@ For version-1 compatibility, missing Notebook, Todo List, Solve-It Grid, Word Se
 
 ## Feature ownership
 
-Regular Expression is a singleton (no library or collection). Its expression, test words and preview length live in the existing `featureState` store, in portable workspace backups, and in cloud synchronization. Missing state in older backups or databases defaults to an untouched editor. Empty default state is omitted from cloud records and activity digests to preserve compatibility with existing cloud snapshots. Standalone editor imports validate a versioned JSON envelope before replacing the current draft. Finite Automata follows the same singleton contract: states (IDs, names, positions, final flags), a single start ID, deterministic transitions, and test input. The alphabet is inferred, and viewport/selection remain transient. Transition Graph stores the same visual state fields, a set of start IDs, word-labeled edges (the empty string represents Λ), and a test word. Unlike DFA records, missing or nondeterministic edges are valid. Adding more singleton tools uses `src/features/singleton-models.ts` to recognize their empty defaults and avoid legacy cloud digest changes.
+Regular Expression is a singleton (no library or collection). Its expression, test words and preview length live in the existing `featureState` store, in portable workspace backups, and in cloud synchronization. Missing state in older backups or databases defaults to an untouched editor. Empty default state is omitted from cloud records and activity digests to preserve compatibility with existing cloud snapshots. Standalone editor imports validate a versioned JSON envelope before replacing the current draft. Finite Automata follows the same singleton contract: states (IDs, names, positions, final flags), a single start ID, deterministic transitions, and test input. The alphabet is inferred, and viewport/selection remain transient. Transition Graph stores the same visual state fields, a set of start IDs, word-labeled edges (the empty string represents Λ), and a test word. Unlike DFA records, missing or nondeterministic edges are valid. Context-Free Grammar stores raw production rows with stable IDs, including incomplete drafts, and the test word. Inferred symbols, chart items and derivation witnesses are computed, not persisted. Adding more singleton tools uses `src/features/singleton-models.ts` to recognize their empty defaults and avoid legacy cloud digest changes.
 
 Each feature owns its saved model and runtime validation:
 

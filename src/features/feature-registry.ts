@@ -1,4 +1,6 @@
 import { h, type VNode } from 'vue';
+import { ContextFreeGrammar } from './context-free-grammar/context-free-grammar.ts';
+import type { ContextFreeGrammarModel } from './context-free-grammar/model.ts';
 import { TransitionGraph } from './transition-graph/transition-graph.ts';
 import type { TransitionGraphModel } from './transition-graph/model.ts';
 import { FiniteAutomata } from './finite-automata/finite-automata.ts';
@@ -25,6 +27,7 @@ import type { TodoLists } from './todo-list/library-model.ts';
 import type { SolveItGridModel } from './solve-it-grid/library-model.ts';
 
 export interface FeatureModels {
+  'context-free-grammar': ContextFreeGrammarModel;
   'transition-graph': TransitionGraphModel;
   'finite-automata': FiniteAutomataModel;
   'regular-expression': RegularExpressionModel;
@@ -40,6 +43,7 @@ export interface FeatureModels {
 
 // Each renderer keeps the component and its model paired at the typed boundary.
 const renderers: Record<FeatureId, (definition: FeatureDefinition, models: FeatureModels) => VNode> = {
+  'context-free-grammar': (definition, models) => h(ContextFreeGrammar, { key: definition.id, model: models['context-free-grammar'] }),
   'transition-graph': (definition, models) => h(TransitionGraph, { key: definition.id, model: models['transition-graph'] }),
   'finite-automata': (definition, models) => h(FiniteAutomata, { key: definition.id, model: models['finite-automata'] }),
   'regular-expression': (definition, models) => h(RegularExpression, { key: definition.id, model: models['regular-expression'] }),

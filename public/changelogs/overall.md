@@ -1,3 +1,9 @@
+## v1.5.0
+
+<small data-utc="2026-12-13T00:04:00Z">December 13, 2026 UTC</small>
+
+- **Tools:** Added Context-Free Grammar to Formal Languages & Algorithms, with production editing, grammar analysis, membership testing, derivations, and parse trees.
+
 ## v1.4.0
 
 <small data-utc="2026-12-12T23:41:26Z">December 12, 2026 at 4:41 PM MST</small>

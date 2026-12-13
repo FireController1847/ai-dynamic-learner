@@ -14,6 +14,7 @@ migration is needed. Missing files display a friendly empty state.
 - `regular-expression.md`
 - `finite-automata.md`
 - `transition-graph.md`
+- `context-free-grammar.md`
 - `notebook.md`
 - `todo-list.md`
 - `solve-it-grid.md`

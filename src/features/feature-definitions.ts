@@ -1,7 +1,7 @@
 // Shared by the browser registry and webpack build; keep this data browser-neutral.
 import type { PageMetadataOverrides } from '../core/metadata.ts';
 
-export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph';
+export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar';
 export type FeatureGroup = 'tools' | 'work' | 'study' | 'master';
 export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'tools', label: 'Tools' },
@@ -59,6 +59,11 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     id: 'transition-graph', label: 'Transition Graph', icon: 'transition-graph',
     group: 'tools', homeFolder: 'formal-languages', version: '1.0.0', image: '',
     description: 'Draw nondeterministic word-labeled graphs and explore accepting paths.',
+  },
+  {
+    id: 'context-free-grammar', label: 'Context-Free Grammar', icon: 'context-free-grammar',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.0.0', image: '',
+    description: 'Write grammar productions, analyze symbols, and explore derivations and parse trees.',
   },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',

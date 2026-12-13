@@ -3,6 +3,7 @@ import { defineComponent, type PropType, h } from 'vue';
 // Small inline SVGs keep essential controls independent of icon fonts or CDNs.
 const paths: Record<string, string> = {
   calculator: 'M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM7 6h10v4H7M8 14h1M12 14h1M16 14h1M8 18h1M12 18h1M16 18h1',
+  'context-free-grammar': 'M12 3v5M5 13V8h14v5M2 13h6v6H2zM16 13h6v6h-6zM9 1h6v5H9z',
   'transition-graph': 'M7 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM19 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM13 15a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM8 9l3 6m-4-2 4 2 1-4m6-2-3 6m4-2-4 2-1-4',
   'finite-automata': 'M9 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM23 17a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM21 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 8l7 5m-4 0 4 0-1-4',
   'regular-expression': 'M4 19h4M6 19V5M6 5h8M12 5v6m-3-4h6m-5 6 4 4m0-4-4 4M18 13v8m-4-4h8',
