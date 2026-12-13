@@ -233,8 +233,16 @@
 .pt-panel > details { margin-top: 10px; }
 .pt-panel summary { cursor: pointer; color: var(--brand-text); }
 
+.pt-explorer .pt-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  background: var(--page-background);
+  border-left: 1px solid var(--border-color);
+}
+.pt-explorer .pt-panel-start:not(.pt-wide) { inset: 0 auto 0 0; }
 @container pt (max-width: 680px) {
-  .pt-workspace .periodic-table:has(+ .pt-panel) { height: 53%; }
+  .pt-explorer .pt-panel-start:not(.pt-wide) { inset: 0 0 53%; }
+  .pt-workspace:where(:not(.pt-explorer)) .periodic-table:has(+ .pt-panel) { height: 53%; }
   .pt-workspace .pt-panel {
     position: absolute;
     inset: 53% 0 0;

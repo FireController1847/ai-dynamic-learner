@@ -1,4 +1,4 @@
-import { computed, h, nextTick, onBeforeUnmount, ref } from 'vue';
+import { computed, h, nextTick, ref } from 'vue';
 import { elements, type ElementSymbol } from './elements.ts';
 import { axisNote, explanation, isMetric, label, makeScale, metrics, missingColor, modes, positions, symbols, title, type Mode } from './properties.ts';
 import { properties } from './reference.ts';
@@ -16,32 +16,31 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   const selected = ref<ElementSymbol[]>([]);
   const expanded = ref(false);
   const panelElement = ref<HTMLElement | null>(null);
-  let pending: number | undefined;
-  let pendingSymbol: ElementSymbol | undefined;
-  function cancelClick() {
-    window.clearTimeout(pending);
-    pendingSymbol = undefined;
+  const panelAtStart = ref(false);
+
+  async function click(s: ElementSymbol, event: MouseEvent) {
+    // Let native dblclick expand the selection without toggling it off first.
+    if (event.detail > 1) return;
+    const opening = !panelElement.value;
+    const tile = opening && !event.detail && event.currentTarget instanceof HTMLElement
+      ? event.currentTarget.getBoundingClientRect() : null;
+    choose(s);
+    if (opening) {
+      await nextTick();
+      const panel = panelElement.value?.getBoundingClientRect();
+      const x = tile ? tile.left + tile.width / 2 : event.clientX;
+      const y = tile ? tile.top + tile.height / 2 : event.clientY;
+      if (panel && x >= panel.left && y >= panel.top) panelAtStart.value = true;
+    }
   }
-  onBeforeUnmount(cancelClick);
 
   function expand(s: ElementSymbol) {
-    cancelClick();
     choose(s, false);
     expanded.value = true;
     void nextTick(() => {
       panelElement.value?.scrollTo(0, 0);
       panelElement.value?.querySelector('button')?.focus();
     });
-  }
-
-  // Opening the sidebar changes the grid width. Keep the second click over the same tile.
-  function click(s: ElementSymbol, event: MouseEvent) {
-    if (pendingSymbol === s && event.detail > 1) { expand(s); return; }
-    if (pendingSymbol) choose(pendingSymbol);
-    cancelClick();
-    if (!event.detail) { choose(s); return; }
-    pendingSymbol = s;
-    pending = window.setTimeout(() => { cancelClick(); choose(s); }, 270);
   }
 
   const compare = ref(false), showKey = ref(false);
@@ -146,7 +145,8 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   function panel() {
     if (!showKey.value && !selected.value.length && !compare.value) return null;
     return h('aside', {
-      ref: panelElement, class: ['pt-panel', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
+      onVnodeUnmounted: () => { panelAtStart.value = false; },
+      ref: panelElement, class: ['pt-panel', panelAtStart.value && 'pt-panel-start', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
       'aria-label': 'Table information',
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === 'Escape' && expanded.value) { event.stopPropagation(); expanded.value = false; }
@@ -189,7 +189,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     mode: mode.value, group: group.value, period: period.value, selected: selected.value,
     matches: new Set(matches.value), color: scale.value.color,
   }));
-  return { display, controls, panel, footer, choose, axis, click, expand, expanded, cancelClick };
+  return { display, controls, panel, panelElement, footer, click, axis, expand, expanded };
 }
 
 export type Display = ReturnType<typeof useExplorer>['display']['value'];

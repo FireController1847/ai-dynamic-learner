@@ -101,11 +101,11 @@ export const PeriodicTable = defineComponent({
     const canvas = ref<HTMLElement | null>(null);
     const sheet = ref<HTMLElement | null>(null);
     const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, positionTable);
-    const { center, zoom, viewport } = viewer;
+    const { center, zoom } = viewer;
     const explorer = useExplorer(symbol => {
       void nextTick(() => {
         const tile = sheet.value?.querySelector(`[data-symbol="${symbol}"]`)?.getBoundingClientRect();
-        const area = canvas.value?.getBoundingClientRect();
+        const area = visibleArea();
         if (!tile || !area) return;
         center.value = {
           x: center.value.x + (tile.left + tile.width / 2 - area.left - area.width / 2) * 100 / zoom.value,
@@ -115,12 +115,32 @@ export const PeriodicTable = defineComponent({
     });
     let suppressClick = false;
 
+    // The canvas stays fixed behind the details panel. Only explicit positioning
+    // actions and focus navigation need to account for the covered edge.
+    function visibleArea() {
+      const bounds = canvas.value?.getBoundingClientRect();
+      const panel = explorer.panelElement.value?.getBoundingClientRect();
+      if (!bounds || !panel || explorer.expanded.value) return bounds;
+      if (panel.width >= bounds.width) {
+        return new DOMRect(bounds.left, panel.top <= bounds.top ? panel.bottom : bounds.top,
+          bounds.width, bounds.height - panel.height);
+      }
+      return new DOMRect(panel.left <= bounds.left ? panel.right : bounds.left, bounds.top,
+        bounds.width - panel.width, bounds.height);
+    }
+
     function positionTable(fitZoom: boolean) {
-      center.value = { x: 0, y: 0 };
-      if (!fitZoom || !sheet.value) return;
-      const scale = Math.min(viewport.value.width / sheet.value.offsetWidth,
-        viewport.value.height / sheet.value.offsetHeight);
-      zoom.value = Math.max(25, Math.min(100, Math.floor(scale * 4) * 25));
+      const bounds = canvas.value?.getBoundingClientRect();
+      const area = visibleArea();
+      if (!bounds || !area || !sheet.value) return;
+      if (fitZoom) {
+        const scale = Math.min(area.width / sheet.value.offsetWidth, area.height / sheet.value.offsetHeight);
+        zoom.value = Math.max(25, Math.min(100, Math.floor(scale * 4) * 25));
+      }
+      center.value = {
+        x: (bounds.left + bounds.width / 2 - area.left - area.width / 2) * 100 / zoom.value,
+        y: (bounds.top + bounds.height / 2 - area.top - area.height / 2) * 100 / zoom.value,
+      };
     }
 
     function wheel(event: WheelEvent) {
@@ -150,7 +170,7 @@ export const PeriodicTable = defineComponent({
 
     function reveal(target: HTMLElement) {
       const tile = (target.closest('.periodic-tile') ?? target).getBoundingClientRect();
-      const area = canvas.value?.getBoundingClientRect();
+      const area = visibleArea();
       if (!tile || !area) return;
       const dx = Math.min(0, tile.left - area.left) + Math.max(0, tile.right - area.right);
       const dy = Math.min(0, tile.top - area.top) + Math.max(0, tile.bottom - area.bottom);
@@ -226,7 +246,8 @@ export const PeriodicTable = defineComponent({
 
     return () => {
       const actions = embed ? embed.controls() : explorer.expanded.value ? [] : explorer.controls();
-      const workspace = h('div', { class: 'pt-workspace' }, [renderCanvas(), embed ? embed.panel() : explorer.panel()]);
+      const workspace = h('div', { class: ['pt-workspace', !embed && 'pt-explorer'] },
+        [renderCanvas(), embed ? embed.panel() : explorer.panel()]);
       if (embed && !navigation) return h('div', { class: 'pt-static' }, [...actions, workspace]);
       return viewer.frame(embed ? title(embed.mode.value) : '118 elements', actions, workspace,
         embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')] : explorer.footer());
