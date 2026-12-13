@@ -14,7 +14,7 @@ Import `embeddedTools` and `resolveEmbed` from `src/features/tool-embeds/index.t
 
 ## Review questions
 
-Choose **Embedded Tool** in the Review builder. For example, select **First 20**, pick **Symbol**, then choose **Make editable**. Repeat with **Name** to create a 40-point table. **Hide** removes a clue without adding a point.
+Choose **Embedded Tool** in the Review builder. For example, select **Na** and **Cl**, pick **Symbol**, then choose **Make editable**. Repeat with **Name** to create a 4-point table. **Hide** removes a clue without adding a point.
 
 Review stores the document in `question.embed` and requires at least one editable field. The versioned slot order maps each tool response to a dense Review answer array, including empty strings for untouched fields. Keep that order and the grading rules stable within a tool version.
 

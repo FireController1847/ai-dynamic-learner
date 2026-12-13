@@ -61,7 +61,6 @@ const Editor = defineComponent({
         ]),
         h('div', [
           button('All', () => { targets.value = [...symbols]; }),
-          button('First 20', () => { targets.value = symbols.slice(0, 20); }),
           button('Clear selection', () => { targets.value = []; }),
           select('Select family', ['', ...Object.keys(familyColors)], '', v => v || 'Choose…',
             value => { targets.value = symbols.filter(s => elements[s].family === value); }),
