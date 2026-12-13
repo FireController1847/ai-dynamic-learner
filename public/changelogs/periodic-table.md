@@ -1,3 +1,15 @@
+## v1.2.2
+
+<small data-utc="2026-12-13T23:16:21Z">2026-12-13 at 23:16 UTC</small>
+
+- **Layout:** Settings and coloring tools now appear on the left, while legends and element information open consistently on the right (below the table in narrow viewers).
+- **Navigation:** Newly selected elements are revealed when the information panel would cover them.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/77a9c66c9105be293644a53ba14e945409730fd3">77a9c66</a> — Swap settings and information sides in Periodic Table v1.2.2</li></ol>
+</details>
+
 ## v1.2.1
 
 <small data-utc="2026-12-13T23:13:28Z">2026-12-13 at 23:13 UTC</small>
