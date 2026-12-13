@@ -1,3 +1,15 @@
+## v0.5.2
+
+<small data-utc="2026-12-13T21:52:54Z">December 13, 2026 at 21:52 UTC</small>
+
+- **Tiles:** Long names, families, and atomic weights now end in an ellipsis. Select an element to see the full values.
+- **Layout:** Colored bands connect periods 6 and 7 to the lanthanide and actinide rows.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ffae73e7e0df7dcad192386c7347e808def8500e">ffae73e</a> — Truncate long labels and connect the inset rows in Periodic Table v0.5.2</li></ol>
+</details>
+
 ## v0.5.1
 
 <small data-utc="2026-12-13T21:50:56Z">December 13, 2026 at 21:50 UTC</small>
