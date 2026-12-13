@@ -1,3 +1,15 @@
+## v1.2.1
+
+<small data-utc="2026-12-13T23:13:28Z">2026-12-13 at 23:13 UTC</small>
+
+- **Layout:** The settings sidebar sits outside the table viewer, matching the Formal Languages workspace, with separate Find, Display, and Properties cards.
+- **Coloring:** Switch modes from the viewer header and access the coloring palette in the sidebar.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/152e339b5b99f4eb240a8f66616bf70da5c468ed">152e339</a> — Match Formal Languages sidebar layout in Periodic Table v1.2.1</li></ol>
+</details>
+
 ## v1.2.0
 
 <small data-utc="2026-12-13T23:11:27Z">2026-12-13 at 23:11 UTC</small>
