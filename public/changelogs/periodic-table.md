@@ -1,3 +1,14 @@
+## v1.2.4
+
+<small data-utc="2026-12-13T23:19:20Z">2026-12-13 at 23:19 UTC</small>
+
+- **Colors:** Restored soft pastel colors while keeping chemical families distinct and preserving improved tile outlines and connector filtering.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/57a410b582522f25988f59087986b2757b2a87c1">57a410b</a> — Restore soft pastel palettes in Periodic Table v1.2.4</li></ol>
+</details>
+
 ## v1.2.3
 
 <small data-utc="2026-12-13T23:17:49Z">2026-12-13 at 23:17 UTC</small>
