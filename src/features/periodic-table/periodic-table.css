@@ -239,9 +239,7 @@
   background: var(--page-background);
   border-left: 1px solid var(--border-color);
 }
-.pt-explorer .pt-panel-start:not(.pt-wide) { inset: 0 auto 0 0; }
 @container pt (max-width: 680px) {
-  .pt-explorer .pt-panel-start:not(.pt-wide) { inset: 0 0 53%; }
   .pt-workspace:where(:not(.pt-explorer)) .periodic-table:has(+ .pt-panel) { height: 53%; }
   .pt-workspace .pt-panel {
     position: absolute;
@@ -309,9 +307,6 @@
   .pt-explorer .pt-panel:not(.pt-wide) {
     --pt-panel-closed-clip: inset(0 0 0 100%);
   }
-  .pt-explorer .pt-panel-start:not(.pt-wide) {
-    --pt-panel-closed-clip: inset(0 100% 0 0);
-  }
   .pt-explorer .pt-panel:not(.pt-wide):is(.pt-panel-motion-enter-from, .pt-panel-motion-leave-to) {
     clip-path: var(--pt-panel-closed-clip);
   }
@@ -342,7 +337,6 @@
 }
 @container pt (max-width: 680px) {
   .pt-explorer .pt-panel:not(.pt-wide) { --pt-panel-closed-clip: inset(100% 0 0); }
-  .pt-explorer .pt-panel-start:not(.pt-wide) { --pt-panel-closed-clip: inset(0 0 100%); }
 }
 
 @keyframes pt-fade-in {
@@ -425,4 +419,21 @@
   background: var(--surface-pressed);
   border-color: var(--brand);
   color: var(--brand-text);
+}
+
+/* Keep the existing settings card width when moving it to the leading side. */
+.pt-page .fl-workspace.fl-no-right:not(.fl-no-left) {
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+@container (max-width: 830px) {
+  .pt-page .fl-workspace.fl-no-right:not(.fl-no-left) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, .45fr);
+    grid-template-areas: "center" "left";
+  }
+  .pt-page .fl-left { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); align-items: start; }
+}
+@container (max-width: 560px) {
+  .pt-page .fl-workspace.fl-no-right:not(.fl-no-left) { grid-template-rows: minmax(0, 1fr) minmax(0, .55fr); }
+  .pt-page .fl-left { grid-template-columns: minmax(0, 1fr); }
 }

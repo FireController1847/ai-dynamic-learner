@@ -27,21 +27,24 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   const selected = ref<ElementSymbol[]>([]);
   const expanded = ref(false);
   const panelElement = ref<HTMLElement | null>(null);
-  const panelAtStart = ref(false);
 
   async function click(s: ElementSymbol, event: MouseEvent) {
     // Let native dblclick expand the selection without toggling it off first.
     if (event.detail > 1) return;
     const opening = !panelElement.value;
-    const tile = opening && !event.detail && event.currentTarget instanceof HTMLElement
+    const tile = opening && event.currentTarget instanceof HTMLElement
       ? event.currentTarget.getBoundingClientRect() : null;
     choose(s);
     if (opening) {
       await nextTick();
       const panel = panelElement.value?.getBoundingClientRect();
-      const x = tile ? tile.left + tile.width / 2 : event.clientX;
-      const y = tile ? tile.top + tile.height / 2 : event.clientY;
-      if (panel && x >= panel.left && y >= panel.top) panelAtStart.value = true;
+      // Keep information on the right (bottom on narrow viewers). Reveal the
+      // selected tile instead of moving the panel over to the settings side.
+      if (panel && (tile
+        ? tile.right > panel.left && tile.left < panel.right && tile.bottom > panel.top && tile.top < panel.bottom
+        : event.clientX >= panel.left && event.clientX <= panel.right && event.clientY >= panel.top && event.clientY <= panel.bottom)) {
+        reveal(s);
+      }
     }
   }
 
@@ -172,8 +175,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   function panel() {
     if (!showKey.value && !selected.value.length && !compare.value && !grouping.value) return null;
     return h('aside', {
-      onVnodeUnmounted: () => { panelAtStart.value = false; },
-      ref: panelElement, class: ['pt-panel', panelAtStart.value && 'pt-panel-start', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
+      ref: panelElement, class: ['pt-panel', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
       'aria-label': 'Table information',
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === 'Escape' && expanded.value) { event.stopPropagation(); expanded.value = false; }
