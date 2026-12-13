@@ -7,6 +7,7 @@ import { homeFolderDefinitions, homeFolderPath } from '../features/feature-defin
 import { NavigationDrawer } from './navigation-drawer.ts';
 import { pageHref, useNavigation } from './navigation.ts';
 import { useWorkspace } from './workspace.ts';
+import { STATISTICS_APPS } from '../core/statistics.ts';
 import { provideStatistics } from '../components/statistics-context.ts';
 import { GlobalStatistics } from '../components/global-statistics.ts';
 import { WorkspaceTools } from './workspace-tools.ts';
@@ -498,7 +499,11 @@ const App = defineComponent({
         ]),
       ]),
       statisticsOpen.value ? h(GlobalStatistics, {
-        apps: features.flatMap(feature => feature.id === 'solve-it-grid' || isSingletonFeature(feature.id) ? [] : [{ id: feature.id, label: feature.label }]), returnFocus: statisticsButton.value,
+        apps: features.flatMap(feature => {
+          const id = STATISTICS_APPS.find(candidate => candidate === feature.id);
+          return id ? [{ id, label: feature.label }] : [];
+        }),
+        returnFocus: statisticsButton.value,
         onClose: () => { statisticsOpen.value = false; },
       }) : null,
       activeFeature.value || isHome.value ? h('span', {

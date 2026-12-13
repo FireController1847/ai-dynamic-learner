@@ -1,0 +1,33 @@
+.periodic-table {
+  height: 100%;
+  overflow: auto;
+}
+
+.periodic-table table {
+  width: min(100%, 1200px);
+  min-width: 46rem;
+  margin-inline: auto;
+  border-spacing: 4px;
+  table-layout: fixed;
+  text-align: center;
+}
+
+.periodic-table th {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.periodic-table td:not(:empty) {
+  padding-block: clamp(8px, 1.5vw, 20px);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+.periodic-table tbody + tbody::before {
+  content: '';
+  display: table-row;
+  height: 1rem;
+}

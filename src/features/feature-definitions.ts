@@ -1,7 +1,7 @@
 // Shared by the browser registry and webpack build; keep this data browser-neutral.
 import type { PageMetadataOverrides } from '../core/metadata.ts';
 
-export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine';
+export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine' | 'periodic-table';
 export type FeatureGroup = 'tools' | 'work' | 'study' | 'master';
 export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'tools', label: 'Tools' },
@@ -11,7 +11,7 @@ export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
 ];
 
 // Folders organize app routes and home cards, but have no app renderer or version.
-export type HomeFolderId = 'formal-languages';
+export type HomeFolderId = 'formal-languages' | 'chemistry';
 
 export interface HomeFolderDefinition {
   id: HomeFolderId;
@@ -26,6 +26,9 @@ export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
   { id: 'formal-languages', group: 'tools', label: 'Formal Languages & Algorithms',
     image: 'assets/app-icons/formal-languages.png',
     description: 'Explore formal languages, computational models, and their algorithms.' },
+  { id: 'chemistry', group: 'tools', label: 'Chemistry',
+    image: 'assets/app-icons/chemistry.png',
+    description: 'Explore the chemical elements and their arrangement in the periodic table.' },
 ];
 
 export function homeFolderPath(id: string): `/${string}/` {
@@ -88,6 +91,12 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     group: 'tools', homeFolder: 'formal-languages', version: '1.1.0',
     image: 'assets/app-icons/post-machine.png',
     description: 'Build FIFO-store instruction machines and step through their execution.',
+  },
+  {
+    id: 'periodic-table', label: 'Periodic Table', icon: 'periodic-table',
+    group: 'tools', homeFolder: 'chemistry', version: '0.1.0',
+    image: 'assets/app-icons/periodic-table.png',
+    description: 'Find element symbols by group and period.',
   },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',
