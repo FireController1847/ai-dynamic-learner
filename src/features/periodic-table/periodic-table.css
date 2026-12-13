@@ -16,8 +16,6 @@
 .periodic-table table {
   width: 100%;
   --tile-gap: 4px;
-  --lanthanide: #b4fcff;
-  --actinide: #c5fff0;
   border-spacing: var(--tile-gap);
   table-layout: fixed;
   text-align: center;
@@ -52,7 +50,7 @@
 }
 
 .periodic-series polygon {
-  stroke: #15254030;
+  stroke: #15254055;
   stroke-width: 0.8px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -69,7 +67,7 @@
   align-items: center;
   width: 100%;
   aspect-ratio: 1;
-  border: 1px solid #15254030;
+  border: 1px solid #15254055;
   color: #10192b;
   line-height: 1;
 }
@@ -204,9 +202,9 @@
   vertical-align: middle;
   margin-right: 5px;
   border-radius: 2px;
-  border: 1px solid #15254030;
+  border: 1px solid #15254055;
 }
-.pt-ramp i { flex: 1; background: linear-gradient(to right, #9cccff, #9cffff, #9cff9c, #ffff9c, #ffbd9c); }
+.pt-ramp i { flex: 1; background: linear-gradient(to right, hsl(210 85% 71%), hsl(162.5 85% 71%), hsl(115 85% 71%), hsl(67.5 85% 71%), hsl(20 85% 71%)); }
 .pt-ramp, .pt-note { font-size: 12px; color: var(--text-secondary); }
 .pt-range, .pt-ramp { margin-block: 8px; }
 .pt-dim:not(:hover):not(:focus-visible):not([aria-pressed='true']) { opacity: 0.24; }
@@ -360,7 +358,7 @@
 }
 
 /* Coloring is a separate view; the neutral bands do not reveal family colors. */
-.pt-coloring .pt-muted-bands polygon { fill: var(--surface-subtle); stroke: var(--control-border); }
+.periodic-series .pt-band-muted { fill: var(--surface-subtle); stroke: var(--control-border); }
 .pt-coloring:not(.viewer-dragging) button.periodic-tile { cursor: crosshair; }
 .pt-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .fl-header .pt-color-swatch, .pt-settings .pt-color-swatch {
@@ -370,7 +368,7 @@
   min-height: 32px;
   padding: 4px;
 }
-.pt-color-swatch span { display: block; width: 20px; height: 20px; border: 1px solid #15254050; border-radius: 4px; }
+.pt-color-swatch span { display: block; width: 20px; height: 20px; border: 1px solid #15254070; border-radius: 4px; }
 .pt-color-swatch[aria-pressed='true'] span,
 .pt-custom-active span { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {

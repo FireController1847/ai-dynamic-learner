@@ -3,7 +3,7 @@ import { useViewer } from '../../components/use-viewer.ts';
 import { elements, type ElementSymbol as Symbol } from './elements.ts';
 import { useExplorer, type Display } from './explorer.ts';
 import { blankColor, colorName, paintTextColor, useColoring, type ColoringDisplay } from './coloring.ts';
-import { label, title } from './properties.ts';
+import { familyColors, label, title } from './properties.ts';
 import { ionsForElement } from './ions.ts';
 import '../formal-languages/workspace.css';
 import { periods, series, type Position } from './layout.ts';
@@ -14,18 +14,27 @@ interface GridEmbed {
   tile: ReturnType<typeof useTableEmbed>['tile'];
   colors: boolean;
   hideSeries: boolean;
+  matches: ReadonlySet<Symbol>;
 }
 
 function cell(symbol: Position, display: Display, select: (symbol: Symbol, event: MouseEvent) => void, expand: (symbol: Symbol) => void, embed?: GridEmbed, coloring?: ColoringDisplay) {
   if (typeof symbol === 'number') return h('td', { colspan: symbol });
-  // Group 3 connects periods 6 and 7 to the two inset rows below.
-  if (symbol === 'series') return h('td', { class: 'periodic-series', rowspan: 4 }, [
-    embed ? null : h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
-    h('svg', { class: (coloring || (embed && !embed.colors)) ? 'pt-muted-bands' : undefined, viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
-      h('polygon', { points: '0,0 100,52 100,75 0,23', fill: 'var(--lanthanide)' }),
-      h('polygon', { points: '0,25 100,77 100,100 0,48', fill: 'var(--actinide)' }),
-    ]),
-  ]);
+  // Each connector follows the filter state of its detached series.
+  if (symbol === 'series') {
+    const matches = embed?.matches ?? display.matches;
+    const neutral = Boolean(coloring || (embed && (!embed.colors || embed.hideSeries)));
+    function band(row: Symbol[], points: string, fill: string) {
+      return h('polygon', { points, fill,
+        class: neutral || !row.some(s => matches.has(s)) ? 'pt-band-muted' : undefined });
+    }
+    return h('td', { class: 'periodic-series', rowspan: 4 }, [
+      embed ? null : h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
+      h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+        band(series.Lanthanides, '0,0 100,52 100,75 0,23', familyColors.Lanthanide),
+        band(series.Actinides, '0,25 100,77 100,100 0,48', familyColors.Actinide),
+      ]),
+    ]);
+  }
 
   if (embed) return embed.tile(symbol);
   const { number, name, weight, shells } = elements[symbol];
@@ -257,6 +266,8 @@ export const PeriodicTable = defineComponent({
           embed: embed && props.binding ? {
             tile: embed.tile, colors: props.binding.config.colors,
             hideSeries: Object.values(props.binding.config.masks).some(mask => mask.family),
+            matches: new Set(props.binding.config.visible.filter(s =>
+              !props.binding!.config.highlighted.length || props.binding!.config.highlighted.includes(s))),
           } : undefined,
           coloring: !embed && coloring.active.value ? coloring.painting.value : undefined,
           display: explorer.display.value,

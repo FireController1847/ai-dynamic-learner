@@ -21,7 +21,6 @@
   .pt-static .pt-workspace .pt-panel { inset: auto 0 0; height: 18rem; max-height: none; }
 }
 .pt-omitted::before { content: ''; display: block; aspect-ratio: 1; }
-.pt-muted-bands polygon { fill: var(--surface-subtle); stroke: var(--control-border); }
 .periodic-tile.pt-selected { box-shadow: inset 0 0 0 2px currentColor; opacity: 1; }
 .periodic-values > span:has(.pt-response) { width: 47%; min-width: 0; }
 .periodic-name:has(.pt-response) { width: 100%; }
