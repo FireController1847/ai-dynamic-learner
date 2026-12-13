@@ -52,7 +52,7 @@ export const AutomataGraph = defineComponent({
     const gridId = uid + '-grid';
     const arrowId = (tone: string) => uid + '-arrow-' + tone;
     const svg = ref<SVGSVGElement | null>(null);
-    const viewer = useViewer('Graph', svg, { x: WIDTH / 2, y: HEIGHT / 2 }, centerGraph);
+    const viewer = useViewer('Graph', svg, { x: WIDTH / 2, y: HEIGHT / 2 }, positionGraph);
     const { viewport, center, zoom, expanded, button } = viewer;
     const motionStep = ref(-1);
     watch(() => props.traceIndex, (current, previous) => { motionStep.value = current === previous + 1 ? current : -1; });
@@ -99,9 +99,6 @@ export const AutomataGraph = defineComponent({
       const w = viewport.value.width * 100 / zoom.value, height = viewport.value.height * 100 / zoom.value;
       return { x: center.value.x - w / 2, y: center.value.y - height / 2, w, height };
     });
-    function centerGraph() {
-      positionGraph(true);
-    }
     function positionGraph(fitZoom: boolean) {
       if (!props.model.states.length) {
         center.value = { x: WIDTH / 2, y: HEIGHT / 2 };
@@ -123,7 +120,7 @@ export const AutomataGraph = defineComponent({
         viewport.value.height / (maxY - minY + 96)) * 4) * 25));
     }
     positionGraph(false);
-    watch(() => props.recenter, centerGraph);
+    watch(() => props.recenter, () => positionGraph(true));
     watch(() => props.locate, request => {
       const state = props.model.states.find(state => state.id === request?.id);
       if (state) center.value = { x: state.x, y: state.y };

@@ -40,22 +40,21 @@
   padding-top: var(--tile-gap);
 }
 
-.periodic-series::before,
-.periodic-series::after {
-  content: '';
+.periodic-series-row th { text-align: left; }
+
+.periodic-series svg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-.periodic-series::before {
-  background: var(--lanthanide);
-  clip-path: polygon(0 0, 100% calc(50% + var(--tile-gap)), 100% 75%, 0 calc(25% - var(--tile-gap)));
-}
-
-.periodic-series::after {
-  background: var(--actinide);
-  clip-path: polygon(0 25%, 100% calc(75% + var(--tile-gap)), 100% 100%, 0 calc(50% - var(--tile-gap)));
+.periodic-series polygon {
+  stroke: #15254030;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .periodic-tile {

@@ -6,7 +6,7 @@ interface Point { x: number; y: number }
 export interface ViewerAction { label: string; run: () => void; disabled?: boolean }
 
 export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGSVGElement | null>>,
-  initialCenter: Point, fit: () => void) {
+  initialCenter: Point, position: (fitZoom: boolean) => void) {
   const center = ref(initialCenter);
   const zoom = ref(125);
   const viewport = ref({ width: 960, height: 640 });
@@ -64,8 +64,15 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
     zoom.value = clamped;
   }
 
+  const fit = () => position(true);
+  const recenter = () => position(false);
+
   function viewActions(subject: string): ViewerAction[] {
-    return [{ label: 'Center ' + subject, run: fit }, { label: 'Reset zoom', run: () => changeZoom(100) }];
+    return [
+      { label: 'Fit ' + subject, run: fit },
+      { label: 'Center ' + subject, run: recenter },
+      { label: 'Reset zoom', run: () => changeZoom(100) },
+    ];
   }
 
   const dragging = ref(false);
@@ -141,7 +148,8 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
         actions.length ? h('div', { class: 'fl-header-actions' }, actions) : null,
       ]),
       h('div', { class: 'viewer-toolbar' }, [
-        button('Center', fit), button('−', () => changeZoom(zoom.value - 25), { 'aria-label': 'Zoom out' }),
+        button('Fit', fit), button('Center', recenter),
+        button('−', () => changeZoom(zoom.value - 25), { 'aria-label': 'Zoom out' }),
         h('label', { class: 'viewer-zoom' }, [
           h('span', zoom.value + '%'),
           h('input', { type: 'range', min: 25, max: 300, step: 25, value: zoom.value, 'aria-label': title + ' zoom',
@@ -150,7 +158,7 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
         button('+', () => changeZoom(zoom.value + 25), { 'aria-label': 'Zoom in' }),
         button('100%', () => changeZoom(100), { title: 'Reset zoom' }),
         h('button', {
-          type: 'button', class: 'icon-button viewer-expand', title: expandLabel,
+          type: 'button', class: 'quiet-button viewer-expand', title: expandLabel,
           'aria-label': expandLabel, 'aria-expanded': expanded.value,
           onClick: () => { expanded.value = !expanded.value; },
         }, [h(Icon, { name: expanded.value ? 'close-fullscreen' : 'open-in-full' })]),

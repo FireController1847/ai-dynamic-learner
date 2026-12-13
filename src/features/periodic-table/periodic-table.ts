@@ -27,6 +27,10 @@ function cell(symbol: Position, selected: Symbol | null, select: (symbol: Symbol
   // Group 3 connects periods 6 and 7 to the two inset rows below.
   if (symbol === 'series') return h('td', { class: 'periodic-series', rowspan: 4 }, [
     h('span', { class: 'visually-hidden' }, 'Lanthanides 57–71 and actinides 89–103'),
+    h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+      h('polygon', { points: '0,0 100,52 100,75 0,23', fill: 'var(--lanthanide)' }),
+      h('polygon', { points: '0,25 100,77 100,100 0,48', fill: 'var(--actinide)' }),
+    ]),
   ]);
 
   const { number, name, weight, family, shells } = elements[symbol];
@@ -78,7 +82,7 @@ export const PeriodicTable = defineComponent({
   setup() {
     const canvas = ref<HTMLElement | null>(null);
     const sheet = ref<HTMLElement | null>(null);
-    const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, fit);
+    const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, positionTable);
     const { center, zoom, viewport } = viewer;
     const selected = ref<Symbol | null>(null);
 
@@ -90,11 +94,11 @@ export const PeriodicTable = defineComponent({
 
     let suppressClick = false;
 
-    function fit() {
-      if (!sheet.value) return;
+    function positionTable(fitZoom: boolean) {
+      center.value = { x: 0, y: 0 };
+      if (!fitZoom || !sheet.value) return;
       const scale = Math.min(viewport.value.width / sheet.value.offsetWidth,
         viewport.value.height / sheet.value.offsetHeight);
-      center.value = { x: 0, y: 0 };
       zoom.value = Math.max(25, Math.min(100, Math.floor(scale * 4) * 25));
     }
 
