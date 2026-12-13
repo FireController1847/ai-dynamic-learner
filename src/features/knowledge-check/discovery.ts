@@ -4,6 +4,12 @@ import { inputValue } from '../../core/dom.ts';
 
 import type { DiscoveryPreset } from './discovery-catalog.ts';
 
+const sources = [
+  { id: 'system', label: 'System-provided' },
+  { id: 'community', label: 'Community' },
+] as const;
+type DiscoverySource = typeof sources[number]['id'];
+
 export const ReviewDiscovery = defineComponent({
   name: 'ReviewDiscovery',
   props: {
@@ -12,10 +18,13 @@ export const ReviewDiscovery = defineComponent({
   },
   emits: { add: (_preset: DiscoveryPreset) => true },
   setup(props, { emit }) {
+    const source = ref<DiscoverySource>('system');
     const query = ref('');
     const searchInput = ref<HTMLInputElement | null>(null);
     const id = useId();
     const searchId = id + '-search', resultsId = id + '-results', headingId = id + '-heading';
+    const panelId = id + '-source-panel';
+    const tabId = (value: DiscoverySource) => id + '-source-' + value;
     const words = computed(() => query.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean));
     const results = computed(() => props.entries.filter(entry => {
       const text = (entry.title + ' ' + entry.description).toLocaleLowerCase();
@@ -25,10 +34,34 @@ export const ReviewDiscovery = defineComponent({
       query.value = '';
       searchInput.value?.focus();
     }
+    function moveTab(event: KeyboardEvent, index: number) {
+      let next: number;
+      switch (event.key) {
+        case 'ArrowLeft': next = (index + sources.length - 1) % sources.length; break;
+        case 'ArrowRight': next = (index + 1) % sources.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = sources.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      source.value = sources[next].id;
+      document.getElementById(tabId(source.value))?.focus();
+    }
     return () => h('div', { class: 'home-page review-discovery' }, [
       h('section', { class: 'home-apps', 'aria-labelledby': headingId }, [
         h('h2', { id: headingId, tabindex: -1 }, 'Discovery'),
-        h('div', { class: 'home-app-search', role: 'search', 'aria-label': 'Search Discovery' }, [
+        h('div', { class: 'review-discovery-tabs', role: 'tablist', 'aria-label': 'Discovery sources' },
+          sources.map((tab, index) => h('button', {
+            key: tab.id, id: tabId(tab.id), type: 'button', class: 'review-discovery-tab', role: 'tab',
+            'aria-selected': source.value === tab.id, 'aria-controls': panelId,
+            tabindex: source.value === tab.id ? 0 : -1,
+            onClick: () => { source.value = tab.id; },
+            onKeydown: (event: KeyboardEvent) => moveTab(event, index),
+          }, tab.label))),
+        h('section', { id: panelId, class: 'review-discovery-panel', role: 'tabpanel',
+          'aria-labelledby': tabId(source.value), tabindex: 0,
+        }, source.value === 'system' ? [
+        h('div', { class: 'home-app-search', role: 'search', 'aria-label': 'Search system-provided knowledge sets' }, [
           h('label', { for: searchId, class: 'visually-hidden' }, 'Search Discovery'),
           h(Icon, { name: 'search' }),
           h('input', { id: searchId, ref: searchInput, type: 'search', placeholder: 'Search Discovery',
@@ -49,7 +82,6 @@ export const ReviewDiscovery = defineComponent({
           results.value.length + (results.value.length === 1 ? ' item' : ' items') + (words.value.length ? ' found' : '')),
         props.message ? h('p', { class: 'review-discovery-message', role: 'status' }, props.message) : null,
         h('ul', { id: resultsId, class: 'home-app-grid', 'aria-label': 'Discovery knowledge sets' }, [
-          h('li', { class: 'home-app-group-heading' }, [h('h3', 'System-provided')]),
           ...(results.value.length ? results.value.map(entry => h('li', { key: entry.id }, [
             h('article', { class: 'home-app-card review-preset-card' }, [
               h(Icon, { name: 'cards', class: 'home-app-icon' }),
@@ -63,8 +95,9 @@ export const ReviewDiscovery = defineComponent({
             h('h3', props.entries.length ? 'No matching knowledge sets' : 'No presets yet'),
             props.entries.length ? h('p', 'Try another search.') : null,
           ])]),
-          h('li', { class: 'home-app-group-heading' }, [h('h3', 'Community')]),
-          h('li', { class: 'review-community-placeholder' }, [
+        ]),
+        ] : [
+          h('div', { class: 'review-community-placeholder' }, [
             h('svg', { viewBox: '0 0 96 80', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.5,
               'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [
               h('circle', { cx: 48, cy: 40, r: 32, 'stroke-dasharray': '3 6', opacity: .5 }),

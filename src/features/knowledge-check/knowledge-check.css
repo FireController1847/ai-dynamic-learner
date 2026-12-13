@@ -921,18 +921,51 @@
 
 
 /* Discovery shares the home catalog grid; the unavailable community area is not a control. */
+.review-discovery-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+.review-discovery-tab {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--text-secondary);
+  background: transparent;
+  font-weight: 500;
+}
+.review-discovery-tab:hover { background: var(--surface-hover); color: var(--text-color); }
+.review-discovery-tab[aria-selected='true'] {
+  border-bottom-color: var(--brand);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+.review-discovery-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+@media (pointer: coarse) {
+  .review-discovery-tab { min-height: 44px; }
+}
 .review-community-placeholder {
-  grid-column: 1 / -1;
+  flex: 1;
+  min-width: 0;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 8px;
-  min-height: 160px;
+  min-height: 0;
   padding: 24px;
+  overflow: auto;
   color: var(--text-secondary);
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-dialog);
-  background: var(--surface-subtle);
 }
 .review-community-placeholder svg { width: 88px; height: 74px; opacity: .62; }
 .review-community-placeholder strong { font-size: 14px; font-weight: 500; }
