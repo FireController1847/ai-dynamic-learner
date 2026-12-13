@@ -1,3 +1,15 @@
+## v1.0.3
+
+<small data-utc="2026-12-13T22:48:03Z">2026-12-13 at 22:48 UTC</small>
+
+- **Details:** Panels now animate when opening and closing, including in embedded tools. The standalone panel reveals and retracts from its attached edge, with fading transitions for expanded and restored details.
+- **Polish:** Legends and detail sections smoothly expand or collapse, new property values and explanations fade in, and editable fields have smoother focus feedback. Reduced-motion preferences are respected.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b0e423f8b80a8347f7fbcb5c6b7e813d6d53f805">b0e423f</a> — Complete Periodic Table panel transitions in v1.0.3</li></ol>
+</details>
+
 ## v1.0.2
 
 <small data-utc="2026-12-13T22:41:46Z">2026-12-13 at 22:41 UTC</small>
