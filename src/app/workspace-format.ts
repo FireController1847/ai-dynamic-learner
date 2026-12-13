@@ -1,3 +1,4 @@
+import { emptyPushdown, validatePushdown, emptyMachine, validateMachine, type PushdownModel, type MachineDraft } from '../features/formal-languages/machine-model.ts';
 import { emptyContextFreeGrammar, validateContextFreeGrammar, type ContextFreeGrammarModel } from '../features/context-free-grammar/model.ts';
 import { emptyTransitionGraph, validateTransitionGraph, type TransitionGraphModel } from '../features/transition-graph/model.ts';
 import { emptyFiniteAutomata, validateFiniteAutomata, type FiniteAutomataModel } from '../features/finite-automata/model.ts';
@@ -18,7 +19,7 @@ export interface Workspace {
   format: 'dynamic-learner';
   version: 1;
   statistics?: StatisticsData;
-  features: { 'context-free-grammar': ContextFreeGrammarModel; 'transition-graph': TransitionGraphModel; 'finite-automata': FiniteAutomataModel; 'regular-expression': RegularExpressionModel; notebook: Notebook; 'todo-list': TodoLists; 'solve-it-grid': SolveItGridModel; 'index-cards': IndexCards; 'word-search': WordSearch; crossword: Crossword; 'guide': GuideModel; 'knowledge-check': KnowledgeCheck };
+  features: { 'pushdown-automata': PushdownModel; 'turing-machine': MachineDraft; 'post-machine': MachineDraft; 'context-free-grammar': ContextFreeGrammarModel; 'transition-graph': TransitionGraphModel; 'finite-automata': FiniteAutomataModel; 'regular-expression': RegularExpressionModel; notebook: Notebook; 'todo-list': TodoLists; 'solve-it-grid': SolveItGridModel; 'index-cards': IndexCards; 'word-search': WordSearch; crossword: Crossword; 'guide': GuideModel; 'knowledge-check': KnowledgeCheck };
 }
 
 import { validateNotebook } from '../features/notebook/library-model.ts';
@@ -39,6 +40,9 @@ export function emptyWorkspace(): Workspace {
       'finite-automata': emptyFiniteAutomata(),
       'transition-graph': emptyTransitionGraph(),
       'context-free-grammar': emptyContextFreeGrammar(),
+      'pushdown-automata': emptyPushdown(),
+      'turing-machine': emptyMachine(),
+      'post-machine': emptyMachine(),
       notebook: { items: [] },
       'todo-list': { items: [] },
       'solve-it-grid': { items: [] },
@@ -92,6 +96,12 @@ export function validateWorkspaceValue(value: unknown): Workspace {
   validateTransitionGraph(transitionGraph);
   const contextFreeGrammar = Object.hasOwn(value.features, 'context-free-grammar') ? value.features['context-free-grammar'] : emptyContextFreeGrammar();
   validateContextFreeGrammar(contextFreeGrammar);
+  const pushdown = Object.hasOwn(value.features, 'pushdown-automata') ? value.features['pushdown-automata'] : emptyPushdown();
+  validatePushdown(pushdown);
+  const turing = Object.hasOwn(value.features, 'turing-machine') ? value.features['turing-machine'] : emptyMachine();
+  validateMachine(turing, 'tm');
+  const post = Object.hasOwn(value.features, 'post-machine') ? value.features['post-machine'] : emptyMachine();
+  validateMachine(post, 'pm');
   validateGuide(guide);
   validateKnowledgeCheck(knowledgeCheck);
   validateNotebook(notebook);
@@ -104,6 +114,6 @@ export function validateWorkspaceValue(value: unknown): Workspace {
   validateStatistics(statistics);
   return { format: 'dynamic-learner', version: 1,
     statistics,
-    features: { 'regular-expression': regularExpression, 'finite-automata': finiteAutomata, 'transition-graph': transitionGraph, 'context-free-grammar': contextFreeGrammar, notebook, 'todo-list': todoLists, 'solve-it-grid': solveItGrid, 'index-cards': indexCards, 'word-search': wordSearch, crossword, 'guide': guide, 'knowledge-check': knowledgeCheck } };
+    features: { 'regular-expression': regularExpression, 'finite-automata': finiteAutomata, 'transition-graph': transitionGraph, 'context-free-grammar': contextFreeGrammar, 'pushdown-automata': pushdown, 'turing-machine': turing, 'post-machine': post, notebook, 'todo-list': todoLists, 'solve-it-grid': solveItGrid, 'index-cards': indexCards, 'word-search': wordSearch, crossword, 'guide': guide, 'knowledge-check': knowledgeCheck } };
 
 }

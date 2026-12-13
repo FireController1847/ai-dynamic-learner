@@ -1,3 +1,9 @@
+## v1.6.0
+
+<small data-utc="2026-12-13T03:00:00Z">December 13, 2026 UTC</small>
+
+- **Tools:** Added Pushdown Automata, Turing Machine, and Post Machine to Formal Languages & Algorithms, completing the seven-tool collection.
+
 ## v1.5.0
 
 <small data-utc="2026-12-13T00:08:18Z">December 12, 2026 at 5:08 PM MST</small>

@@ -1,7 +1,7 @@
 // Shared by the browser registry and webpack build; keep this data browser-neutral.
 import type { PageMetadataOverrides } from '../core/metadata.ts';
 
-export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar';
+export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine';
 export type FeatureGroup = 'tools' | 'work' | 'study' | 'master';
 export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'tools', label: 'Tools' },
@@ -64,6 +64,21 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     id: 'context-free-grammar', label: 'Context-Free Grammar', icon: 'context-free-grammar',
     group: 'tools', homeFolder: 'formal-languages', version: '1.1.2', image: '',
     description: 'Write grammar productions, analyze symbols, and explore derivations and parse trees.',
+  },
+  {
+    id: 'pushdown-automata', label: 'Pushdown Automata', icon: 'pushdown-automata',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.0.0', image: '',
+    description: 'Build deterministic, nondeterministic and two-stack pushdown machines and explore their execution.',
+  },
+  {
+    id: 'turing-machine', label: 'Turing Machine', icon: 'turing-machine',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.0.0', image: '',
+    description: 'Explore deterministic Turing machines with a writable tape, explicit halts and execution traces.',
+  },
+  {
+    id: 'post-machine', label: 'Post Machine', icon: 'post-machine',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.0.0', image: '',
+    description: 'Build FIFO-store instruction machines and step through their execution.',
   },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',

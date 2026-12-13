@@ -8,7 +8,15 @@ export interface Connection {
   label: Point;
 }
 const R = STATE_RADIUS;
-export function connections(states: State[], transitions: Transition[]): Connection[] {
+type Shape = 'circle' | 'oval' | 'diamond' | 'rectangle';
+function radius(shape: Shape, x: number, y: number): number {
+  const length = Math.hypot(x, y) || 1, dx = Math.abs(x / length), dy = Math.abs(y / length);
+  if (shape === 'diamond') return 1 / (dx / 45 + dy / 30);
+  if (shape === 'rectangle') return Math.min(dx ? 43 / dx : Infinity, dy ? 27 / dy : Infinity);
+  if (shape === 'oval') return 1 / Math.hypot(dx / 45, dy / 25);
+  return R;
+}
+export function connections(states: State[], transitions: Transition[], shapeOf: (id: string) => Shape = () => 'circle'): Connection[] {
   const byId = new Map(states.map(state => [state.id, state]));
   const groups = new Map<string, { from: string; to: string; symbols: string[] }>();
   for (const { from, to, symbol } of transitions) {
@@ -51,8 +59,9 @@ export function connections(states: State[], transitions: Transition[]): Connect
     const cx = (a.x + b.x) / 2 + nx * best * 2, cy = (a.y + b.y) / 2 + ny * best * 2;
     const startLength = Math.hypot(cx - a.x, cy - a.y) || 1;
     const endLength = Math.hypot(cx - b.x, cy - b.y) || 1;
-    const start = { x: a.x + R * (cx - a.x) / startLength, y: a.y + R * (cy - a.y) / startLength };
-    const end = { x: b.x + (R + 3) * (cx - b.x) / endLength, y: b.y + (R + 3) * (cy - b.y) / endLength };
+    const ar = radius(shapeOf(a.id), cx - a.x, cy - a.y), br = radius(shapeOf(b.id), cx - b.x, cy - b.y) + 3;
+    const start = { x: a.x + ar * (cx - a.x) / startLength, y: a.y + ar * (cy - a.y) / startLength };
+    const end = { x: b.x + br * (cx - b.x) / endLength, y: b.y + br * (cy - b.y) / endLength };
     const offset = best < 0 ? -10 : 10;
     return [{ ...group, symbols, path: `M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`,
       label: { x: (start.x + 2 * cx + end.x) / 4 + nx * offset,

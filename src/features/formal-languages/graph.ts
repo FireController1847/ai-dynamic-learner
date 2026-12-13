@@ -6,6 +6,7 @@ import { connections } from './geometry.ts';
 export type GraphTool = 'select' | 'state' | 'final' | 'transition';
 export type GraphSelection = { kind: 'state'; id: string } | { kind: 'edge'; from: string; to: string };
 export type GraphContextTarget = GraphSelection | { kind: 'background'; point: Point };
+export interface NodePresentation { shape: 'circle' | 'oval' | 'diamond' | 'rectangle'; label: string; sublabel?: string }
 export interface GraphContextAction { label: string; run: () => void; disabled?: boolean }
 const VIEW_WIDTH = 960, VIEW_HEIGHT = 640;
 type Drag = {
@@ -24,6 +25,8 @@ export const AutomataGraph = defineComponent({
     detailsVisible: { type: Boolean, default: true },
     footerText: { type: String, default: '' },
     footerError: { type: Boolean, default: false },
+    nodePresentation: { type: Function as PropType<(id: string) => NodePresentation>, default: undefined },
+    edgeLabel: { type: Function as PropType<(symbol: string) => string>, default: undefined },
     graphLabel: { type: String, default: 'State graph' },
     tool: { type: String as PropType<GraphTool>, required: true },
     selection: { type: Object as PropType<GraphSelection | null>, default: null },
@@ -119,7 +122,7 @@ export const AutomataGraph = defineComponent({
     const position = ref<{ id: string; point: Point } | null>(null);
     const states = computed(() => props.model.states.map(state =>
       state.id === position.value?.id ? { ...state, ...position.value.point } : state));
-    const edges = computed(() => connections(states.value, props.model.transitions));
+    const edges = computed(() => connections(states.value, props.model.transitions, id => props.nodePresentation?.(id).shape ?? 'circle'));
     const view = computed(() => {
       const w = viewport.value.width * 100 / zoom.value, height = viewport.value.height * 100 / zoom.value;
       return { x: center.value.x - w / 2, y: center.value.y - height / 2, w, height };
@@ -131,9 +134,9 @@ export const AutomataGraph = defineComponent({
       const xs = props.model.states.flatMap(state => [state.x - (props.starts.includes(state.id) ? 80 : 38), state.x + 38]);
       const ys = props.model.states.flatMap(state => [state.y - 38, state.y + 54]);
       for (const edge of edges.value) {
-        const points = edge.path.match(/-?\\d+(?:\\.\\d+)?/g)?.map(Number) ?? [];
+        const points = edge.path.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
         for (let i = 0; i + 1 < points.length; i += 2) { xs.push(points[i]!); ys.push(points[i + 1]!); }
-        const width = edge.symbols.join(', ').length * 9 / 2 + 10;
+        const width = edge.symbols.map(symbol => props.edgeLabel ? props.edgeLabel(symbol) : symbol || 'Λ').join(', ').length * 9 / 2 + 10;
         xs.push(edge.label.x - width, edge.label.x + width); ys.push(edge.label.y - 14, edge.label.y + 14);
       }
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -298,7 +301,7 @@ export const AutomataGraph = defineComponent({
           const active = props.activeEdge?.from === edge.from && props.activeEdge.to === edge.to;
           const tone = active ? 'active' : picked ? 'selected' : 'normal';
           const from = states.value.find(s => s.id === edge.from), to = states.value.find(s => s.id === edge.to);
-          const label = edge.symbols.map(symbol => symbol || 'Λ').join(', ');
+          const label = edge.symbols.map(symbol => props.edgeLabel ? props.edgeLabel(symbol) : symbol || 'Λ').filter(Boolean).join(', ');
           return h('g', { key: edge.from + ':' + edge.to, class: ['fa-edge', 'fa-edge-' + tone],
             'data-edge-from': edge.from, 'data-edge-to': edge.to, tabindex: 0, role: 'button',
             'aria-label': (from?.name ?? '') + ' to ' + (to?.name ?? '') + ' on ' + label,
@@ -312,6 +315,7 @@ export const AutomataGraph = defineComponent({
           ]);
         }),
         ...states.value.map(state => {
+          const presentation = props.nodePresentation?.(state.id);
           const picked = props.selection?.kind === 'state' && props.selection.id === state.id;
           return h('g', { key: state.id, class: ['fa-state', picked && 'fa-state-selected', props.source === state.id && 'fa-state-source',
             props.active === state.id && 'fa-state-active'], transform: `translate(${state.x} ${state.y})`,
@@ -319,15 +323,18 @@ export const AutomataGraph = defineComponent({
             'aria-label': state.name + (props.starts.includes(state.id) ? ', start' : '') + (state.final ? ', final' : ''),
             onKeydown: (event: KeyboardEvent) => keyState(event, state.id),
           }, [
-            props.starts.includes(state.id) ? h('path', { d: 'M -75 0 H -35', class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId('normal') + ')' }) : null,
+            !presentation && props.starts.includes(state.id) ? h('path', { d: 'M -75 0 H -35', class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId('normal') + ')' }) : null,
             props.incomplete.includes(state.id) ? h('circle', { r: STATE_RADIUS + 7, class: 'fa-incomplete-ring' }) : null,
-            h('circle', { r: STATE_RADIUS, class: 'fa-state-circle' }),
+            presentation?.shape === 'diamond' ? h('path', { d: 'M0 -30 L45 0 L0 30 L-45 0 Z', class: 'fa-state-circle' }) :
+              presentation?.shape === 'rectangle' ? h('rect', { x: -43, y: -27, width: 86, height: 54, rx: 3, class: 'fa-state-circle' }) :
+              presentation?.shape === 'oval' ? h('ellipse', { rx: 45, ry: 25, class: 'fa-state-circle' }) :
+              h('circle', { r: STATE_RADIUS, class: 'fa-state-circle' }),
             props.incomplete.includes(state.id) ? h('text', { x: STATE_RADIUS + 12, y: -STATE_RADIUS - 7, class: 'fa-incomplete-marker' }, '!') : null,
-            state.final ? h('circle', { r: STATE_RADIUS - 6, class: 'fa-final-ring' }) : null,
+            !presentation && state.final ? h('circle', { r: STATE_RADIUS - 6, class: 'fa-final-ring' }) : null,
             h('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'fa-state-name' },
-              state.name.length > 7 ? state.name.slice(0, 6) + '…' : state.name),
+              presentation ? presentation.label : state.name.length > 7 ? state.name.slice(0, 6) + '…' : state.name),
             h('text', { x: 0, y: STATE_RADIUS + 22, 'text-anchor': 'middle', class: 'fa-state-markers' },
-              (props.starts.includes(state.id) ? '−' : '') + (state.final ? '+' : '')),
+              presentation ? presentation.sublabel ?? '' : (props.starts.includes(state.id) ? '−' : '') + (state.final ? '+' : '')),
           ]);
         }),
       ]),

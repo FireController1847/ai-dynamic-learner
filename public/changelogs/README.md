@@ -15,6 +15,9 @@ migration is needed. Missing files display a friendly empty state.
 - `finite-automata.md`
 - `transition-graph.md`
 - `context-free-grammar.md`
+- `pushdown-automata.md`
+- `turing-machine.md`
+- `post-machine.md`
 - `notebook.md`
 - `todo-list.md`
 - `solve-it-grid.md`
