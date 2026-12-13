@@ -3,6 +3,7 @@ import { isRecord } from '../../core/validation.ts';
 import { validateGenerationRules } from '../../core/parameterized/template.ts';
 import { resolveAiParameters } from '../knowledge-check/ai-parameterized-format.ts';
 import type { SolverPackage } from '../../core/parameterized/solver-package.ts';
+import { resolveEmbed } from '../tool-embeds/index.ts';
 import { validateTeachingLesson, type TeachingBlock, type TeachingLesson, type TeachingChoice } from './teaching-blocks.ts';
 
 /** AI interchange intentionally uses no persisted IDs; only local index references. */
@@ -127,6 +128,10 @@ function blocks(raw: unknown, solvers: readonly SolverPackage[]): TeachingBlock[
         return { id, kind: 'check', title, question: text(value.question, label + ' question'),
           options, correctId: options[Number(value.correctIndex)].id };
       }
+      case 'embedded-tool':
+        keys(value, ['kind','title','caption','embed'], label);
+        return { id, kind: 'embedded-tool', title, caption: optional(value.caption, label + ' caption'),
+          embed: resolveEmbed(value.embed).document };
       case 'connection':
         keys(value, ['kind','title','body','next'], label);
         return { id, kind: 'connection', title, body: text(value.body, label + ' body'),

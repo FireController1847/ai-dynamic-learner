@@ -20,6 +20,10 @@ Review stores the document in `question.embed` and requires at least one editabl
 
 A table occupies one position in question limits, navigation, retries and Study checks. Quiz and Test award one point per correct field by default. Disabling partial credit makes the whole table worth one point. Results and history use the same totals, with fully correct questions recorded in `correctIds`. Score-only tests omit the answer breakdown. Print layouts warn before excluding interactive questions.
 
+## Guide Teaching Blocks
+
+Select **Embedded Tool** in a map stop's Teaching Blocks editor. Pick a registered tool, configure its document using its own authoring controls, and optionally add instructions. Guide accepts illustrations with zero answer slots as well as editable practice. Each block owns its responses through the existing lesson session. **Check answers** provides optional feedback, not a score or a requirement to finish the lesson. Editing the tool configuration replaces the block's response identity so previous answers cannot be reused for different slots; resetting lesson interactions clears saved answers. Guide AI imports accept the same versioned `embed` document.
+
 ## Periodic Table examples
 
 The following configuration highlights the alkali metals. Students can inspect individual elements while the displayed property stays fixed.

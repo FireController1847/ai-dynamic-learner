@@ -1,6 +1,7 @@
 import { defineComponent, h, ref, type PropType, type VNode } from 'vue';
 import { renderTeachingMath as math, renderTeachingRich as rich } from './teaching-text.ts';
 import { ParameterizedTeachingView } from './parameterized-teaching-view.ts';
+import { GuideEmbeddedTool } from './embedded-teaching-view.ts';
 import { GuideGuidedPractice } from './guided-practice.ts';
 import type { TeachingBlock, TeachingChoice, TeachingLesson, TeachingSide } from './teaching-blocks.ts';
 
@@ -230,6 +231,13 @@ export const TeachingLessonView = defineComponent({
           ];
           break;
         }
+        case 'embedded-tool':
+          name = 'Embedded Tool';
+          body = [caption(block.caption), h(GuideEmbeddedTool, {
+            key: block.id + JSON.stringify(block.embed), block, response: props.responses[block.id] ?? '',
+            onAnswer: (response: string) => answer(block.id, response),
+          })];
+          break;
         case 'connection':
           name = 'Make the connection';
           body = [

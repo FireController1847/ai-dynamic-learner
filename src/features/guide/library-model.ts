@@ -2,6 +2,7 @@ import { createId, isValidId } from '../../core/ids.ts';
 import { createTreeOperations, type TreeMovePosition } from '../../core/tree.ts';
 import { isRecord } from '../../core/validation.ts';
 import { validateTeachingLesson, type TeachingLesson } from './teaching-blocks.ts';
+import { MAX_TOOL_RESPONSE_LENGTH, parseGuideToolResponses } from './embedded-teaching-model.ts';
 
 export type GuideMode = 'list' | 'map';
 export type GuideMapPattern = 'water' | 'contours' | 'constellations' | 'flow' | 'fireflies' | 'circuit' | 'programming' | 'power-lines' | 'fruits' | 'vegetables' | 'plain';
@@ -217,7 +218,7 @@ function mapData(value: unknown, ids: Set<string>): asserts value is MapGuideDat
       for (const [topicId, response] of Object.entries(session.responses)) {
         if (!isValidId(topicId) || !isRecord(response) || Object.keys(response).length > 80 ||
             Object.entries(response).some(([blockId, choice]) =>
-              !isValidId(blockId) || typeof choice !== 'string' || choice.length > 2048))
+              !isValidId(blockId) || typeof choice !== 'string' || choice.length > MAX_TOOL_RESPONSE_LENGTH))
           throw new Error('Saved Guide lesson responses contain invalid choices.');
       }
     }
@@ -245,9 +246,16 @@ function mapData(value: unknown, ids: Set<string>): asserts value is MapGuideDat
         .filter(([id]) => topicIds.has(id))
         .map(([id, entries]) => {
           const topic = validatedTopics.find(topic => topic.id === id);
-          const validBlocks = new Set(topic?.lesson?.blocks.map(block => block.id) ?? []);
+          const validBlocks = new Map(topic?.lesson?.blocks.map(block => [block.id, block]) ?? []);
           return [id, Object.fromEntries(Object.entries(isRecord(entries) ? entries : {})
-            .filter(([blockId]) => validBlocks.has(blockId)))];
+            .filter(([blockId, response]) => {
+              const block = validBlocks.get(blockId);
+              if (!block) return false;
+              if (typeof response !== 'string') throw new Error('Invalid Guide lesson response.');
+              if (block.kind === 'embedded-tool') parseGuideToolResponses(block.embed, response);
+              else if (response.length > 2048) throw new Error('Saved Guide lesson response is too long.');
+              return true;
+            }))];
         })) : undefined;
       value.session = { paused: session.paused, currentId, openedIds, visitedIds, skippedIds, revealed,
         ...(responses ? { responses } : {}) };

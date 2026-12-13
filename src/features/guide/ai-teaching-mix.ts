@@ -4,7 +4,7 @@ export type TeachingWeights = Record<TeachingBlockKind, number>;
 export type TeachingMixMode = 'ai' | 'custom';
 export const DEFAULT_TEACHING_WEIGHTS: TeachingWeights = {
   explanation: 20, example: 14, parameterized: 10, comparison: 8, table: 8,
-  sequence: 8, diagram: 8, exploration: 6, 'guided-practice': 10, check: 5, connection: 3,
+  sequence: 8, diagram: 8, exploration: 6, 'guided-practice': 10, check: 5, connection: 3, 'embedded-tool': 0,
 };
 export const TEACHING_TYPES = TEACHING_BLOCK_KINDS.map(item => item.kind);
 
