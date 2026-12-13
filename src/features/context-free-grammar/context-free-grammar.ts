@@ -1,4 +1,6 @@
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type PropType } from 'vue';
+import { TraceControls } from '../formal-languages/trace-controls.ts';
+import { TraceHistory } from '../formal-languages/trace-display.ts';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { downloadText } from '../../core/file-download.ts';
 import { createId } from '../../core/ids.ts';
@@ -111,37 +113,27 @@ export const ContextFreeGrammar = defineComponent({
       const available = witnesses.value;
       if (!available?.values.length) return null;
       return h('label', { class: 'cfg-field' }, [
-        'Derivation witness',
+        'Derivation',
         h('select', { value: String(selected.value), onChange: (event: Event) => { selected.value = Number(input(event)); step.value = 0; } },
           available.values.map((_, i) => h('option', { value: String(i) }, 'Derivation ' + (i + 1)))),
       ]);
     }
-    function stepControls() {
+    function stepControls(inDialog = false) {
       const current = witness.value;
       if (!current) return null;
-      const max = current.steps.length - 1;
       return h('div', { class: 'cfg-step-controls' }, [
-        h('strong', 'Step ' + step.value + ' / ' + max),
-        h('div', { class: 'cfg-actions' }, [
-          button('Reset', () => { step.value = 0; }, { disabled: step.value === 0 }),
-          button('Previous', () => { step.value--; }, { disabled: step.value === 0 }),
-          button('Next', () => { step.value++; }, { disabled: step.value === max }),
-          button('Finish', () => { step.value = max; }, { disabled: step.value === max }),
-        ]),
-        h('p', { class: 'cfg-current-form' }, form(current.steps[step.value]?.form ?? [])),
-        activeProduction.value ? h('p', { class: 'cfg-muted' }, 'Applied: ' + activeProduction.value.lhs + ' → ' + form(activeProduction.value.rhs)) : null,
+        h('p', { class: 'cfg-current-form', key: step.value }, form(current.steps[step.value]?.form ?? [])),
+        activeProduction.value ? h('p', { class: 'fl-trace-note' }, activeProduction.value.lhs + ' → ' + form(activeProduction.value.rhs)) : null,
+        h(TraceControls, { index: step.value, last: current.steps.length - 1, session: current,
+          suspended: !!pending.value || (!inDialog && !!dialog.value), onSeek: (index:number) => { step.value = index; } }),
       ]);
     }
     function derivationList() {
       const current = witness.value;
       if (!current) return null;
-      return h('ol', { class: 'cfg-derivation', start: 0 }, current.steps.map((entry, i) => h('li', { key: i }, [
-        h('button', { class: ['quiet-button', 'cfg-derivation-row', i === step.value && 'cfg-active'],
-          type: 'button', 'aria-pressed': i === step.value, onClick: () => { step.value = i; } }, [
-          h('span', { class: 'cfg-form' }, (i ? '⇒ ' : '') + form(entry.form)),
-          entry.production ? h('small', entry.production.lhs + ' → ' + form(entry.production.rhs)) : null,
-        ]),
-      ])));
+      return h(TraceHistory, { entries: current.steps.map(entry => ({
+        state: form(entry.form), detail: entry.production ? entry.production.lhs + ' → ' + form(entry.production.rhs) : 'Start',
+      })), index: step.value, onSeek: (index:number) => { step.value = index; } });
     }
     return () => h('div', { class: 'fl-page cfg-page' }, [
       h('div', { class: 'visually-hidden', role: 'status' }, error.value ? '' : message.value),
@@ -161,15 +153,13 @@ export const ContextFreeGrammar = defineComponent({
           ]),
           h('section', { class: 'fl-card cfg-panel' }, [
           h('h3', 'Grammar analysis'),
-          h('p', { class: parsed.value.issues.length ? 'cfg-error' : 'cfg-success', role: 'status' },
-            parsed.value.issues.length ? parsed.value.issues.length + ' issue(s)' : 'Valid grammar'),
-          h('p', { class: 'cfg-muted' }, parsed.value.grammar.productions.length + ' distinct production alternatives'),
+
           h('dl', { class: 'cfg-analysis' }, [
             ['Nullable', analysis.value.nullable], ['Productive', analysis.value.productive], ['Unproductive', analysis.value.unproductive],
             ['Reachable', analysis.value.reachable], ['Unreachable', analysis.value.unreachable],
           ].flatMap(([label, values]) => [h('dt', String(label)), h('dd', symbols(values as string[]))])),
-          !parsed.value.issues.length && !analysis.value.productive.includes('S') ? h('p', { class: 'cfg-muted' }, 'S is unproductive; this grammar generates the empty language.') : null,
-          parsed.value.issues.length ? h('p', { class: 'cfg-muted' }, 'Analysis reflects the valid portions of the draft.') : null,
+          !parsed.value.issues.length && !analysis.value.productive.includes('S') ? h('p', { class: 'cfg-muted' }, 'Empty language (S is unproductive).') : null,
+          parsed.value.issues.length ? h('p', { class: 'cfg-muted' }, 'Analysis of valid productions only.') : null,
           ]),
         ]) : null,
         h('section', { class: 'fl-center cfg-editor', ref: editor }, [
@@ -184,8 +174,8 @@ export const ContextFreeGrammar = defineComponent({
           ]),
           h('div', { class: 'fl-editor-body cfg-panel', tabindex: 0, role: 'region', 'aria-label': 'Grammar editor content' }, [
           h('h3', 'Productions'),
-          h('p', { class: 'cfg-muted' }, props.model.rows.length + ' rows · ' + parsed.value.grammar.productions.length + ' distinct alternatives'),
-          h('p', { class: 'cfg-muted' }, 'Start symbol S. Uppercase letters are nonterminals; other letters and digits are terminals. Separate alternatives with commas or |. Use Λ for the null word.'),
+          h('p', { class: 'cfg-muted' }, parsed.value.grammar.productions.length + ' alternatives'),
+          h('p', { class: 'cfg-muted', title: 'Uppercase letters are nonterminals; other letters and digits are terminals.' }, 'Start: S · Alternatives: , or | · Null: Λ'),
           h('div', { class: 'cfg-production-list' }, props.model.rows.map((row, i) => {
             const issues = parsed.value.issues.filter(issue => issue.rowId === row.id);
             return h('div', { class: ['cfg-production', activeRow.value === row.id && 'cfg-active', selectedRow.value === row.id && 'cfg-selected'],
@@ -221,13 +211,10 @@ export const ContextFreeGrammar = defineComponent({
           ]),
           witness.value ? h('section', { class: 'cfg-tree-section' }, [
             h('h3', 'Parse tree'),
-            h(ParseTree, { tree: witness.value.tree, active: step.value - 1 }),
+            h(ParseTree, { tree: witness.value.tree, active: step.value - 1, progressive: true }),
           ]) : null,
           ]),
-          h('div', { class: 'fl-footer' }, [
-            h('span', { class: error.value ? 'fl-error' : 'fl-muted', role: error.value ? 'alert' : undefined },
-              error.value ? message.value : 'Enter adds another production row.'),
-          ]),
+          error.value ? h('div', { class: 'fl-footer' }, [h('span', { class: 'fl-error', role: 'alert' }, message.value)]) : null,
         ]),
         showTests.value ? h('aside', { class: 'fl-sidebar fl-right', tabindex: 0, 'aria-label': 'Symbols and membership testing' }, [
           h('section', { class: 'fl-card cfg-panel' }, [
@@ -239,18 +226,17 @@ export const ContextFreeGrammar = defineComponent({
           ]),
           h('section', { class: 'fl-card cfg-panel' }, [
           h('h3', 'Test word'),
-          h('label', { class: 'cfg-field' }, ['Input', h('input', { value: props.model.word, maxlength: MAX_WORD * 2,
+          h('input', { value: props.model.word, maxlength: MAX_WORD * 2, 'aria-label':'Test word',
             spellcheck: false, placeholder: 'Λ', onInput: (event: Event) => { setWord(input(event)); },
-            onKeydown: (event: KeyboardEvent) => { if (event.key === 'Enter' && !event.isComposing && !busy.value) test(); } })]),
-          h('p', { class: 'cfg-muted' }, 'Empty input or Λ represents the null word. Maximum 64 symbols.'),
+            onKeydown: (event: KeyboardEvent) => { if (event.key === 'Enter' && !event.isComposing && !busy.value) test(); } }),
+
           button(busy.value ? 'Testing…' : 'Test membership', test, { class: 'card-primary-button', disabled: busy.value }),
-          result.value ? h('p', { role: 'status', class: result.value.status === 'accepted' ? 'cfg-success' : result.value.status === 'rejected' ? 'cfg-error' : 'cfg-muted' },
-            result.value.status === 'accepted' ? 'Accepted' : result.value.status === 'rejected' ? 'Rejected' : 'Unknown — resource limit or error') : null,
+          result.value ? h('p', { role: 'status', class: ['fl-result','fl-result-' + result.value.status] },
+            result.value.status === 'accepted' ? 'Accepted' : result.value.status === 'rejected' ? 'Rejected' : 'Undetermined') : null,
           result.value?.reason ? h('p', { class: 'cfg-muted' }, result.value.reason) : null,
-          result.value ? h('p', { class: 'cfg-muted' }, result.value.items.toLocaleString() + ' chart items') : null,
+
           witnesses.value ? h('p', { class: 'cfg-muted' }, !witnesses.value.values.length ? 'Accepted, but the derivation exceeds display limits.' :
-            witnesses.value.values.length + ' distinct witness(es). ' +
-            (witnesses.value.exhaustive ? 'Search exhausted.' : 'Search bounded; more derivations may exist.')) : null,
+            witnesses.value.values.length + (witnesses.value.values.length === 1 ? ' derivation' : ' derivations') + (witnesses.value.exhaustive ? '' : ' · bounded search')) : null,
           witnessPicker(), stepControls(), derivationList(),
           ]),
         ]) : null,
@@ -267,7 +253,7 @@ export const ContextFreeGrammar = defineComponent({
           ])),
           h('p', 'Unreachable and unproductive symbols are analysis results, not structural errors.')] }) : null,
       dialog.value === 'tree' && witness.value ? h(PopupDialog, { title: 'Parse tree', headingId: 'cfg-tree-title', width: 1000, onClose: () => { dialog.value = null; } },
-        { default: () => [witnessPicker(), stepControls(), h(ParseTree, { tree: witness.value!.tree, active: step.value - 1 })] }) : null,
+        { default: () => [witnessPicker(), stepControls(true), h(ParseTree, { tree: witness.value!.tree, active: step.value - 1, progressive: true })] }) : null,
     ]);
   },
 });

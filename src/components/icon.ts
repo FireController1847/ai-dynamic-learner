@@ -19,6 +19,8 @@ const paths: Record<string, string> = {
   lock: 'M5 10h14v12H5ZM8 10V6a4 4 0 0 1 8 0v4M12 15v3',
   heart: 'M20.5 8.5c0 4-8.5 10.5-8.5 10.5S3.5 12.5 3.5 8.5A4.5 4.5 0 0 1 12 6.4a4.5 4.5 0 0 1 8.5 2.1Z',
   'volume-2': 'M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12',
+  'trace-first': 'M5 5v14M19 5 8 12l11 7Z',
+  'trace-last': 'M19 5v14M5 5l11 7-11 7Z',
   play: 'm8 5 11 7-11 7Z',
   pause: 'M8 5v14M16 5v14',
   'help-circle': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9.1 9a3 3 0 1 1 5.1 2.2c-.9.8-2.2 1.3-2.2 3.1M12 18h.01',

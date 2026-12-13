@@ -1,3 +1,10 @@
+## v1.1.3
+
+<small data-utc="2026-12-13T05:03:00Z">December 13, 2026 UTC</small>
+
+- **Interface:** Streamlined expression tools, example selection, validation, and test-word results.
+- **Motion:** Added subtle transitions for syntax-tree selection, preview words and membership results.
+
 ## v1.1.2
 
 <small data-utc="2026-12-13T02:42:41Z">December 12, 2026 at 7:42 PM MST</small>

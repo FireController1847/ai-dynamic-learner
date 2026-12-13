@@ -1,3 +1,11 @@
+## v1.2.0
+
+<small data-utc="2026-12-13T05:03:00Z">December 13, 2026 UTC</small>
+
+- **Traversal:** Added shared playback, step seeking, input-consumption display and navigable execution history. Rejected words now show a representative furthest-reaching path without implying acceptance.
+- **Graph:** Highlight the exact edge label, visited route, and current state with sequential transition animations.
+- **Interface:** Reduced redundant status text and unified graph controls.
+
 ## v1.1.2
 
 <small data-utc="2026-12-13T02:42:41Z">December 12, 2026 at 7:42 PM MST</small>

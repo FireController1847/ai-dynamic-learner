@@ -47,7 +47,7 @@ export const RegularExpression = defineComponent({
     const language = computed(() => parsed.value.machine ?
       preview(parsed.value.machine, alphabet.value, props.model.previewLength) : null);
     const tests = computed(() => props.model.words.map(word => {
-      if (!parsed.value.machine) return { text: 'Enter a valid expression', tone: '' };
+      if (!parsed.value.machine) return { text: '—', tone: '' };
       const actual = word === 'Λ' || word === 'ʌ' ? '' : word;
       if ([...actual].some(symbol => !alphabet.value.includes(symbol))) return { text: 'Outside alphabet', tone: 'reject' };
       const accepted = accepts(parsed.value.machine, actual);
@@ -139,10 +139,10 @@ export const RegularExpression = defineComponent({
         showTools.value ? h('aside', { class: 'fl-sidebar fl-left', tabindex: 0, 'aria-label': 'Expression tools' }, [
           h('section', { class: 'fl-card re-panel re-palette' }, [
           h('h3', 'Tools'),
-          h('p', { class: 're-muted' }, 'The alphabet is inferred from your expression.'),
+
           h('div', { class: 're-actions' }, alphabet.value.map(symbol => button(symbol, () => insert(symbol), { title: 'Insert ' + symbol }))),
-          !alphabet.value.length ? h('p', { class: 're-muted' }, 'Type letters or digits to begin.') : null,
-          h('h3', 'Operators'),
+
+          h('h4', { title: 'Closure, concatenation, union (in descending precedence). Concatenation is implicit.' }, 'Operators'),
           ...operators.filter(([symbol]) => symbol !== '(' && symbol !== ')').map(([symbol, label]) =>
             button(symbol + '  ' + label, () => insert(symbol!), { title: label, 'aria-label': 'Insert ' + label })),
           button('( ) Group selection', () => insert('', true)),
@@ -152,16 +152,13 @@ export const RegularExpression = defineComponent({
           button('New', () => replace(emptyRegularExpression(), 'New expression')),
           button('Import', () => fileInput.value?.click()),
           button('Export', () => { void exportFile(); }),
-          h('label', { class: 're-field' }, [
-            'Load an example',
-            h('select', { value: '', onChange: (event: Event) => {
+          h('select', { value: '', 'aria-label': 'Load example', onChange: (event: Event) => {
               const target = event.target as HTMLSelectElement;
               const example = examples[Number(target.value)];
               target.value = '';
               if (example) replace({ ...emptyRegularExpression(), source: example.source }, 'Load example');
             } }, [h('option', { value: '', disabled: true }, 'Choose an example…'),
               ...examples.map((example, index) => h('option', { value: String(index) }, example.label))]),
-          ]),
           ]),
         ]) : null,
         h('section', { class: 'fl-center re-editor' }, [
@@ -175,29 +172,28 @@ export const RegularExpression = defineComponent({
             ]),
           ]),
           h('div', { class: 'fl-editor-body', tabindex: 0, role: 'region', 'aria-label': 'Expression editor content' }, [
-          h('label', { class: 're-field', for: 're-source' }, 'Expression'),
+
           h('textarea', { id: 're-source', ref: editor, value: props.model.source, maxlength: MAX_EXPRESSION,
-            rows: 4, spellcheck: false, autocapitalize: 'off', placeholder: '(a+b)*a',
+            rows: 3, spellcheck: false, autocapitalize: 'off', placeholder: '(a+b)*a', 'aria-label': 'Regular expression',
             'aria-describedby': 're-validation', 'aria-invalid': Boolean(parsed.value.error && props.model.source),
             onSelect: rememberSelection, onKeyup: rememberSelection, onPointerup: rememberSelection, onBlur: rememberSelection,
             onInput: (event: Event) => { setSource(input(event)); rememberSelection(); } }),
-          h('p', { class: 're-muted' }, 'Precedence: closure, concatenation, union. Concatenation is implicit.'),
-          h('p', { id: 're-validation', role: 'status', class: props.model.source ? parsed.value.error ? 're-reject' : 're-accept' : 're-muted' },
-            parsed.value.error || 'Valid regular expression'),
-          h('h3', 'Expression structure'),
+
+          h('p', { id: 're-validation', role: 'status', class: parsed.value.error && props.model.source ? 're-reject' : 'visually-hidden' }, props.model.source ? parsed.value.error : ''),
+          h('h3', 'Syntax tree'),
           parsed.value.tree ? h('div', { class: 're-tree', tabindex: 0, 'aria-label': 'Scrollable expression structure' }, [h('ul', [tree(parsed.value.tree)])]) :
-            h('p', { class: 're-muted' }, 'A valid expression will display its structure here.'),
+            h('p', { class: 're-muted' }, 'No syntax tree'),
           selected.value && parsed.value.tree ? h('p', { class: 're-muted' }, 'Selected: ' +
             props.model.source.slice(selected.value.start, selected.value.end)) : null,
           ]),
           h('div', { class: 'fl-footer' }, [
             h('span', { class: fileError.value ? 'fl-error' : 'fl-muted', role: fileError.value ? 'alert' : undefined },
-              fileError.value ? message.value : 'Formal language notation · ' + props.model.source.length + ' / ' + MAX_EXPRESSION + ' characters'),
+              fileError.value ? message.value : props.model.source.length + ' / ' + MAX_EXPRESSION),
           ]),
         ]),
         showDetails.value ? h('aside', { class: 'fl-sidebar fl-right', tabindex: 0, 'aria-label': 'Language and membership' }, [
           h('section', { class: 'fl-card re-panel' }, [
-          h('h3', 'Expression overview'),
+          h('h3', 'Alphabet'),
           h('p', { class: 're-alphabet' }, alphabet.value.length ? 'Σ = { ' + alphabet.value.join(', ') + ' }' : 'Σ = ∅'),
           ]),
           h('section', { class: 'fl-card re-panel' }, [
@@ -205,7 +201,7 @@ export const RegularExpression = defineComponent({
             h('h3', 'Test words'),
             button('Add word', () => { props.model.words.push(''); void nextTick(() => document.getElementById('re-word-' + (props.model.words.length - 1))?.focus()); }, { disabled: props.model.words.length >= MAX_WORDS }),
           ]),
-          h('p', { class: 're-muted' }, 'Leave a word empty or enter Λ to test the null word.'),
+
           ...props.model.words.map((word, index) => h('div', { class: 're-word', key: index }, [
             h('div', { class: 're-word-input' }, [
               h('input', { id: 're-word-' + index, value: word, maxlength: MAX_WORD, spellcheck: false, autocapitalize: 'off',
@@ -214,22 +210,21 @@ export const RegularExpression = defineComponent({
               button('×', () => props.model.words.splice(index, 1), { disabled: props.model.words.length === 1,
                 'aria-label': 'Remove word ' + (index + 1) }),
             ]),
-            h('span', { class: ['re-word-result', tests.value[index]?.tone === 'accept' ? 're-accept' :
-              tests.value[index]?.tone === 'reject' ? 're-reject' : 're-muted'], role: 'status' }, tests.value[index]?.text),
+            h('span', { key: tests.value[index]?.tone, class: ['re-word-result', 'fl-result', tests.value[index]?.tone === 'accept' ? 'fl-result-accepted' : tests.value[index]?.tone === 'reject' ? 'fl-result-rejected' : 'fl-result-unknown'], role: 'status' }, tests.value[index]?.text),
           ])),
           ]),
           h('section', { class: 'fl-card re-panel' }, [
           h('h3', 'Language preview'),
-          h('label', { class: 're-field' }, ['Maximum word length',
+          h('label', { class: 're-field' }, ['Max word length',
             h('select', { value: String(props.model.previewLength), onChange: (event: Event) => { props.model.previewLength = Number(input(event)); } },
               Array.from({ length: MAX_PREVIEW_LENGTH + 1 }, (_, n) => h('option', { value: String(n) }, String(n)))),
           ]),
           language.value ? [
-            h('p', { class: 're-muted' }, language.value.truncated ? 'Preview truncated (bounded exploration).' :
-              language.value.words.length + ' accepted word(s) within this length.'),
+            h('p', { class: 're-muted' }, language.value.truncated ? 'Preview limit reached.' :
+              language.value.words.length + ' words'),
             h('div', { class: 're-preview' }, language.value.words.length ?
-              language.value.words.map(word => h('code', { key: word }, word || 'Λ')) : 'No accepted words in this range.'),
-          ] : h('p', { class: 're-muted' }, 'Enter a valid expression to explore its language.'),
+              language.value.words.map(word => h('code', { key: word }, word || 'Λ')) : '∅'),
+          ] : h('p', { class: 're-muted' }, '—'),
           ]),
         ]) : null,
       ]),
@@ -240,7 +235,7 @@ export const RegularExpression = defineComponent({
       ] }) : null,
       pending.value ? h(PopupDialog, { title: 'Replace current expression?', headingId: 're-replace-title',
         onClose: () => { pending.value = null; } }, { default: () => [
-        h('p', 'This will replace the current expression, test words, and preview settings. Export first to keep a separate copy.'),
+        h('p', 'Replace the expression, test words, and preview settings?'),
         h('div', { class: 're-actions' }, [
           button('Cancel', () => { pending.value = null; }),
           button(pending.value!.label, () => {

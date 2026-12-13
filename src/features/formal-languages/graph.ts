@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, onBeforeUnmount, onActivated, onMounted, onDeactivated, ref, watch, useId, nextTick, type PropType } from 'vue';
-import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point } from './graph-model.ts';
+import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point, type Transition } from './graph-model.ts';
 import { available, snap } from './graph-editing.ts';
 import { connections } from './geometry.ts';
 
@@ -32,7 +32,10 @@ export const AutomataGraph = defineComponent({
     selection: { type: Object as PropType<GraphSelection | null>, default: null },
     source: { type: String as PropType<string | null>, default: null },
     active: { type: String as PropType<string | null>, default: null },
-    activeEdge: { type: Object as PropType<{ from: string; to: string; symbol: string } | null>, default: null },
+    activeEdge: { type: Object as PropType<Transition | null>, default: null },
+    traceIndex: { type: Number, default: 0 },
+    visitedStates: { type: Array as PropType<readonly string[]>, default: () => [] },
+    traversedEdges: { type: Array as PropType<readonly Transition[]>, default: () => [] },
     incomplete: { type: Array as PropType<string[]>, required: true },
     recenter: { type: Number, default: 0 },
     locate: { type: Object as PropType<{ id: string; token: number } | null>, default: null },
@@ -57,6 +60,10 @@ export const AutomataGraph = defineComponent({
     let observer: ResizeObserver | undefined, initialFit = true;
     const center = ref<Point>({ x: WIDTH / 2, y: HEIGHT / 2 });
     const zoom = ref(100);
+    const motionStep = ref(-1);
+    watch(() => props.traceIndex, (current, previous) => { motionStep.value = current === previous + 1 ? current : -1; });
+    const visited = computed(() => new Set(props.visitedStates));
+    const traversed = computed(() => new Set(props.traversedEdges.map(edge => JSON.stringify([edge.from,edge.to]))));
     const expanded = ref(false);
     const section = ref<HTMLElement | null>(null);
     const menuElement = ref<HTMLElement | null>(null);
@@ -289,9 +296,9 @@ export const AutomataGraph = defineComponent({
           h('pattern', { id: gridId, width: GRID, height: GRID, patternUnits: 'userSpaceOnUse' }, [
             h('circle', { cx: GRID / 2, cy: GRID / 2, r: 1.4, fill: 'var(--control-border)' }),
           ]),
-          ...['normal', 'selected', 'active'].map(kind => h('marker', { id: arrowId(kind),
+          ...['normal', 'selected', 'active', 'visited'].map(kind => h('marker', { id: arrowId(kind),
             viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, [
-            h('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill: kind === 'normal' ? 'var(--text-secondary)' : 'var(--brand)' }),
+            h('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill: kind === 'normal' ? 'var(--text-secondary)' : 'var(--brand)', opacity: kind === 'visited' ? .6 : 1 }),
           ])),
         ]),
         h('rect', { x: 0, y: 0, width: WIDTH, height: HEIGHT, fill: 'var(--surface-subtle)', stroke: 'var(--border-color)' }),
@@ -299,7 +306,7 @@ export const AutomataGraph = defineComponent({
         ...edges.value.map(edge => {
           const picked = props.selection?.kind === 'edge' && props.selection.from === edge.from && props.selection.to === edge.to;
           const active = props.activeEdge?.from === edge.from && props.activeEdge.to === edge.to;
-          const tone = active ? 'active' : picked ? 'selected' : 'normal';
+          const tone = active ? 'active' : picked ? 'selected' : traversed.value.has(JSON.stringify([edge.from,edge.to])) ? 'visited' : 'normal';
           const from = states.value.find(s => s.id === edge.from), to = states.value.find(s => s.id === edge.to);
           const label = edge.symbols.map(symbol => props.edgeLabel ? props.edgeLabel(symbol) : symbol || 'Λ').filter(Boolean).join(', ');
           return h('g', { key: edge.from + ':' + edge.to, class: ['fa-edge', 'fa-edge-' + tone],
@@ -311,16 +318,21 @@ export const AutomataGraph = defineComponent({
           }, [
             h('path', { d: edge.path, class: 'fa-edge-hit' }),
             h('path', { d: edge.path, class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId(tone) + ')' }),
-            h('text', { x: edge.label.x, y: edge.label.y, class: 'fa-edge-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, label),
+            active && motionStep.value === props.traceIndex ? h('path', { key: 'sweep-'+props.traceIndex, d: edge.path, pathLength: 1, class: 'fa-trace-sweep', 'aria-hidden': 'true' }) : null,
+            h('text', { x: edge.label.x, y: edge.label.y, class: 'fa-edge-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' },
+              edge.symbols.filter(symbol=>!props.edgeLabel||props.edgeLabel(symbol)).flatMap((symbol,index)=>[
+                index ? h('tspan',{class:'fa-edge-separator'},', ') : null,
+                h('tspan',{class:active&&props.activeEdge?.symbol===symbol?'fa-label-active':undefined},props.edgeLabel?props.edgeLabel(symbol):symbol||'Λ'),
+              ])),
           ]);
         }),
         ...states.value.map(state => {
           const presentation = props.nodePresentation?.(state.id);
           const picked = props.selection?.kind === 'state' && props.selection.id === state.id;
           return h('g', { key: state.id, class: ['fa-state', picked && 'fa-state-selected', props.source === state.id && 'fa-state-source',
-            props.active === state.id && 'fa-state-active'], transform: `translate(${state.x} ${state.y})`,
+            props.active === state.id && 'fa-state-active', visited.value.has(state.id) && 'fa-state-visited'], transform: `translate(${state.x} ${state.y})`,
             'data-state': state.id, tabindex: 0, role: 'button',
-            'aria-label': state.name + (props.starts.includes(state.id) ? ', start' : '') + (state.final ? ', final' : ''),
+            'aria-label': (presentation?.label ?? state.name) + (props.starts.includes(state.id) ? ', start' : '') + (state.final ? ', final' : ''),
             onKeydown: (event: KeyboardEvent) => keyState(event, state.id),
           }, [
             !presentation && props.starts.includes(state.id) ? h('path', { d: 'M -75 0 H -35', class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId('normal') + ')' }) : null,
@@ -331,6 +343,7 @@ export const AutomataGraph = defineComponent({
               h('circle', { r: STATE_RADIUS, class: 'fa-state-circle' }),
             props.incomplete.includes(state.id) ? h('text', { x: STATE_RADIUS + 12, y: -STATE_RADIUS - 7, class: 'fa-incomplete-marker' }, '!') : null,
             !presentation && state.final ? h('circle', { r: STATE_RADIUS - 6, class: 'fa-final-ring' }) : null,
+            props.active === state.id && motionStep.value === props.traceIndex ? h('circle', { key: 'arrival-'+props.traceIndex, r: presentation ? 49 : STATE_RADIUS+6, class: 'fa-trace-arrival', 'aria-hidden': 'true' }) : null,
             h('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'fa-state-name' },
               presentation ? presentation.label : state.name.length > 7 ? state.name.slice(0, 6) + '…' : state.name),
             h('text', { x: 0, y: STATE_RADIUS + 22, 'text-anchor': 'middle', class: 'fa-state-markers' },

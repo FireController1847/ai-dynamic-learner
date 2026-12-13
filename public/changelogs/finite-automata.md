@@ -1,3 +1,11 @@
+## v1.2.0
+
+<small data-utc="2026-12-13T05:03:00Z">December 13, 2026 UTC</small>
+
+- **Traversal:** Added shared playback, step seeking, input-consumption display and a navigable execution history.
+- **Graph:** Distinguish visited states and edges from the current transition, animate sequential traversal and highlight the exact transition label.
+- **Interface:** Removed repeated validation messages and shortened contextual guidance.
+
 ## v1.1.2
 
 <small data-utc="2026-12-13T02:42:41Z">December 12, 2026 at 7:42 PM MST</small>

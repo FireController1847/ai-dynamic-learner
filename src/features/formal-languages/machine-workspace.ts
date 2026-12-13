@@ -1,4 +1,6 @@
 import { computed, defineComponent, h, ref, shallowRef, watch, onActivated, onDeactivated, onBeforeUnmount, type PropType } from 'vue';
+import { TraceControls } from './trace-controls.ts';
+import { TraceHistory, InputProgress } from './trace-display.ts';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { downloadText } from '../../core/file-download.ts';
 import { AutomataGraph, type GraphTool, type GraphSelection, type GraphContextTarget, type GraphContextAction, type NodePresentation } from './graph.ts';
@@ -59,6 +61,7 @@ export const MachineWorkspace = defineComponent({
     });
     const steps = computed(() => mode.value === 'manual' ? manual.value : result.value?.steps ?? []);
     const current = computed(() => steps.value[step.value]);
+    const traceEntries = computed(() => steps.value.map((config,i)=>({ state: name(config.state), action: config.edge ? displayRule(props.kind,config.edge.symbol) || '→' : 'Start', detail: i === 0 ? undefined : isPda(props.kind) ? config.offset + ' consumed' : props.kind === 'tm' ? 'Cell '+config.offset : config.tape.length+' in store' })));
     const possible = computed(() => mode.value === 'manual' && manualOutcome.value === 'running' && current.value ? choices(props.model, props.kind, current.value) : []);
     const nondeterministic = computed(() => props.kind === 'pda' || props.kind === '2pda');
     const status = computed(() => mode.value === 'manual' ? manualOutcome.value : result.value?.status);
@@ -105,7 +108,7 @@ export const MachineWorkspace = defineComponent({
     function updateManual() {
       const config = current.value; if (!config) return;
       const outcome = halt(props.model,props.kind,config);
-      manualOutcome.value = outcome; manualReason.value = outcome === 'accepted' ? 'Reached ACCEPT.' : outcome === 'rejected' ? 'This path rejected; automatic search tests membership.' : '';
+      manualOutcome.value = outcome; manualReason.value = outcome === 'accepted' ? '' : outcome === 'rejected' ? 'This path only; use automatic search to test membership.' : '';
       if (outcome === 'running' && !choices(props.model,props.kind,config).length) { manualOutcome.value = noExit(props.kind); manualReason.value = 'No matching exit on this path.'; }
     }
     function advance(choice:Choice) {
@@ -171,7 +174,7 @@ export const MachineWorkspace = defineComponent({
       const branch = source.value ? byId(source.value)?.operation : undefined;
       const fields = props.kind === 'tm' ? [field('Read',symbol.value,v=>{symbol.value=v;}),field('Write',write.value,v=>{write.value=v;}),moveField(direction.value,v=>{direction.value=v;}),h('div',{class:'fa-actions'},[button('Read Δ',()=>{symbol.value=BLANK;}),button('Write Δ',()=>{write.value=BLANK;})])] :
         !branch || branch === 'READ' || branch === 'POP' ? [field('Symbol (Δ = blank)',symbol.value,v=>{symbol.value=v;}),button('Δ Blank',()=>{symbol.value=BLANK;})] : [h('p',{class:'fa-muted'},'Unconditional exit')];
-      return card('Transition options',[...fields,h('p',{class:'fa-muted'},source.value ? 'From '+name(source.value)+': select destination.' : 'Select source instruction.'),button('Cancel',()=>{source.value=null;},{disabled:!source.value})]);
+      return card('Transition options',[...fields,button('Cancel',()=>{chooseTool('select');})]);
     }
     function changeRule(edge:Transition,rule:string,event?:Event) {
       try { setEdge(props.model,props.kind,{...edge,symbol:rule},edge); announce(''); }
@@ -205,31 +208,32 @@ export const MachineWorkspace = defineComponent({
     function memoryDisplay(config:Configuration) {
       const pda = isPda(props.kind);
       return [
-        h(TapeStrip,{label:pda?'Input tape':props.kind==='tm'?'Tape':'STORE (front at left)',cells:config.tape,active:pda||props.kind==='tm'?config.offset:0,blank:true,indexed:props.kind==='tm'}),
+        pda?h(InputProgress,{symbols:config.tape,consumed:config.offset,previous:steps.value[step.value-1]?.offset??0,endSymbol:BLANK}):h(TapeStrip,{label:props.kind==='tm'?'Tape':'Store · front',cells:config.tape,active:props.kind==='tm'?config.offset:0,blank:true,indexed:props.kind==='tm'}),
         ...(pda?[h(TapeStrip,{label:'Stack 1 (top first)',cells:config.stack1,active:0,blank:true}),...(props.kind==='2pda'?[h(TapeStrip,{label:'Stack 2 (top first)',cells:config.stack2,active:0,blank:true})]:[])]:[]),
       ];
     }
     function tests() {
+      const manualMode=mode.value==='manual';
+      const outcome=status.value;
+      const config=current.value;
+      const next=possible.value;
+      const label=issues.value.length?'Check graph':busy.value?'Testing…':outcome===undefined?'Ready':
+        manualMode&&outcome==='rejected'?'Path rejected':statusLabel[outcome];
+      const note=reason.value;
       return card('Test word',[
-        field('Input',props.model.word,v=>{props.model.word=[...v].slice(0,MAX_INPUT).join('');},{maxlength:MAX_INPUT*2,placeholder:'Λ',onKeydown:(e:KeyboardEvent)=>{if(e.key==='Enter')test();}}),
-        h('p',{class:'fa-muted'},'Empty field or Λ = null word. Δ = blank.'),
-        ...(nondeterministic.value?[h('label',{class:'fa-field'},['Execution mode',h('select',{value:mode.value,onChange:(e:Event)=>{mode.value=input(e)==='manual'?'manual':'automatic';resetTrace();}},[h('option',{value:'automatic'},'Automatic search'),h('option',{value:'manual'},'Manual choices')])])]:[]),
-        button(busy.value?'Testing…':'Test',()=>test(),{disabled:busy.value,class:'card-primary-button'}),
-        ...(status.value?[h('p',{class:status.value==='accepted'?'fa-success':status.value==='running'?'fa-muted':status.value==='unknown'?'fa-muted':'fa-error',role:'status'},statusLabel[status.value]),h('p',{class:'fa-muted'},reason.value)]:[]),
-        ...(current.value?[
-          h('p','Step '+step.value+(mode.value==='automatic'?' / '+(steps.value.length-1):'')+' · '+name(current.value.state)),
-          h('p',{class:'fa-muted'},current.value.edge?name(current.value.edge.from)+' → '+name(current.value.state)+' · '+(displayRule(props.kind,current.value.edge.symbol)||'unconditional'):'Initial configuration'),
-          ...memoryDisplay(current.value),
-          h('div',{class:'fa-actions'},[
-            button('Reset',()=>{if(mode.value==='manual')test();else go(0);},{disabled:step.value===0&&mode.value!=='manual'}),
-            button('Previous',()=>go(step.value-1),{disabled:step.value===0}),
-            button('Next',()=>{if(mode.value==='manual'){if(possible.value.length===1)advance(possible.value[0]!);}else go(step.value+1);},{disabled:mode.value==='manual'?possible.value.length!==1:step.value>=steps.value.length-1}),
-            ...(mode.value==='automatic'?[button('Finish',()=>go(steps.value.length-1),{disabled:step.value>=steps.value.length-1})]:[]),
-          ]),
-          ...(mode.value==='manual'&&possible.value.length>1?[h('p','Choose a matching exit:'),...possible.value.map((choice,i)=>button((i+1)+'. '+name(choice.edge.to)+' · '+(displayRule(props.kind,choice.edge.symbol)||'unconditional'),()=>advance(choice)))]:[]),
+        h('input',{value:props.model.word,maxlength:MAX_INPUT*2,spellcheck:false,placeholder:'Λ','aria-label':'Test word',onInput:(e:Event)=>{props.model.word=[...input(e)].slice(0,MAX_INPUT).join('');}}),
+        ...(nondeterministic.value?[h('select',{value:mode.value,'aria-label':'Execution mode',onChange:(e:Event)=>{mode.value=input(e)==='manual'?'manual':'automatic';}},[h('option',{value:'automatic'},'Automatic search'),h('option',{value:'manual'},'Manual choices')])]:[]),
+        h('p',{class:['fl-result','fl-result-'+(outcome??'unknown')],role:'status'},label),
+        ...(note&&!(outcome==='accepted'&&!manualMode)&&note!=='Reached REJECT or input remains.'?[h('p',{class:'fl-trace-note'},note)]:[]),
+        ...(config?[
+          h('p',{class:'fl-trace-current'},config.edge?name(config.edge.from)+' → '+name(config.state)+(config.edge.symbol?' · '+displayRule(props.kind,config.edge.symbol):''):'Start · '+name(config.state)),
+          ...memoryDisplay(config),
+          h(TraceControls,{index:step.value,last:steps.value.length-1,session:steps.value,manual:manualMode,canAdvance:next.length===1,restartable:manualMode,
+            suspended:!!dialog.value||!!pending.value,onSeek:go,onAdvance:()=>{if(next.length===1)advance(next[0]!);},onRestart:()=>test()}),
+          ...(manualMode&&next.length>1?[h('div',{class:'fl-branch-options'},[h('strong','Choose an exit'),...next.map((choice,i)=>button(name(choice.edge.to)+(choice.edge.symbol?' · '+displayRule(props.kind,choice.edge.symbol):'')+' ('+(i+1)+')',()=>advance(choice)))])]:[]),
+          h(TraceHistory,{entries:traceEntries.value,index:step.value,onSeek:go}),
           button('Trace table',()=>{tracePage.value=Math.floor(step.value/50);dialog.value='trace';}),
         ]:[]),
-        ...(mode.value==='manual'?[h('p',{class:'fa-muted'},'A rejected path does not prove nonmembership. Previous discards the abandoned branch.')]:[]),
       ]);
     }
     function overview() {
@@ -239,7 +243,7 @@ export const MachineWorkspace = defineComponent({
         h('p',{class:'fa-muted'},props.kind==='tm'?'Tape alphabet':props.kind==='pm'?'Store alphabet':'Stack alphabet'),
         h('p',{class:'fa-mono'},'{'+[...alphabet.value.memory,BLANK].join(', ')+'}'),
         ...(!isPda(props.kind)?alphabet.value.inferred.map(symbol=>h('label',{class:'fa-check'},[h('input',{type:'checkbox',checked:props.model.excluded.includes(symbol),onChange:(e:Event)=>{props.model.excluded=(e.target as HTMLInputElement).checked?[...props.model.excluded,symbol]:props.model.excluded.filter(v=>v!==symbol);}}),symbol+' — '+(props.kind==='tm'?'tape':'store')+' only'])):[]),
-        h('p',{class:issues.value.length?'fa-error':'fa-success'},issues.value.length?issues.value.length+' issue(s) · see Check graph':'All structural checks pass'),
+
       ]);
     }
     function table(headers:string[],rows:string[][]) {return h('div',{class:'fa-table-scroll'},[h('table',{class:'fa-table'},[h('thead',[h('tr',headers.map(v=>h('th',{scope:'col'},v)))]),h('tbody',rows.map(row=>h('tr',row.map(v=>h('td',v)))) )])]);}
@@ -265,10 +269,10 @@ export const MachineWorkspace = defineComponent({
           card('Workspace',[button('New',()=>request('New',()=>replaceDraft(emptyMachine()))),button('Import',()=>file.value?.click()),button('Export',()=>{void save();}),h('select',{value:'','aria-label':'Load example',onChange:(e:Event)=>{const i=Number(input(e));(e.target as HTMLSelectElement).value='';const example=machineExamples(props.kind)[i];if(example)request('Load example',()=>replaceDraft(example.build()));}},[h('option',{value:'',disabled:true},'Choose an example…'),...machineExamples(props.kind).map((ex,i)=>h('option',{value:String(i)},ex.label))])]),
           ...(tool.value==='transition'?[transitionOptions()]:[]),
         ]):null,
-        h('section',{class:'fl-center fa-center'},[h(AutomataGraph,{model:props.model,starts:starts.value,graphLabel:props.appLabel,tool:tool.value,selection:selection.value,source:source.value,active:current.value?.state??null,activeEdge:current.value?.edge??null,incomplete:issues.value.flatMap(issue=>issue.id?[issue.id]:[]),issueCount:issues.value.length,recenter:recenter.value,locate:locate.value,nodePresentation:presentation,edgeLabel:(label:string)=>displayRule(props.kind,label),contextActions,toolsVisible:showTools.value,detailsVisible:showDetails.value,footerText:error.value?message.value:tool.value==='transition'?(source.value?'Select destination.':'Select source.'):'Right-click for actions · drag background to pan',footerError:error.value,onToggleTools:()=>{showTools.value=!showTools.value;},onToggleDetails:()=>{showDetails.value=!showDetails.value;},onProperties:openProperties,onCheck:()=>{dialog.value='check';},onTable:()=>{dialog.value='table';},onState,onEdge,onBackground:(point:Point)=>{if(tool.value==='state')attempt(()=>add(point,operation.value));else{selection.value=null;source.value=null;}},onMove:(id:string,point:Point)=>{moveState(props.model,id,point);}})]),
+        h('section',{class:'fl-center fa-center'},[h(AutomataGraph,{model:props.model,starts:starts.value,graphLabel:props.appLabel,tool:tool.value,selection:selection.value,source:source.value,active:current.value?.state??null,activeEdge:current.value?.edge??null,traceIndex:step.value,visitedStates:steps.value.slice(0,step.value+1).map(c=>c.state),traversedEdges:steps.value.slice(0,step.value+1).flatMap(c=>c.edge?[c.edge]:[]),incomplete:issues.value.flatMap(issue=>issue.id?[issue.id]:[]),issueCount:issues.value.length,recenter:recenter.value,locate:locate.value,nodePresentation:presentation,edgeLabel:(label:string)=>displayRule(props.kind,label),contextActions,toolsVisible:showTools.value,detailsVisible:showDetails.value,footerText:error.value?message.value:tool.value==='transition'?(source.value?'Select destination':'Select source'):tool.value==='state'?'Select a position':'',footerError:error.value,onToggleTools:()=>{showTools.value=!showTools.value;},onToggleDetails:()=>{showDetails.value=!showDetails.value;},onProperties:openProperties,onCheck:()=>{dialog.value='check';},onTable:()=>{dialog.value='table';},onState,onEdge,onBackground:(point:Point)=>{if(tool.value==='state')attempt(()=>add(point,operation.value));else{selection.value=null;source.value=null;}},onMove:(id:string,point:Point)=>{moveState(props.model,id,point);}})]),
         showDetails.value?h('aside',{class:'fl-sidebar fl-right',tabindex:0,'aria-label':'Machine details'},[overview(),tests(),...(selection.value&&dialog.value!=='properties'?[card('Properties',properties())]:[])]):null,
       ]),
-      pending.value?h(PopupDialog,{title:'Replace workspace?',headingId:'machine-replace',onClose:()=>{pending.value=null;}},{default:()=>[h('p','This replaces '+(pending.value?.label==='Import'?'the saved machine workspace':'the current machine draft')+'. Export first to retain a copy.'),h('div',{class:'fa-actions'},[button('Cancel',()=>{pending.value=null;}),button(pending.value?.label??'Replace',()=>{const action=pending.value;pending.value=null;if(action)attempt(()=>{action.apply();recenter.value++;resetTrace();selection.value=null;source.value=null;});},{class:'card-primary-button'})])]}):null,
+      pending.value?h(PopupDialog,{title:'Replace workspace?',headingId:'machine-replace',onClose:()=>{pending.value=null;}},{default:()=>[h('p','Replace '+(pending.value?.label==='Import'?'the saved machine workspace':'the current machine draft')+'?'),h('div',{class:'fa-actions'},[button('Cancel',()=>{pending.value=null;}),button(pending.value?.label??'Replace',()=>{const action=pending.value;pending.value=null;if(action)attempt(()=>{action.apply();recenter.value++;resetTrace();selection.value=null;source.value=null;});},{class:'card-primary-button'})])]}):null,
       renderDialog(),
     ]);
   },

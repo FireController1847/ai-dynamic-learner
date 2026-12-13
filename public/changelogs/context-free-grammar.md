@@ -1,3 +1,11 @@
+## v1.2.0
+
+<small data-utc="2026-12-13T05:03:00Z">December 13, 2026 UTC</small>
+
+- **Derivations:** Added playback, step seeking, selectable history, and progressive parse-tree expansion synchronized with applied productions.
+- **Interface:** Simplified grammar analysis, notation guidance, and membership results.
+- **Motion:** Animate newly expanded branches, production rows and current sentential forms.
+
 ## v1.1.2
 
 <small data-utc="2026-12-13T02:42:41Z">December 12, 2026 at 7:42 PM MST</small>

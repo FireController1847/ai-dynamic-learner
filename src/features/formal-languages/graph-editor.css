@@ -61,3 +61,19 @@
 .fa-incomplete-marker { fill: var(--danger); font: 700 18px ui-monospace, monospace; pointer-events: none; }
 .fa-properties-dialog { display: grid; gap: 8px; }
 .fa-properties-dialog input:not([type=checkbox]):not([type=radio]), .fa-properties-dialog select { min-width: 0; width: 100%; }
+
+/* Keep the traversed route distinct from the current edge and editing selection. */
+.fa-edge-visited .fa-edge-line { stroke:var(--brand); opacity:.55; }
+.fa-edge-active .fa-edge-label { fill:var(--text-secondary); font-weight:400; }
+.fa-edge-active .fa-label-active { fill:var(--brand-text); font-weight:700; }
+.fa-state-visited:not(.fa-state-active):not(.fa-state-selected):not(.fa-state-source) .fa-state-circle { stroke:var(--brand); stroke-width:3; }
+.fa-state-active .fa-state-circle { stroke-dasharray:none; stroke-width:4; }
+.fa-trace-sweep,.fa-trace-arrival { pointer-events:none; fill:none; stroke:var(--brand); }
+.fa-trace-sweep { stroke-width:6; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:fl-edge-sweep 430ms ease-out forwards; }
+.fa-trace-arrival { stroke-width:2; opacity:0; animation:fl-arrival 480ms 180ms ease-out both; }
+.fa-state-circle,.fa-edge-line,.fa-edge-label,.fa-final-ring { transition:fill 140ms ease,stroke 140ms ease,stroke-width 140ms ease,opacity 140ms ease; }
+.fa-context-menu { animation:fl-appear 120ms ease-out both; }
+.fa-graph-expanded { animation:fl-appear 150ms ease-out both; }
+@keyframes fl-edge-sweep { 0% { stroke-dashoffset:1; opacity:1; } 75% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
+@keyframes fl-arrival { from { opacity:.9; stroke-width:4; } to { opacity:0; stroke-width:1; } }
+@media (prefers-reduced-motion:reduce) { .fa-trace-sweep,.fa-trace-arrival { display:none; } }

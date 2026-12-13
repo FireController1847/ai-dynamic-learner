@@ -1,4 +1,6 @@
 import { computed, defineComponent, h, onDeactivated, ref, watch, type PropType } from 'vue';
+import { TraceControls } from '../formal-languages/trace-controls.ts';
+import { TraceHistory, InputProgress } from '../formal-languages/trace-display.ts';
 import { PopupDialog } from '../../components/popup-dialog.ts';
 import { downloadText } from '../../core/file-download.ts';
 import { AutomataGraph, type GraphSelection, type GraphTool, type GraphContextTarget, type GraphContextAction } from '../formal-languages/graph.ts';
@@ -11,11 +13,11 @@ import '../formal-languages/workspace.css';
 import '../formal-languages/graph-editor.css';
 
 const input = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
-const tools: { id: GraphTool; label: string; help: string }[] = [
-  { id: 'select', label: 'Select / move', help: 'Select a state or connection. Drag states to move them; drag the background to pan.' },
-  { id: 'state', label: 'Add state', help: 'Click an empty grid position to place a state.' },
-  { id: 'final', label: 'Add final state', help: 'Click an empty grid position to place an accepting state.' },
-  { id: 'transition', label: 'Add transition', help: 'Enter a symbol, then select its source and destination states.' },
+const tools: { id: GraphTool; label: string }[] = [
+  { id: 'select', label: 'Select / move' },
+  { id: 'state', label: 'Add state' },
+  { id: 'final', label: 'Add final state' },
+  { id: 'transition', label: 'Add transition' },
 ];
 
 export const FiniteAutomata = defineComponent({
@@ -69,7 +71,7 @@ export const FiniteAutomata = defineComponent({
     function attempt(action: () => void) {
       try { action(); } catch (err) { announce(err instanceof Error ? err.message : 'Unable to edit the graph.', true); }
     }
-    function chooseTool(value: GraphTool) { tool.value = value; source.value = null; }
+    function chooseTool(value: GraphTool) { tool.value = value; source.value = null; announce(''); }
     function selectState(id: string) {
       selection.value = { kind: 'state', id };
       destination.value = '';
@@ -250,16 +252,15 @@ export const FiniteAutomata = defineComponent({
             h('input', { value: symbol.value, maxlength: 2, spellcheck: false,
               onInput: (event: Event) => { symbol.value = input(event); source.value = null; } }),
           ]) : null,
-            h('p', { class: 'fa-muted' }, source.value ? 'From ' + name(source.value) + ': select destination.' : 'Select source state.'),
-            button('Cancel', () => { source.value = null; }, { disabled: source.value === null }),
+            button('Cancel', () => { source.value = null; tool.value = 'select'; }, { disabled: false }),
           ]) : null,
         ]) : null,
         h('section', { class: 'fl-center fa-center' }, [
           h(AutomataGraph, { model: props.model, starts: props.model.start === null ? [] : [props.model.start], graphLabel: 'Finite automaton graph', tool: tool.value, selection: selection.value, source: source.value, active: active.value,
-            activeEdge: activeEdge.value, incomplete: incomplete.value, recenter: recenter.value, locate: locate.value,
+            activeEdge: activeEdge.value, traceIndex:step.value, visitedStates:trace.value.states.slice(0,step.value+1), traversedEdges:trace.value.states.slice(1,step.value+1).map((to,i)=>({from:trace.value.states[i]!,to,symbol:trace.value.symbols[i]!})), incomplete: incomplete.value, recenter: recenter.value, locate: locate.value,
             contextActions, issueCount: issues.value.length, toolsVisible: showTools.value, detailsVisible: showTests.value,
             onToggleTools: () => { showTools.value = !showTools.value; }, onToggleDetails: () => { showTests.value = !showTests.value; },
-            footerText: error.value ? message.value : tool.value === 'transition' ? (source.value ? 'Select destination state.' : 'Select source state.') : 'Right-click for actions · drag background to pan', footerError: error.value,
+            footerText: error.value ? message.value : tool.value === 'transition' ? (source.value ? 'Select destination' : 'Select source') : tool.value === 'state' || tool.value === 'final' ? 'Select a position' : '', footerError: error.value,
             onProperties: openProperties, onCheck: () => { dialog.value = 'check'; }, onTable: () => { dialog.value = 'table'; },
             onBackground: background, onState: selectState, onEdge: selectEdge, onMove: (id: string, point: Point) => { moveState(props.model, id, point); } }),
         ]),
@@ -267,31 +268,20 @@ export const FiniteAutomata = defineComponent({
           h('section', { class: 'fl-card fa-panel' }, [
           h('h3', 'Graph overview'),
           h('p', { class: 'fa-mono' }, alphabet.value.length ? 'Σ = { ' + alphabet.value.join(', ') + ' }' : 'Σ = ∅'),
-          h('h3', 'Validation'),
-          h('p', { class: issues.value.length ? 'fa-error' : 'fa-success', role: 'status' },
-            issues.value.length ? issues.value.length + ' issue(s)' : 'Complete deterministic automaton'),
-          issues.value.length ? h('p', { class: 'fa-muted' }, issues.value[0]) : null,
           missing.value.length ? button('Complete with sink', fillSink, { disabled: props.model.states.length >= MAX_STATES }) : null,
           ]),
           h('section', { class: 'fl-card fa-panel' }, [
           h('h3', 'Test word'),
-          h('label', { class: 'fa-field' }, ['Input', h('input', { value: props.model.word, maxlength: MAX_WORD, spellcheck: false,
-            placeholder: 'Λ', onInput: (event: Event) => { props.model.word = input(event); } })]),
-          h('p', { class: 'fa-muted' }, 'Empty input or Λ represents the null word.'),
-          h('p', { class: trace.value.error ? 'fa-muted' : trace.value.accepted ? 'fa-success' : 'fa-error', role: 'status' },
+          h('input', { value: props.model.word, maxlength: MAX_WORD, spellcheck: false, 'aria-label':'Test word',
+            placeholder: 'Λ', onInput: (event: Event) => { props.model.word = input(event); } }),
+          h('p', { class: ['fl-result',trace.value.error?'fl-result-unknown':trace.value.accepted?'fl-result-accepted':'fl-result-rejected'], role: 'status' },
             trace.value.error ?? (trace.value.accepted ? 'Accepted' : 'Rejected')),
-          !trace.value.error ? h('div', { class: 'fa-trace' }, [
-            h('strong', 'Step ' + step.value + ' / ' + trace.value.symbols.length),
-            h('p', 'Current state: ' + (active.value ? name(active.value) : '—')),
-            h('div', { class: 'fa-actions' }, [
-              button('Reset', () => { step.value = 0; }),
-              button('Previous', () => { step.value--; }, { disabled: step.value === 0 }),
-              button('Next', () => { step.value++; }, { disabled: step.value >= trace.value.symbols.length }),
-              button('Finish', () => { step.value = trace.value.symbols.length; }, { disabled: step.value >= trace.value.symbols.length }),
-            ]),
-            h('div', { class: 'fa-trace-list' }, trace.value.states.map((id, i) => h('button', { type: 'button',
-              class: ['quiet-button', step.value === i && 'fa-tool-active'], 'aria-pressed': step.value === i, key: i,
-              onClick: () => { step.value = i; } }, i ? trace.value.symbols[i - 1] + ' → ' + name(id) : name(id)))),
+          trace.value.states.length ? h('div', { class: 'fa-trace' }, [
+
+            h(InputProgress,{symbols:trace.value.symbols,consumed:step.value,previous:Math.max(0,step.value-1)}),
+            h('p',{class:'fl-trace-current'},step.value > 0 ? name(trace.value.states[step.value-1]!) + ' → ' + name(trace.value.states[step.value]!) + ' · ' + trace.value.symbols[step.value-1] : 'Start · ' + name(trace.value.states[0]!)),
+            h(TraceControls,{index:step.value,last:trace.value.states.length-1,session:trace.value,suspended:!!dialog.value||!!pending.value,onSeek:(index:number)=>{step.value=index;}}),
+            h(TraceHistory,{entries:trace.value.states.map((id,i)=>({state:name(id),action:i?trace.value.symbols[i-1]:'Start'})),index:step.value,onSeek:(index:number)=>{step.value=index;}}),
           ]) : null,
           ]),
           dialog.value !== 'properties' && (selectedState.value || selectedEdges.value.length) ? h('section', { class: 'fl-card fa-panel' }, [stateInspector(), edgeInspector()]) : null,

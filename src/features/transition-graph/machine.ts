@@ -71,16 +71,18 @@ export function traceWord(model: TransitionGraphModel, raw: string): Trace {
     seen.add(key);
     queue.push({ state, consumed, label, parent });
   }
+  function path(index:number):PathStep[] {
+    const steps:PathStep[]=[];
+    while(index>=0){const {parent,...step}=queue[index]!;steps.push(step);index=parent;}
+    return steps.reverse();
+  }
   for (const start of model.starts) enqueue(start, 0, null, -1);
+  let furthest=0;
   for (let i = 0; i < queue.length; i++) {
     const current = queue[i]!;
+    if (current.consumed > queue[furthest]!.consumed) furthest=i;
     if (current.consumed === word.length && finals.has(current.state)) {
-      const steps: PathStep[] = [];
-      for (let index = i; index >= 0;) {
-        const { parent, ...step } = queue[index]!;
-        steps.push(step); index = parent;
-      }
-      return { accepted: true, steps: steps.reverse(), visited: seen.size };
+      return { accepted: true, steps: path(i), visited: seen.size };
     }
     for (const { edge, symbols } of outgoing.get(current.state) ?? []) {
       if (current.consumed + symbols.length > word.length ||
@@ -88,5 +90,5 @@ export function traceWord(model: TransitionGraphModel, raw: string): Trace {
       enqueue(edge.to, current.consumed + symbols.length, edge.symbol, i);
     }
   }
-  return { accepted: false, steps: [], visited: seen.size };
+  return { accepted: false, steps: path(furthest), visited: seen.size };
 }

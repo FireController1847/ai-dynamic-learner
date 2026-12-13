@@ -1,3 +1,4 @@
+@import './trace.css';
 /* Match the reference editor's workspace structure using DL's design tokens.
    Measure the available app width, not the browser width (the DL drawer can
    reduce the available space). Each sidebar is a stack of compact cards. */
@@ -49,3 +50,8 @@
   .fl-header, .fl-footer { padding: 5px 6px; gap: 4px; }
   .fl-header-actions { gap: 4px; }
 }
+
+/* Sidebars appear without animating layout dimensions or disturbing the canvas. */
+.fl-sidebar { animation:fl-appear 150ms ease-out both; }
+.fl-card .quiet-button { white-space:normal; }
+@media (prefers-reduced-motion:reduce) { .fl-sidebar { animation:none; } }

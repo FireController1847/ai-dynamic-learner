@@ -30,3 +30,11 @@
 
 .re-editor h3 { margin: 0; font-size: 14px; }
 .re-editor p { font-size: 12px; }
+
+/* Connected, compact syntax tree; selection never changes geometry. */
+.re-tree .re-node { transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease; }
+.re-tree li { animation:fl-appear 140ms ease-out both; }
+.re-preview code { animation:fl-appear 120ms ease-out both; }
+.re-word-result { animation:fl-appear 140ms ease-out both; }
+.re-word { grid-template-columns:minmax(0,1fr); }
+.re-word-input .quiet-button { min-width:30px; padding:4px 8px; }

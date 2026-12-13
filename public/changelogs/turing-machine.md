@@ -1,3 +1,11 @@
+## v1.1.0
+
+<small data-utc="2026-12-13T05:03:00Z">December 13, 2026 UTC</small>
+
+- **Traversal:** Added shared playback, step seeking, navigable history and clearer current read/write/move display.
+- **Motion:** Animate traversed graph edges, active states, tape changes and head highlighting.
+- **Interface:** Removed duplicate validation and test instructions.
+
 ## v1.0.0
 
 <small data-utc="2026-12-13T03:09:23Z">December 12, 2026 at 8:09 PM MST</small>

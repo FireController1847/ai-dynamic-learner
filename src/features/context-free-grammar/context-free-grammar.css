@@ -42,3 +42,9 @@
 
 .cfg-editor h3 { margin: 0; font-size: 14px; }
 .cfg-editor p { font-size: 12px; }
+
+.cfg-tree-node,.cfg-production { transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease; }
+.cfg-tree-pending { border-style:dashed; }
+.cfg-tree-children { animation:fl-appear 180ms ease-out both; }
+.cfg-current-form { animation:fl-appear 140ms ease-out both; }
+.cfg-production { animation:fl-appear 150ms ease-out both; }

@@ -1,3 +1,11 @@
+## v1.1.0
+
+<small data-utc="2026-12-13T05:03:00Z">December 13, 2026 UTC</small>
+
+- **Traversal:** Unified automatic trace playback and history, input consumption, manual branch choices, reset and backtracking.
+- **Motion:** Animate graph traversal, stack changes and branch selection.
+- **Interface:** Condensed validation and execution messages without removing nondeterministic path distinctions.
+
 ## v1.0.0
 
 <small data-utc="2026-12-13T03:09:23Z">December 12, 2026 at 8:09 PM MST</small>
