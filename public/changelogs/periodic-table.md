@@ -1,3 +1,16 @@
+## v0.7.0
+
+<small data-utc="2026-12-13T22:06:48Z">December 13, 2026 at 22:06 UTC</small>
+
+- **Elements:** Select an element to see its electron shells, an example isotope, and physical and chemical properties. Compare two elements side by side.
+- **Trends:** Explore 14 color views with legends, range filters, and explanations. Select a group or period number to highlight it.
+- **Search:** Find elements by name, symbol, atomic number, family, state, or electron configuration. Closing details clears the search.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/8bd49346d9daec0ebb27e5b854c94096e7739a92">8bd4934</a> — Add element details, trends, search and comparison to Periodic Table v0.7.0</li></ol>
+</details>
+
 ## v0.6.1
 
 <small data-utc="2026-12-13T21:59:53Z">December 13, 2026 at 21:59 UTC</small>
