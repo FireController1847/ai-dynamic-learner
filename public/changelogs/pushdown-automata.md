@@ -1,7 +1,12 @@
 ## v1.0.0
 
-<small data-utc="2026-12-13T03:00:00Z">December 13, 2026 UTC</small>
+<small data-utc="2026-12-13T03:09:23Z">December 12, 2026 at 8:09 PM MST</small>
 
 - **Machines:** Build PDA, DPDA and two-stack PDA variants with operation-shaped instructions, editable stack selections and validated transitions.
 - **Simulation:** Automatic reachability search, manual nondeterministic branch selection, step navigation, tape and stack strips, transition and paged trace tables.
 - **Workspace:** Independently saved variant drafts, examples including aⁿbⁿ and two-stack aⁿbⁿaⁿ, and validated JSON import/export.
+
+<details>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/91ca40ed38d9640e2cffe881b6ab04f3c09ac50a">91ca40e</a> — Complete formal-language collection with PDA, Turing and Post machines</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/3b8424adf11c471fa3444c878fa90282b61f5d8b">3b8424a</a> — Align machine controls and live traces with reference layouts</li></ol>
+</details>
