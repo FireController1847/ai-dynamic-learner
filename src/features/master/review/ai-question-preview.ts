@@ -12,7 +12,11 @@ export function reviewAiQuestionPreview(question: Question, index: number) {
     : question.type === 'fill-in-the-blanks' ? parseFillBlankTemplate(question.prompt).answers
     : question.type === 'statement' ? [] : question.correctAnswers ?? [question.answer];
   return h('li', { key: question.id }, [
-    h('span', { class: 'study-ai-muted' }, `${index + 1} · ${questionTypeLabel(question.type)}`),
+    h('span', { class: 'study-ai-muted review-preview-question-meta' }, [
+      h('span', { class: 'review-preview-question-number' }, String(index + 1)),
+      h('span', { class: 'review-preview-question-separator' }, ' · '),
+      h('span', { class: 'review-preview-question-type' }, questionTypeLabel(question.type)),
+    ]),
     h('strong', questionDisplayPrompt(question)),
     question.context?.trim() ? h(MarkdownContent, { text: question.context, class: 'knowledge-question-context' }) : null,
     question.type === 'dropdown' ? h('ul', (question.matches ?? []).map(row => h('li', row.label))) : null,

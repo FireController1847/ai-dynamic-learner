@@ -72,10 +72,10 @@ export const ReviewDiscovery = defineComponent({
         if (entry) document.getElementById(cardId(entry))?.focus({ preventScroll: true });
       });
     }
-    function addButton(entry: DiscoveryPreset) {
+    function addButton(entry: DiscoveryPreset, primary = false) {
       const confirmed = added.value.has(entry.id);
       return h('button', { type: 'button',
-            class: ['quiet-button review-preset-add', { 'is-added': confirmed }],
+            class: [primary ? 'card-primary-button' : 'quiet-button', 'review-preset-add', { 'is-added': confirmed }],
             'aria-label': confirmed ? entry.title + ' added to library' : 'Add ' + entry.title + ' to library',
             'aria-disabled': confirmed, onClick: () => add(entry),
           }, [
@@ -114,15 +114,34 @@ export const ReviewDiscovery = defineComponent({
           [h(Icon, { name: 'arrow-left' }), 'Back to Discovery']),
         h('div', { class: 'review-discovery-preview-scroll' }, [
           h('header', { class: 'review-discovery-preview-header' }, [
-            h('span', { class: 'study-ai-muted' }, category?.label ?? ''),
-            h('h2', { id: headingId, ref: previewHeading, tabindex: -1 }, entry.title),
-            h('p', { class: 'home-intro' }, entry.description),
-            h('div', { class: 'review-preset-tags', 'aria-label': 'Tags' },
-              entry.tags.map(tag => h('span', { key: tag, class: 'review-preset-preview-tag' }, tag))),
-            addButton(entry),
+            h('div', { class: 'review-discovery-preview-identity' }, [
+              h('div', { class: 'review-discovery-preview-icon', 'aria-hidden': 'true' }, [
+                h(Icon, { name: 'cards' }),
+              ]),
+              h('div', { class: 'review-discovery-preview-copy' }, [
+                h('div', { class: 'review-discovery-preview-meta' }, [
+                  h('span', { class: 'review-discovery-category' }, category?.label ?? ''),
+                  h('span', 'System-provided'),
+                ]),
+                h('h2', { id: headingId, ref: previewHeading, tabindex: -1 }, entry.title),
+                h('p', { class: 'home-intro' }, entry.description),
+                h('div', { class: 'review-preset-tags', 'aria-label': 'Tags' },
+                  entry.tags.map(tag => h('span', { key: tag, class: 'review-preset-preview-tag' }, tag))),
+              ]),
+            ]),
+            h('div', { class: 'review-discovery-preview-actions' }, [
+              h('span', { class: 'review-discovery-preview-count' }, [
+                h(Icon, { name: 'checklist' }),
+                questions.length + (questions.length === 1 ? ' question' : ' questions'),
+              ]),
+              addButton(entry, true),
+            ]),
           ]),
-          h('h3', { class: 'review-discovery-question-heading' }, 'Questions (' + questions.length + ')'),
-          h('ol', { class: 'review-ai-preview review-discovery-questions' }, questions.map(reviewAiQuestionPreview)),
+          h('div', { class: 'review-discovery-question-heading' }, [
+            h('h3', 'Questions'),
+            h('span', { class: 'study-ai-muted' }, 'Preview the questions and reveal answers at your own pace.'),
+          ]),
+          h('ol', { class: 'review-ai-preview review-discovery-questions', role: 'list' }, questions.map(reviewAiQuestionPreview)),
         ]),
         h('span', { class: 'visually-hidden', role: 'status' },
           added.value.has(entry.id) ? entry.title + ' added to library.' : ''),
