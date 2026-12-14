@@ -10,7 +10,19 @@
     <link rel="icon" href="assets/dynamic-learner.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
     <link rel="icon" type="image/png" href="assets/app-icons/dynamic-learner.png" sizes="1254x1254">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+    <!-- Keep the static landing fallback out of the first paint while the app loads. -->
+    <style>
+      :root[data-dl-booting] { background-color: var(--page-background, #fff); }
+      :root[data-dl-booting][data-theme="dark"] { background-color: var(--page-background, #1f1f1f); color-scheme: dark; }
+      :root[data-dl-booting] #app > .landing-static { display: none; }
+    </style>
     <script>
+      document.documentElement.setAttribute('data-dl-booting', '');
+      // Deferred app scripts mount before load. If startup fails, restore the
+      // static landing links instead of leaving the visitor on a blank page.
+      window.addEventListener('load', () => {
+        document.documentElement.removeAttribute('data-dl-booting');
+      }, { once: true });
       try {
         const legacyTheme = localStorage.getItem('dynamic-learner.theme');
         let theme = legacyTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
