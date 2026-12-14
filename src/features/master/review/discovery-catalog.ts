@@ -4,7 +4,7 @@ import { dynamicLearnerExample } from './discovery-presets/dynamic-learner.ts';
 
 export const discoveryCategories = [
   { id: 'chemistry', label: 'Chemistry' },
-  { id: 'example', label: 'Example' },
+  { id: 'general', label: 'General' },
 ] as const;
 export type DiscoveryCategory = typeof discoveryCategories[number]['id'];
 

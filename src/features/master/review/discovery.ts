@@ -1,8 +1,10 @@
-import { computed, defineComponent, h, onBeforeUnmount, ref, useId, type PropType } from 'vue';
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, ref, shallowRef, useId, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
 import { inputValue } from '../../../core/dom.ts';
 
 import { discoveryCategories, type DiscoveryPreset } from './discovery-catalog.ts';
+import { reviewAiQuestionPreview } from './ai-question-preview.ts';
+import type { Question } from './question-model.ts';
 
 const sources = [
   { id: 'system', label: 'System-provided' },
@@ -21,6 +23,10 @@ export const ReviewDiscovery = defineComponent({
     const source = ref<DiscoverySource>('system');
     const query = ref('');
     const activeTag = ref('');
+    const preview = shallowRef<{ entry: DiscoveryPreset; questions: Question[] } | null>(null);
+    const resultsList = ref<HTMLUListElement | null>(null);
+    const previewHeading = ref<HTMLElement | null>(null);
+    let catalogScrollTop = 0;
     const searchInput = ref<HTMLInputElement | null>(null);
     const id = useId();
     const searchId = id + '-search', resultsId = id + '-results', headingId = id + '-heading';
@@ -52,19 +58,23 @@ export const ReviewDiscovery = defineComponent({
         confirmationTimers.delete(entry.id);
       }, 2000));
     }
-    function renderPreset(entry: DiscoveryPreset) {
+    const cardId = (entry: DiscoveryPreset) => id + '-preset-' + entry.id;
+    function openPreview(entry: DiscoveryPreset) {
+      catalogScrollTop = resultsList.value?.scrollTop ?? 0;
+      preview.value = { entry, questions: entry.createQuestions() };
+      void nextTick(() => previewHeading.value?.focus({ preventScroll: true }));
+    }
+    function closePreview() {
+      const entry = preview.value?.entry;
+      preview.value = null;
+      void nextTick(() => {
+        if (resultsList.value) resultsList.value.scrollTop = catalogScrollTop;
+        if (entry) document.getElementById(cardId(entry))?.focus({ preventScroll: true });
+      });
+    }
+    function addButton(entry: DiscoveryPreset) {
       const confirmed = added.value.has(entry.id);
-      return h('li', { key: entry.id }, [
-        h('article', { class: 'home-app-card review-preset-card' }, [
-          h(Icon, { name: 'cards', class: 'home-app-icon' }),
-          h('h4', entry.title),
-          h('p', entry.description),
-          h('div', { class: 'review-preset-tags', 'aria-label': 'Tags' }, entry.tags.map(tag =>
-            h('button', { key: tag, type: 'button', class: 'review-preset-tag',
-              'aria-pressed': activeTag.value === tag,
-              onClick: () => { activeTag.value = activeTag.value === tag ? '' : tag; },
-            }, tag))),
-          h('button', { type: 'button',
+      return h('button', { type: 'button',
             class: ['quiet-button review-preset-add', { 'is-added': confirmed }],
             'aria-label': confirmed ? entry.title + ' added to library' : 'Add ' + entry.title + ' to library',
             'aria-disabled': confirmed, onClick: () => add(entry),
@@ -78,8 +88,45 @@ export const ReviewDiscovery = defineComponent({
               ]),
               h('span', { class: 'review-add-confirmation-label' }, 'Added!'),
             ]),
-          ]),
+          ]);
+    }
+    function renderPreset(entry: DiscoveryPreset) {
+      return h('li', { key: entry.id }, [
+        h('article', { class: 'home-app-card review-preset-card' }, [
+          h(Icon, { name: 'cards', class: 'home-app-icon' }),
+          h('h4', [h('button', { id: cardId(entry), type: 'button', class: 'review-preset-preview-link',
+            onClick: () => openPreview(entry) }, entry.title)]),
+          h('p', entry.description),
+          h('div', { class: 'review-preset-tags', 'aria-label': 'Tags' }, entry.tags.map(tag =>
+            h('button', { key: tag, type: 'button', class: 'review-preset-tag',
+              'aria-pressed': activeTag.value === tag,
+              onClick: () => { activeTag.value = activeTag.value === tag ? '' : tag; },
+            }, tag))),
+          addButton(entry),
         ]),
+      ]);
+    }
+    function renderPreview(value: { entry: DiscoveryPreset; questions: Question[] }) {
+      const { entry, questions } = value;
+      const category = discoveryCategories.find(item => item.id === entry.category);
+      return h('section', { class: 'home-apps review-discovery-preview', 'aria-labelledby': headingId }, [
+        h('button', { type: 'button', class: 'quiet-button home-folder-back', onClick: closePreview },
+          [h(Icon, { name: 'arrow-left' }), 'Back to Discovery']),
+        h('div', { class: 'review-discovery-preview-scroll' }, [
+          h('header', { class: 'review-discovery-preview-header' }, [
+            h('span', { class: 'study-ai-muted' }, category?.label ?? ''),
+            h('h2', { id: headingId, ref: previewHeading, tabindex: -1 }, entry.title),
+            h('p', { class: 'home-intro' }, entry.description),
+            h('div', { class: 'review-preset-tags', 'aria-label': 'Tags' },
+              entry.tags.map(tag => h('span', { key: tag, class: 'review-preset-preview-tag' }, tag))),
+            addButton(entry),
+          ]),
+          h('h3', { class: 'review-discovery-question-heading' }, 'Questions (' + questions.length + ')'),
+          h('ol', { class: 'review-ai-preview review-discovery-questions' }, questions.map(reviewAiQuestionPreview)),
+        ]),
+        h('span', { class: 'visually-hidden', role: 'status' },
+          added.value.has(entry.id) ? entry.title + ' added to library.' : ''),
+        props.message ? h('p', { class: 'review-discovery-message', role: 'alert' }, props.message) : null,
       ]);
     }
     function clearSearch() {
@@ -100,7 +147,7 @@ export const ReviewDiscovery = defineComponent({
       document.getElementById(tabId(source.value))?.focus();
     }
     return () => h('div', { class: 'home-page review-discovery' }, [
-      h('section', { class: 'home-apps', 'aria-labelledby': headingId }, [
+      preview.value ? renderPreview(preview.value) : h('section', { class: 'home-apps', 'aria-labelledby': headingId }, [
         h('h2', { id: headingId, tabindex: -1 }, 'Discovery'),
         h('div', { class: 'review-discovery-tabs', role: 'tablist', 'aria-label': 'Discovery sources' },
           sources.map((tab, index) => h('button', {
@@ -140,7 +187,7 @@ export const ReviewDiscovery = defineComponent({
             'aria-pressed': true, onClick: () => { activeTag.value = ''; } },
             [activeTag.value, h(Icon, { name: 'x' })]),
         ]) : null,
-        h('ul', { id: resultsId, class: 'home-app-grid', 'aria-label': 'Discovery knowledge sets' },
+        h('ul', { id: resultsId, ref: resultsList, class: 'home-app-grid', 'aria-label': 'Discovery knowledge sets' },
           groups.value.length ? groups.value.flatMap(category => [
             h('li', { key: 'category-' + category.id, class: 'home-app-group-heading' }, [h('h3', category.label)]),
             ...category.entries.map(renderPreset),

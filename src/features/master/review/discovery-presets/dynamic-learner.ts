@@ -9,7 +9,7 @@ export const dynamicLearnerExample: DiscoveryPreset = {
   id: 'dynamic-learner-introduction',
   title: 'Getting started with Dynamic Learner',
   description: 'Explore the learning apps, Review modes, and how to make a discovered knowledge set your own.',
-  category: 'example',
+  category: 'general',
   tags: ['Getting started', 'Dynamic Learner', 'Review'],
   createQuestions: () => [
     choice('Which app lets you use the same knowledge set in Study, Quiz, and Test modes?', 'Review',
