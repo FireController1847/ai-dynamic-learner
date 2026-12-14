@@ -117,7 +117,7 @@ export async function paginatePublication(
       await new Promise<void>((resolve, reject) => {
         const script = doc.createElement('script');
         // Webpack emits this pinned browser bundle as a local asset; no CDN.
-        script.src = new URL('../../../../node_modules/pagedjs/dist/paged.js', import.meta.url).href;
+        script.src = new URL('../../../../../node_modules/pagedjs/dist/paged.js', import.meta.url).href;
         script.onload = () => resolve();
         script.onerror = () => reject(new Error('Paged.js could not be loaded.'));
         doc.head.append(script);
