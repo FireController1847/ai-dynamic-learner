@@ -75,5 +75,14 @@ export function useNavigation(onNavigate: () => void) {
   window.addEventListener('popstate', handlePopState);
   onUnmounted(() => window.removeEventListener('popstate', handlePopState));
 
-  return { currentPath, navigate };
+  // Initial landing-page routing replaces the entry instead of adding a
+  // redundant history step. In-app links still use normal navigation.
+  function replaceRoute(path: string) {
+    const canonical = canonicalFeatureRoute(path);
+    if (currentPath.value !== canonical && !requestLeave()) return;
+    writePosition(true, pageHref(canonical));
+    syncLocation();
+  }
+
+  return { currentPath, navigate, replaceRoute };
 }

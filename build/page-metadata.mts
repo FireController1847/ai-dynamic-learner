@@ -19,13 +19,15 @@ function pageMetadata(route: string, baseUrl: URL | null) {
   const overrides = feature?.metadata ?? {};
   const isChangelog = canonicalRoute === '/changelog/';
   const isProfile = canonicalRoute === '/profile/';
+  const isLanding = canonicalRoute === '/landing/';
   const title = overrides.title ?? (feature ? `${feature.label} · ${appConfig.name}`
     : folder ? `${folder.label} · ${appConfig.name}`
     : isChangelog ? `Changelog · ${appConfig.name}`
-      : isProfile ? `Profile · ${appConfig.name}` : appConfig.name);
+      : isProfile ? `Profile · ${appConfig.name}` : isLanding ? `${appConfig.name} · Free learning tools` : appConfig.name);
   const description = overrides.description ?? feature?.description ?? folder?.description ??
     (isChangelog ? 'Release notes and improvements across Dynamic Learner and its learning apps.'
-      : isProfile ? 'View and edit your locally stored Dynamic Learner profile.' : appConfig.description);
+      : isProfile ? 'View and edit your locally stored Dynamic Learner profile.'
+      : isLanding ? 'Completely free. Designed by students. Designed for students. Study, organize, and learn at your own pace.' : appConfig.description);
   const canonicalUrl = baseUrl ? new URL(canonicalRoute.slice(1), baseUrl).href : null;
   const siteUrl = baseUrl?.href ?? null;
   const keywords = [...new Set([
@@ -40,7 +42,7 @@ function pageMetadata(route: string, baseUrl: URL | null) {
   };
   const socialImageUrl = absoluteUrl(socialImage.path, baseUrl);
 
-  const structuredData = feature || folder || isChangelog || isProfile ? {
+  const structuredData = feature || folder || isChangelog || isProfile || isLanding ? {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: title,

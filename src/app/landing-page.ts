@@ -1,0 +1,143 @@
+import { defineComponent, h } from 'vue';
+import { appConfig } from './app-config.ts';
+import { AppIcon, type AppIconName } from './app-icon.ts';
+import { pageHref } from './navigation.ts';
+import { featureDefinitions, featureGroups, homeFolderDefinitions } from '../features/feature-definitions.ts';
+import '../styles/landing.css';
+
+const categoryPreviews = [
+  { id: 'tools', description: 'Explore and calculate.', apps: ['calculator', 'chemistry', 'formal-languages'] },
+  { id: 'work', description: 'Capture and organize.', apps: ['notebook', 'todo-list', 'solve-it-grid'] },
+  { id: 'study', description: 'Practice and remember.', apps: ['index-cards', 'crossword', 'word-search'] },
+  { id: 'master', description: 'Understand and review.', apps: ['guide', 'knowledge-check'] },
+] as const;
+
+function previewIcon(name: AppIconName) {
+  const label = featureDefinitions.find(feature => feature.id === name)?.label ??
+    homeFolderDefinitions.find(folder => folder.id === name)?.label ?? name;
+  return h('span', { class: 'landing-category-app', key: name }, [
+    h(AppIcon, { name, imageClass: 'landing-category-icon' }),
+    h('span', label),
+  ]);
+}
+
+function previewTitle(name: AppIconName, label: string) {
+  return h('div', { class: 'landing-preview-title' }, [
+    h(AppIcon, { name, imageClass: 'landing-preview-icon' }), h('span', label),
+  ]);
+}
+
+/** Deliberately illustrative, static product examples. They do not mount
+ * actual study apps, open a workspace, or write any example content. */
+function productPreview() {
+  return h('figure', { class: 'landing-product-preview' }, [
+    h('div', { class: 'landing-preview-composition', 'aria-hidden': 'true' }, [
+      h('div', { class: 'landing-preview-window landing-preview-notebook' }, [
+        previewTitle('notebook', 'Notebook'),
+        h('div', { class: 'landing-preview-notebook-body' }, [
+          h('div', { class: 'landing-preview-sidebar' }, [
+            h('small', 'My notebook'),
+            h('span', 'Physics'),
+            h('span', { class: 'landing-preview-selected' }, 'Lecture notes'),
+            h('span', 'Study guide'),
+          ]),
+          h('div', { class: 'landing-preview-paper' }, [
+            h('strong', 'Thermodynamics'),
+            h('p', 'Energy cannot be created or destroyed, only transferred or transformed.'),
+            h('span', { class: 'landing-preview-equation' }, 'ΔU = Q − W'),
+            h('p', 'Entropy describes the number of possible microscopic arrangements.'),
+          ]),
+        ]),
+      ]),
+      h('div', { class: 'landing-preview-window landing-preview-cards' }, [
+        previewTitle('index-cards', 'Index Cards'),
+        h('div', { class: 'landing-preview-flashcard' }, [
+          h('small', 'Card 3 of 12'),
+          h('strong', 'What is entropy?'),
+          h('span', { class: 'landing-preview-action' }, 'Reveal answer'),
+        ]),
+      ]),
+      h('div', { class: 'landing-preview-window landing-preview-review' }, [
+        previewTitle('knowledge-check', 'Review'),
+        h('div', { class: 'landing-preview-result' }, [
+          h('small', 'Quiz complete'),
+          h('strong', '100%'),
+          h('div', { class: 'landing-preview-progress' }, [h('span')]),
+          h('span', '10 of 10 correct'),
+        ]),
+      ]),
+    ]),
+    h('figcaption', { class: 'visually-hidden' },
+      'Illustrative examples: physics notes in Notebook, a flashcard in Index Cards, and a completed quiz in Review.'),
+  ]);
+}
+
+export const LandingPage = defineComponent({
+  name: 'LandingPage',
+  emits: {
+    explore: (_event: MouseEvent) => true,
+    navigate: (_event: MouseEvent, _path: string) => true,
+  },
+  setup(_props, { emit }) {
+    function exploreLink() {
+      return h('a', {
+        class: 'card-primary-button landing-explore',
+        href: pageHref('/') + '?explore=1',
+        onClick: (event: MouseEvent) => emit('explore', event),
+      }, 'Explore the app now →');
+    }
+
+    return () => h('div', { class: 'landing-page' }, [
+      h('header', { class: 'landing-navbar' }, [
+        h('nav', { class: 'landing-navbar-inner', 'aria-label': 'Dynamic Learner' }, [
+          h('a', { class: 'landing-brand', href: pageHref('/landing/') }, [
+            h(AppIcon, { name: 'dynamic-learner', imageClass: 'landing-brand-icon' }),
+            h('span', appConfig.name),
+          ]),
+          exploreLink(),
+        ]),
+      ]),
+      h('main', { class: 'landing-main' }, [
+        h('section', { class: 'landing-hero', 'aria-labelledby': 'landing-heading' }, [
+          h(AppIcon, { name: 'dynamic-learner', imageClass: 'landing-hero-icon' }),
+          h('h1', { id: 'landing-heading' }, [
+            h('span', 'Completely free.'),
+            h('span', 'Designed by students.'),
+            h('span', { class: 'landing-hero-accent' }, 'Designed for students.'),
+          ]),
+          h('p', 'Study, organize, and learn at your own pace.'),
+          h('small', 'No account needed to explore.'),
+        ]),
+        h('section', { class: 'landing-product', 'aria-labelledby': 'landing-product-heading' }, [
+          h('div', { class: 'landing-section-inner' }, [
+            h('h2', { id: 'landing-product-heading' }, 'Learning, your way.'),
+            productPreview(),
+            h('p', { class: 'landing-section-copy' },
+              'From taking your first lecture notes to preparing for your final exam.'),
+          ]),
+        ]),
+        h('section', { class: 'landing-categories', 'aria-labelledby': 'landing-categories-heading' }, [
+          h('div', { class: 'landing-section-inner' }, [
+            h('h2', { id: 'landing-categories-heading' }, 'Everything you need to learn.'),
+            h('div', { class: 'landing-category-grid' }, categoryPreviews.map(category =>
+              h('article', { class: 'landing-category-card', key: category.id }, [
+                h('h3', featureGroups.find(group => group.id === category.id)?.label ?? category.id),
+                h('p', category.description),
+                h('div', { class: 'landing-category-apps' }, category.apps.map(previewIcon)),
+              ]),
+            )),
+            exploreLink(),
+          ]),
+        ]),
+      ]),
+      h('footer', { class: 'landing-footer' }, [
+        h('span', appConfig.name),
+        h('a', { href: appConfig.repositoryUrl }, 'GitHub'),
+        h('a', {
+          href: pageHref('/changelog/'),
+          onClick: (event: MouseEvent) => emit('navigate', event, '/changelog/'),
+        }, 'Changelog'),
+      ]),
+    ]);
+  },
+});

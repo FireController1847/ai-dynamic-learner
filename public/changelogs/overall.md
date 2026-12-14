@@ -1,3 +1,10 @@
+## v1.4.0
+
+<small data-utc="2026-12-14T00:08:50Z">2026-12-14 at 00:08 UTC</small>
+
+- **Welcome:** Added a public landing page introducing Dynamic Learner's student-first purpose, sample learning experiences, and four app categories.
+- **Navigation:** Explore the existing apps list without signing in. First-time visitors see the introduction; signed-in users revisit it monthly, while guests can continue exploring during their visit.
+
 ## v1.3.1
 
 <small data-utc="2026-12-13T23:43:12Z">2026-12-13 at 23:43 UTC</small>

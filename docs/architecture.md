@@ -31,7 +31,7 @@ Shared behavior belongs below features only when the abstraction is genuinely re
 
 App implementations are organized by Home group (`tools`, `work`, `study`, `master`) and canonical route segments under `src/features/`. Formal Languages and Chemistry tools retain their route folders inside `tools/`. Group-local shared code lives beside those apps; `tool-embeds/` is shared across groups. Review lives in `master/review/` while retaining its stable `knowledge-check` identifier for persistence and changelogs. Source organization does not determine public URLs.
 
-The app shell derives the active feature from the canonical path. Home is `/`; each feature has its own slash-terminated route. `src/app/navigation.ts` coordinates History API navigation and leave guards.
+The app shell derives the active feature from the canonical path. The application hub remains `/`; `/landing/` is the public introduction. `src/app/landing-entry.ts` handles only initial visits to the bare hub URL, waiting for account restoration when needed. Signed-in users remember exploration per account and browser for the current local calendar month; guests remember exploration for the current tab session. The preference is separate from workspace storage and never redirects direct app links or in-app navigation. Each feature has its own slash-terminated route. `src/app/navigation.ts` coordinates History API navigation and leave guards.
 
 When adding a feature:
 1. add its definition;
