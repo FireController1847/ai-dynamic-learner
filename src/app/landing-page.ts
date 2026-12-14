@@ -87,12 +87,15 @@ export const LandingPage = defineComponent({
   },
   setup(_props, { emit }) {
     const motionPaused = ref(false);
-    function exploreLink() {
+    function exploreLink(inNavbar = false) {
       return h('a', {
         class: 'card-primary-button landing-explore',
         href: pageHref('/') + '?explore=1',
         onClick: (event: MouseEvent) => emit('explore', event),
-      }, 'Explore the app now →');
+      }, inNavbar ? [
+        h('span', { class: 'landing-explore-full' }, 'Explore the app now →'),
+        h('span', { class: 'landing-explore-compact' }, 'Explore →'),
+      ] : 'Explore the app now →');
     }
 
     return () => h('div', { class: 'landing-page' }, [
@@ -102,7 +105,7 @@ export const LandingPage = defineComponent({
             h(AppIcon, { name: 'dynamic-learner', imageClass: 'landing-brand-icon' }),
             h('span', appConfig.name),
           ]),
-          exploreLink(),
+          exploreLink(true),
         ]),
       ]),
       h('div', { class: 'landing-scroll' }, [

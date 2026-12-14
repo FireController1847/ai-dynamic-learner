@@ -10,8 +10,8 @@
   color: var(--text-color);
   background: var(--page-background);
 }
-/* The scrollport is exactly the remaining viewport, even when the navbar
-   wraps onto multiple rows. Its block size is the hero's reference. */
+/* The scrollport is exactly the remaining viewport below the navbar.
+   Its block size is the hero's reference. */
 .landing-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 12px;
   max-width: 1200px;
   min-height: 68px;
@@ -46,6 +46,7 @@
 }
 .landing-brand {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
   gap: 10px;
   color: inherit;
@@ -53,7 +54,10 @@
   font-size: 17px;
   font-weight: 600;
 }
+.landing-brand > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .landing-brand-icon { width: 36px; height: 36px; object-fit: contain; }
+.landing-navbar-inner .landing-explore { flex: 0 0 auto; }
+.landing-explore-compact { display: none; }
 .landing-explore {
   min-height: 42px;
   border-radius: var(--radius-dialog);
@@ -252,8 +256,13 @@
   color: var(--text-secondary);
 }
 @media (max-width: 600px) {
-  .landing-navbar-inner { justify-content: center; }
-  .landing-navbar-inner .landing-explore { margin-inline-start: auto; }
+  .landing-navbar-inner { gap: 8px; min-height: 60px; padding: 8px 12px; }
+  .landing-brand { gap: 6px; font-size: 15px; }
+  .landing-brand-icon { width: 30px; height: 30px; }
+  .landing-navbar-inner .landing-explore { padding-inline: 12px; }
+  .landing-navbar-inner .landing-explore-full { display: none; }
+  .landing-navbar-inner .landing-explore-compact { display: inline; }
+  .landing-hero-icon { width: clamp(64px, 12vw, 96px); }
   .landing-hero { --landing-hero-padding: clamp(20px, 4vh, 48px); }
   .landing-category-grid { grid-template-columns: 1fr; gap: 12px; }
   .landing-preview-composition { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; }
@@ -264,6 +273,5 @@
   .landing-preview-flashcard, .landing-preview-result { min-height: 132px; }
 }
 @media (max-width: 410px) {
-  .landing-navbar-inner .landing-explore { margin-inline-start: 0; }
   .landing-hero h1 { font-size: clamp(26px, 7vw, 32px); }
 }
