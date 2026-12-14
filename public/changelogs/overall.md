@@ -1,8 +1,13 @@
 ## v1.4.2
 
-<small data-utc="2026-12-14T00:14:39Z">2026-12-14 at 00:14 UTC</small>
+<small data-utc="2026-12-14T00:15:04Z">2026-12-14 at 00:15 UTC</small>
 
 - **Welcome:** The landing hero fills the available viewport beneath its navbar on desktop and mobile. Clicking or tapping its background creates playful study-themed sketch bursts, and existing illustrations react to direct clicks.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/af2760d7a9090201a84001976a60e1766649e898">af2760d</a> — Fill the landing viewport and add interactive study sketches in v1.4.2</li></ol>
+</details>
 
 ## v1.4.1
 
