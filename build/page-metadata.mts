@@ -27,7 +27,7 @@ function pageMetadata(route: string, baseUrl: URL | null) {
   const description = overrides.description ?? feature?.description ?? folder?.description ??
     (isChangelog ? 'Release notes and improvements across Dynamic Learner and its learning apps.'
       : isProfile ? 'View and edit your locally stored Dynamic Learner profile.'
-      : isLanding ? 'Completely free. Designed by students. Designed for students. Study, organize, and learn at your own pace.' : appConfig.description);
+      : isLanding ? 'Completely free. Designed by students. Designed for students.' : appConfig.description);
   const canonicalUrl = baseUrl ? new URL(canonicalRoute.slice(1), baseUrl).href : null;
   const siteUrl = baseUrl?.href ?? null;
   const keywords = [...new Set([

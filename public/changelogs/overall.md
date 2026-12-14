@@ -1,3 +1,9 @@
+## v1.4.1
+
+<small data-utc="2026-12-14T00:12:13Z">2026-12-14 at 00:12 UTC</small>
+
+- **Welcome:** Simplified the landing page hero and added an original animated study-sketch background with theme-aware colors, a pause control, and reduced-motion support.
+
 ## v1.4.0
 
 <small data-utc="2026-12-14T00:09:48Z">2026-12-14 at 00:09 UTC</small>

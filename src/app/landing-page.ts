@@ -1,4 +1,6 @@
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, ref } from 'vue';
+import { Icon } from '../components/icon.ts';
+import { LandingBackdrop } from './landing-backdrop.ts';
 import { appConfig } from './app-config.ts';
 import { AppIcon, type AppIconName } from './app-icon.ts';
 import { pageHref } from './navigation.ts';
@@ -79,6 +81,7 @@ export const LandingPage = defineComponent({
     navigate: (_event: MouseEvent, _path: string) => true,
   },
   setup(_props, { emit }) {
+    const motionPaused = ref(false);
     function exploreLink() {
       return h('a', {
         class: 'card-primary-button landing-explore',
@@ -99,14 +102,20 @@ export const LandingPage = defineComponent({
       ]),
       h('main', { class: 'landing-main' }, [
         h('section', { class: 'landing-hero', 'aria-labelledby': 'landing-heading' }, [
+          h(LandingBackdrop, { paused: motionPaused.value }),
           h(AppIcon, { name: 'dynamic-learner', imageClass: 'landing-hero-icon' }),
           h('h1', { id: 'landing-heading' }, [
             h('span', 'Completely free.'),
             h('span', 'Designed by students.'),
             h('span', { class: 'landing-hero-accent' }, 'Designed for students.'),
           ]),
-          h('p', 'Study, organize, and learn at your own pace.'),
-          h('small', 'No account needed to explore.'),
+          h('button', {
+            type: 'button',
+            class: 'icon-button landing-motion-toggle',
+            'aria-label': motionPaused.value ? 'Resume background animation' : 'Pause background animation',
+            title: motionPaused.value ? 'Resume background animation' : 'Pause background animation',
+            onClick: () => { motionPaused.value = !motionPaused.value; },
+          }, [h(Icon, { name: motionPaused.value ? 'play' : 'pause' })]),
         ]),
         h('section', { class: 'landing-product', 'aria-labelledby': 'landing-product-heading' }, [
           h('div', { class: 'landing-section-inner' }, [
