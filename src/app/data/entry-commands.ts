@@ -3,10 +3,10 @@ import { DataApiError, type DataCommit, type DataOperation, type IndexedRow } fr
 import { emptyWorkspace, validateWorkspaceValue } from '../workspace-format.ts';
 import { workspaceRows } from './workspace-mapping.ts';
 import { GROUPED_APPS, type GroupedApp } from './library-commands.ts';
-import { MAX_DOCUMENTS } from '../../features/notebook/library-model.ts';
-import { MAX_WORD_SEARCHES } from '../../features/word-search/library-model.ts';
-import { MAX_CROSSWORDS } from '../../features/crossword/library-model.ts';
-import { MAX_CARDS } from '../../features/index-cards/card-model.ts';
+import { MAX_DOCUMENTS } from '../../features/work/notebook/library-model.ts';
+import { MAX_WORD_SEARCHES } from '../../features/study/word-search/library-model.ts';
+import { MAX_CROSSWORDS } from '../../features/study/crossword/library-model.ts';
+import { MAX_CARDS } from '../../features/study/index-cards/card-model.ts';
 import type { WorkspaceDataApi } from './data-api.ts';
 
 /**

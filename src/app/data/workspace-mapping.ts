@@ -1,7 +1,7 @@
 import { singletonFeatureIds } from '../../features/singleton-models.ts';
 import type { Workspace } from '../workspace-format.ts';
 import { validateWorkspaceValue } from '../workspace-format.ts';
-import { TASK_CATEGORIES } from '../../features/solve-it-grid/task-model.ts';
+import { TASK_CATEGORIES } from '../../features/work/solve-it-grid/task-model.ts';
 import type { DataOperation, DataStoreName, IndexedRow, IndexedDataStore } from '../../core/data/indexeddb.ts';
 
 /**

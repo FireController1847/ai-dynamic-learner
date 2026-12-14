@@ -25,7 +25,7 @@ import { TipsExperience } from '../../packages/tips/src/index.ts';
 import { tipsCatalog } from './tips-content.ts';
 import { Icon } from '../components/icon.ts';
 import { AppIcon } from './app-icon.ts';
-import { deliverDueCheckInNotifications } from '../features/solve-it-grid/check-in-notifications.ts';
+import { deliverDueCheckInNotifications } from '../features/work/solve-it-grid/check-in-notifications.ts';
 
 import { defineComponent, type PropType, computed, createApp, h, KeepAlive, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 

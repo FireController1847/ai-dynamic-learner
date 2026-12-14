@@ -3,7 +3,7 @@ import type { Workspace } from '../workspace-format.ts';
 import { workspaceRows } from './workspace-mapping.ts';
 import { cloudChangeEquals } from './cloud-preferences.ts';
 import { WorkspaceDataApi } from './data-api.ts';
-import { TASK_CATEGORIES } from '../../features/solve-it-grid/task-model.ts';
+import { TASK_CATEGORIES } from '../../features/work/solve-it-grid/task-model.ts';
 import { rowIsUnknown } from './workspace-compatibility.ts';
 import type { DataOperation, DataStoreName, IndexedRow } from '../../core/data/indexeddb.ts';
 
