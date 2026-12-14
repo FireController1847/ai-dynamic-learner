@@ -6,10 +6,12 @@
 
 - **Catalog:** Added subject headings, searchable and selectable tags, an introductory Dynamic Learner knowledge set in General, the Chemistry category, and full knowledge set previews with descriptions and questions.
 
+- **Preview:** Redesigned Discovery details with a knowledge-set summary, prominent library action, individual numbered question cards, and styled answer disclosures.
+
 - **Navigation:** Review now uses `/review/`; old bookmarks redirect automatically.
 
 <details>
-<summary>View 10 commits</summary>
+<summary>View 11 commits</summary>
 <ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2163845d6cf5086c22b5b16eb669d951fa28cb5e">2163845</a> — Introduce Review Discovery navigation in v1.56.0</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/32b549d08622b652ef55fc3ca961bad23d3c322f">32b549d</a> — Build Discovery search and responsive catalog layout</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/e76350e5daae6f8c69edc29bdcf5aca68c6c752e">e76350e</a> — Organize Discovery into system presets and community sections</li>
@@ -19,7 +21,8 @@
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/6024dc616d6eaf0a2987121c5bb8a4b6fa915e01">6024dc6</a> — Prioritize Discovery subjects and animate successful preset additions</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a2b1414ba6e6e6697e696c4b7c7f6c87fc2ffe36">a2b1414</a> — Refine Discovery addition confirmation into a staged animation</li>
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f619992ea2ac3204e125359fe2bf1596d760f826">f619992</a> — Preview Discovery knowledge sets before adding them</li>
-<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/760a12dfcc2e7af8fad402a0518d933c30519363">760a12d</a> — Keep card whitespace clickable between preset tags</li></ol>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/760a12dfcc2e7af8fad402a0518d933c30519363">760a12d</a> — Keep card whitespace clickable between preset tags</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/6a19ea6f9241693e40af2034b96356b1f4f93bfa">6a19ea6</a> — Polish Review Discovery knowledge set previews</li></ol>
 </details>
 
 ## v1.55.0
