@@ -4,7 +4,7 @@ import { LandingBackdrop } from './landing-backdrop.ts';
 import { appConfig } from './app-config.ts';
 import { AppIcon, type AppIconName } from './app-icon.ts';
 import { pageHref } from './navigation.ts';
-import { featureDefinitions, featureGroups, homeFolderDefinitions } from '../features/feature-definitions.ts';
+import { featureDefinitions, featureGroups, homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
 import '../styles/landing.css';
 
 const categoryPreviews = [
@@ -14,10 +14,15 @@ const categoryPreviews = [
   { id: 'master', description: 'Understand and review.', apps: ['guide', 'knowledge-check'] },
 ] as const;
 
-function previewIcon(name: AppIconName) {
-  const label = featureDefinitions.find(feature => feature.id === name)?.label ??
-    homeFolderDefinitions.find(folder => folder.id === name)?.label ?? name;
-  return h('span', { class: 'landing-category-app', key: name }, [
+function previewIcon(name: AppIconName, navigate: (event: MouseEvent, path: string) => void) {
+  const feature = featureDefinitions.find(feature => feature.id === name && !feature.hidden);
+  const folder = homeFolderDefinitions.find(folder => folder.id === name);
+  const path = feature?.path ?? (folder ? homeFolderPath(folder.id) : null);
+  const label = feature?.label ?? folder?.label ?? name;
+  return h(path ? 'a' : 'span', {
+    class: 'landing-category-app', key: name,
+    ...(path ? { href: pageHref(path), onClick: (event: MouseEvent) => navigate(event, path) } : {}),
+  }, [
     h(AppIcon, { name, imageClass: 'landing-category-icon' }),
     h('span', label),
   ]);
@@ -133,7 +138,7 @@ export const LandingPage = defineComponent({
                 h('article', { class: 'landing-category-card', key: category.id }, [
                   h('h3', featureGroups.find(group => group.id === category.id)?.label ?? category.id),
                   h('p', category.description),
-                  h('div', { class: 'landing-category-apps' }, category.apps.map(previewIcon)),
+                  h('div', { class: 'landing-category-apps' }, category.apps.map(name => previewIcon(name, (event, path) => emit('navigate', event, path)))),
                 ]),
               )),
               exploreLink(),

@@ -60,7 +60,13 @@
   justify-content: center;
   min-height: calc(100dvh - 68px);
   min-height: 100cqh;
-  padding: clamp(56px, 9vw, 112px) clamp(18px, 5vw, 48px);
+  --landing-hero-padding: clamp(24px, 6vh, 80px);
+  padding-inline: clamp(18px, 5vw, 48px);
+  padding-block-start: var(--landing-hero-padding);
+  /* The hero begins below the navbar. Reserve its exact height on the
+     opposite side so the content centers in the full browser viewport. */
+  padding-block-end: calc(var(--landing-hero-padding) + 69px);
+  padding-block-end: calc(var(--landing-hero-padding) + max(0px, 100dvh - 100cqh));
   text-align: center;
   position: relative;
   isolation: isolate;
@@ -207,8 +213,11 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--brand-text);
+  text-decoration: none;
+  border-radius: var(--radius);
 }
+.landing-category-app:hover { text-decoration: underline; }
 .landing-category-icon { width: 30px; height: 30px; object-fit: contain; }
 .landing-footer {
   display: flex;
@@ -233,7 +242,7 @@
 @media (max-width: 600px) {
   .landing-navbar-inner { justify-content: center; }
   .landing-navbar-inner .landing-explore { margin-inline-start: auto; }
-  .landing-hero { padding-block: 48px; }
+  .landing-hero { --landing-hero-padding: clamp(20px, 4vh, 48px); }
   .landing-category-grid { grid-template-columns: 1fr; gap: 12px; }
   .landing-preview-composition { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; }
   .landing-preview-notebook { grid-column: 1 / -1; grid-row: 1; min-height: 0; }

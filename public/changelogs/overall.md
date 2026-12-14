@@ -4,7 +4,8 @@
 
 - **Welcome:** Added a public landing page introducing Dynamic Learner's student-first purpose, sample learning experiences, and four app categories.
 - **Navigation:** Explore the existing apps list without signing in. First-time visitors see the introduction; signed-in users revisit it monthly, while guests can continue exploring during their visit.
-- **Design:** The full-height landing hero includes an animated, theme-aware study-sketch background, interactive sketch bursts, a pause control, and reduced-motion support.
+- **Design:** The full-height landing hero centers its content in the viewport and includes an animated, theme-aware study-sketch background, interactive sketch bursts, a pause control, and reduced-motion support.
+- **Discoverability:** The landing page is the public introduction with dedicated search and social metadata, a sitemap, and links from the app navigation and project README; individual apps retain their direct links.
 - **Compatibility:** Review now lives at `/review/`. Legacy `/knowledge-check/` and `/knowledge-set/` URLs redirect to the new address while existing workspace data remains compatible.
 
 <details>

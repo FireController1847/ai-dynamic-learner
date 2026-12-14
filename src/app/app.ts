@@ -1,6 +1,7 @@
 import type { TipsHandle } from '../../packages/tips/src/index.ts';
 import '../styles/index.css';
 import { appConfig } from './app-config.ts';
+import { applyRouteMetadata } from './route-metadata.ts';
 import { isSingletonFeature } from '../features/singleton-models.ts';
 import { features } from '../features/feature-registry.ts';
 import { homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
@@ -198,6 +199,7 @@ const App = defineComponent({
     let focusContentOnClose = false;
     const { currentPath, navigate, replaceRoute } = useNavigation(onNavigate);
     const landing = useLandingEntry(currentPath, accountSession.state, replaceRoute);
+    watch(currentPath, applyRouteMetadata, { immediate: true });
     function explore(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
           event.ctrlKey || event.shiftKey || event.altKey) return;

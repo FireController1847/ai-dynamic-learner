@@ -8,7 +8,7 @@ import CopyPlugin from 'copy-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { siteConfig } from './build/site-config.mts';
-import { notFoundPage, pageTemplateData, redirectPage } from './build/page-metadata.mts';
+import { notFoundPage, pageTemplateData, redirectPage, sitemapXml } from './build/page-metadata.mts';
 import { canonicalFeatureRoute } from './src/features/feature-definitions.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -98,6 +98,25 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         templateContent: notFoundPage(site.basePath),
         inject: false,
       }),
+      // Publish canonical discoverable routes, including the public landing
+      // page, but never the workspace hub, profile, hidden apps or aliases.
+      {
+        apply(compiler) {
+          compiler.hooks.thisCompilation.tap('PublicSitemap', compilation => {
+            compilation.hooks.processAssets.tap({
+              name: 'PublicSitemap', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+            }, () => {
+              const sitemap = sitemapXml(site);
+              if (!sitemap || !site.baseUrl) return;
+              compilation.emitAsset('sitemap.xml', new webpack.sources.RawSource(sitemap));
+              // A robots.txt is only authoritative at an origin's root.
+              if (site.basePath === '/') compilation.emitAsset('robots.txt', new webpack.sources.RawSource(
+                `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', site.baseUrl).href}\n`,
+              ));
+            });
+          });
+        },
+      },
       new CopyPlugin({ patterns: [
         { from: 'src/assets', to: 'assets' },
         { from: 'public/changelogs', to: 'changelogs' },

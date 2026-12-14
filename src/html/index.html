@@ -4,7 +4,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title><%= htmlWebpackPlugin.options.page.title %></title>
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <%= htmlWebpackPlugin.options.page.richMetadata %>
     <%= htmlWebpackPlugin.options.page.structuredData %>
     <base href="<%= htmlWebpackPlugin.options.page.basePath %>">
@@ -33,6 +32,6 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><%= htmlWebpackPlugin.options.page.initialContent %></div>
   </body>
 </html>

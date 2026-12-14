@@ -64,7 +64,7 @@ The interface uses a Fluent-inspired visual language with neutral surfaces, comp
 
 The latest published GitHub Pages snapshot is available here:
 
-**[Open Dynamic Learner →](https://firecontroller1847.github.io/ai-dynamic-learner/)**
+**[Explore Dynamic Learner →](https://firecontroller1847.github.io/ai-dynamic-learner/landing/)**
 
 GitHub Pages is deployed manually, so the published site may occasionally lag behind the latest commit on `main`.
 

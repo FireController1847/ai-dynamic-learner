@@ -136,9 +136,9 @@ export const NavigationDrawer = defineComponent({
         h('div', { class: 'drawer-header' }, [
           h('a', {
             class: 'drawer-brand',
-            href: props.homeHref,
-            'aria-label': 'Go to ' + props.title + ' home',
-            onClick: (event: MouseEvent) => emit('navigate', event, '/'),
+            href: pageHref('/landing/'),
+            'aria-label': 'Visit ' + props.title + ' website',
+            onClick: (event: MouseEvent) => emit('navigate', event, '/landing/'),
           }, [
             h(AppIcon, { name: props.logoName, imageClass: 'app-logo drawer-logo' }),
             h('span', { class: 'drawer-title' }, props.title),
@@ -152,6 +152,12 @@ export const NavigationDrawer = defineComponent({
           }, [h('span', { 'aria-hidden': 'true' }, '×')]),
         ]),
         h('nav', { class: 'drawer-navigation', 'aria-label': 'Learning apps' }, [
+          h('a', {
+            href: props.homeHref + '?explore=1',
+            class: 'navigation-link',
+            'aria-current': props.activePath === '/' ? 'page' : undefined,
+            onClick: (event: MouseEvent) => emit('navigate', event, '/'),
+          }, [h(Icon, { name: 'grid' }), h('span', 'All apps')]),
           (() => {
             const tools = groupEntries('tools');
             const toolsActive = props.items.some(item => !item.homeFolder && item.group === 'tools' && item.path === props.activePath) ||

@@ -13,6 +13,12 @@ export const appConfig = Object.freeze({
   version: '1.4.0',
   description: 'A browser-native collection of focused learning tools for studying, organizing material, and reviewing at your own pace.',
   repositoryUrl: 'https://github.com/FireController1847/ai-dynamic-learner',
+  landing: Object.freeze({
+    path: '/landing/',
+    title: 'Dynamic Learner — Free Study Tools for Students',
+    description: 'Completely free. Designed by students. Designed for students. Take notes, make flashcards, build quizzes and study for exams. No account required.',
+    keywords: Object.freeze(['free study tools', 'student study tools', 'free flashcards', 'online notebook', 'practice quizzes', 'exam preparation']),
+  }),
   license: 'Apache-2.0',
   metadata: Object.freeze({
     language: 'en',
