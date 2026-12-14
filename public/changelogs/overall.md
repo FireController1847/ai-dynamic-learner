@@ -1,3 +1,9 @@
+## v1.4.2
+
+<small data-utc="2026-12-14T00:14:39Z">2026-12-14 at 00:14 UTC</small>
+
+- **Welcome:** The landing hero fills the available viewport beneath its navbar on desktop and mobile. Clicking or tapping its background creates playful study-themed sketch bursts, and existing illustrations react to direct clicks.
+
 ## v1.4.1
 
 <small data-utc="2026-12-14T00:12:16Z">2026-12-14 at 00:12 UTC</small>

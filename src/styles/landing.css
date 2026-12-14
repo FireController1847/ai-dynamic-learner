@@ -4,14 +4,23 @@
   min-height: 100vh;
   min-height: 100dvh;
   height: 100dvh;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   color: var(--text-color);
   background: var(--page-background);
-  scroll-padding-top: 76px;
+}
+/* The scrollport is exactly the remaining viewport, even when the navbar
+   wraps onto multiple rows. Its block size is the hero's reference. */
+.landing-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  container-type: size;
 }
 .landing-navbar {
-  position: sticky;
-  top: 0;
+  flex: 0 0 auto;
+  position: relative;
   z-index: 5;
   background: var(--page-background);
   border-bottom: 1px solid var(--border-color);
@@ -49,7 +58,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: min(650px, calc(100dvh - 68px));
+  min-height: calc(100dvh - 68px);
+  min-height: 100cqh;
   padding: clamp(56px, 9vw, 112px) clamp(18px, 5vw, 48px);
   text-align: center;
   position: relative;
@@ -65,6 +75,8 @@
   letter-spacing: -0.035em;
   font-weight: 700;
 }
+.landing-hero > .app-icon-picture,
+.landing-hero h1 { position: relative; z-index: 1; }
 .landing-hero h1 span { display: block; }
 .landing-hero-accent { color: var(--brand-text); }
 .landing-section-copy {
@@ -221,7 +233,7 @@
 @media (max-width: 600px) {
   .landing-navbar-inner { justify-content: center; }
   .landing-navbar-inner .landing-explore { margin-inline-start: auto; }
-  .landing-hero { min-height: 470px; padding-block: 56px; }
+  .landing-hero { padding-block: 48px; }
   .landing-category-grid { grid-template-columns: 1fr; gap: 12px; }
   .landing-preview-composition { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; }
   .landing-preview-notebook { grid-column: 1 / -1; grid-row: 1; min-height: 0; }

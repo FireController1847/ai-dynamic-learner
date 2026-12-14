@@ -1,4 +1,4 @@
-import { defineComponent, h } from 'vue';
+import { defineComponent, h, onBeforeUnmount, ref, watch } from 'vue';
 import '../styles/landing-backdrop.css';
 
 // An original collection of subject motifs. These are decorative line
@@ -14,7 +14,17 @@ const motifs = [
   { kind: 'checklist', x: 69, y: 91, size: 65, rotation: 11, delay: -3, duration: 19 },
 ] as const;
 
-function artwork(kind: typeof motifs[number]['kind']) {
+type MotifKind = typeof motifs[number]['kind'];
+
+interface SketchBurst {
+  id: number;
+  x: number;
+  y: number;
+  kind: MotifKind;
+  target?: MotifKind;
+}
+
+function artwork(kind: MotifKind) {
   const path = (d: string) => h('path', { d });
   const circle = (cx: number, cy: number, r: number) => h('circle', { cx, cy, r });
   switch (kind) {
@@ -51,31 +61,109 @@ function artwork(kind: typeof motifs[number]['kind']) {
   }
 }
 
+function sketch(kind: MotifKind) {
+  return h('svg', {
+    viewBox: '0 0 64 64', fill: 'none', stroke: 'currentColor',
+    'stroke-width': 1.65, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    focusable: 'false',
+  }, artwork(kind));
+}
+
+function renderBurst(burst: SketchBurst) {
+  return h('div', {
+    key: burst.id,
+    class: 'landing-sketch-burst',
+    style: { left: burst.x + 'px', top: burst.y + 'px' },
+  }, [
+    h('span', { class: 'landing-sketch-ring' }),
+    h('span', { class: 'landing-sketch-pop' }, [sketch(burst.kind)]),
+    ...Array.from({ length: 8 }, (_, index) => {
+      const angle = index * Math.PI / 4 + burst.id * 0.17;
+      const distance = index % 2 ? 46 : 70;
+      return h('span', {
+        key: index,
+        class: 'landing-sketch-spark',
+        style: {
+          '--dx': Math.round(Math.cos(angle) * distance) + 'px',
+          '--dy': Math.round(Math.sin(angle) * distance) + 'px',
+          '--angle': Math.round(angle * 180 / Math.PI) + 'deg',
+        },
+      });
+    }),
+  ]);
+}
+
 export const LandingBackdrop = defineComponent({
   name: 'LandingBackdrop',
   props: { paused: Boolean },
   setup(props) {
+    const bursts = ref<SketchBurst[]>([]);
+    const expiry = new Map<number, number>();
+    let nextId = 0;
+
+    function removeBurst(id: number) {
+      const timer = expiry.get(id);
+      if (timer !== undefined) window.clearTimeout(timer);
+      expiry.delete(id);
+      bursts.value = bursts.value.filter(burst => burst.id !== id);
+    }
+
+    function clearBursts() {
+      for (const timer of expiry.values()) window.clearTimeout(timer);
+      expiry.clear();
+      bursts.value = [];
+    }
+
+    function interact(event: MouseEvent) {
+      if (props.paused || event.button !== 0 ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const surface = event.currentTarget;
+      if (!(surface instanceof HTMLElement)) return;
+      const rect = surface.getBoundingClientRect();
+      const target = event.target instanceof Element
+        ? event.target.closest<HTMLElement>('[data-landing-motif]')?.dataset.landingMotif
+        : undefined;
+      const hit = motifs.find(motif => motif.kind === target);
+      const id = ++nextId;
+      const kind = hit?.kind ?? motifs[(id - 1) % motifs.length].kind;
+      // Cap decorative work, including timers, during repeated clicks.
+      if (bursts.value.length >= 10) removeBurst(bursts.value[0].id);
+      bursts.value.push({
+        id, x: event.clientX - rect.left, y: event.clientY - rect.top,
+        kind, target: hit?.kind,
+      });
+      expiry.set(id, window.setTimeout(() => removeBurst(id), 1050));
+    }
+
+    watch(() => props.paused, paused => { if (paused) clearBursts(); });
+    onBeforeUnmount(clearBursts);
+
     return () => h('div', {
       class: ['landing-backdrop', { 'is-paused': props.paused }],
       'aria-hidden': 'true',
+      onClick: interact,
     }, [
       h('div', { class: 'landing-backdrop-grid' }),
       h('div', { class: 'landing-backdrop-wash landing-backdrop-wash--blue' }),
       h('div', { class: 'landing-backdrop-wash landing-backdrop-wash--cyan' }),
-      ...motifs.map(motif => h('div', {
-        key: motif.kind,
-        class: ['landing-motif', 'landing-motif--' + motif.kind],
-        style: {
-          '--x': motif.x + '%', '--y': motif.y + '%',
-          '--size': motif.size + 'px', '--tilt': motif.rotation + 'deg',
-          '--delay': motif.delay + 's', '--duration': motif.duration + 's',
-        },
-      }, [h('svg', {
-        viewBox: '0 0 64 64', fill: 'none', stroke: 'currentColor',
-        'stroke-width': 1.65, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-        focusable: 'false',
-      }, artwork(motif.kind))])),
+      ...motifs.map(motif => {
+        const hit = [...bursts.value].reverse().find(burst => burst.target === motif.kind);
+        return h('div', {
+          key: motif.kind,
+          'data-landing-motif': motif.kind,
+          class: ['landing-motif', 'landing-motif--' + motif.kind],
+          style: {
+            '--x': motif.x + '%', '--y': motif.y + '%',
+            '--size': motif.size + 'px', '--tilt': motif.rotation + 'deg',
+            '--delay': motif.delay + 's', '--duration': motif.duration + 's',
+          },
+        }, [h('div', {
+          key: hit?.id ?? 0,
+          class: ['landing-motif-artwork', { 'is-reacting': !!hit }],
+        }, [sketch(motif.kind)])]);
+      }),
       h('div', { class: 'landing-backdrop-center' }),
+      ...bursts.value.map(renderBurst),
     ]);
   },
 });

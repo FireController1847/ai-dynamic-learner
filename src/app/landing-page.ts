@@ -100,52 +100,54 @@ export const LandingPage = defineComponent({
           exploreLink(),
         ]),
       ]),
-      h('main', { class: 'landing-main' }, [
-        h('section', { class: 'landing-hero', 'aria-labelledby': 'landing-heading' }, [
-          h(LandingBackdrop, { paused: motionPaused.value }),
-          h(AppIcon, { name: 'dynamic-learner', imageClass: 'landing-hero-icon' }),
-          h('h1', { id: 'landing-heading' }, [
-            h('span', 'Completely free.'),
-            h('span', 'Designed by students.'),
-            h('span', { class: 'landing-hero-accent' }, 'Designed for students.'),
+      h('div', { class: 'landing-scroll' }, [
+        h('main', { class: 'landing-main' }, [
+          h('section', { class: 'landing-hero', 'aria-labelledby': 'landing-heading' }, [
+            h(LandingBackdrop, { paused: motionPaused.value }),
+            h(AppIcon, { name: 'dynamic-learner', imageClass: 'landing-hero-icon' }),
+            h('h1', { id: 'landing-heading' }, [
+              h('span', 'Completely free.'),
+              h('span', 'Designed by students.'),
+              h('span', { class: 'landing-hero-accent' }, 'Designed for students.'),
+            ]),
+            h('button', {
+              type: 'button',
+              class: 'icon-button landing-motion-toggle',
+              'aria-label': motionPaused.value ? 'Resume background animation' : 'Pause background animation',
+              title: motionPaused.value ? 'Resume background animation' : 'Pause background animation',
+              onClick: () => { motionPaused.value = !motionPaused.value; },
+            }, [h(Icon, { name: motionPaused.value ? 'play' : 'pause' })]),
           ]),
-          h('button', {
-            type: 'button',
-            class: 'icon-button landing-motion-toggle',
-            'aria-label': motionPaused.value ? 'Resume background animation' : 'Pause background animation',
-            title: motionPaused.value ? 'Resume background animation' : 'Pause background animation',
-            onClick: () => { motionPaused.value = !motionPaused.value; },
-          }, [h(Icon, { name: motionPaused.value ? 'play' : 'pause' })]),
-        ]),
-        h('section', { class: 'landing-product', 'aria-labelledby': 'landing-product-heading' }, [
-          h('div', { class: 'landing-section-inner' }, [
-            h('h2', { id: 'landing-product-heading' }, 'Learning, your way.'),
-            productPreview(),
-            h('p', { class: 'landing-section-copy' },
-              'From taking your first lecture notes to preparing for your final exam.'),
+          h('section', { class: 'landing-product', 'aria-labelledby': 'landing-product-heading' }, [
+            h('div', { class: 'landing-section-inner' }, [
+              h('h2', { id: 'landing-product-heading' }, 'Learning, your way.'),
+              productPreview(),
+              h('p', { class: 'landing-section-copy' },
+                'From taking your first lecture notes to preparing for your final exam.'),
+            ]),
+          ]),
+          h('section', { class: 'landing-categories', 'aria-labelledby': 'landing-categories-heading' }, [
+            h('div', { class: 'landing-section-inner' }, [
+              h('h2', { id: 'landing-categories-heading' }, 'Everything you need to learn.'),
+              h('div', { class: 'landing-category-grid' }, categoryPreviews.map(category =>
+                h('article', { class: 'landing-category-card', key: category.id }, [
+                  h('h3', featureGroups.find(group => group.id === category.id)?.label ?? category.id),
+                  h('p', category.description),
+                  h('div', { class: 'landing-category-apps' }, category.apps.map(previewIcon)),
+                ]),
+              )),
+              exploreLink(),
+            ]),
           ]),
         ]),
-        h('section', { class: 'landing-categories', 'aria-labelledby': 'landing-categories-heading' }, [
-          h('div', { class: 'landing-section-inner' }, [
-            h('h2', { id: 'landing-categories-heading' }, 'Everything you need to learn.'),
-            h('div', { class: 'landing-category-grid' }, categoryPreviews.map(category =>
-              h('article', { class: 'landing-category-card', key: category.id }, [
-                h('h3', featureGroups.find(group => group.id === category.id)?.label ?? category.id),
-                h('p', category.description),
-                h('div', { class: 'landing-category-apps' }, category.apps.map(previewIcon)),
-              ]),
-            )),
-            exploreLink(),
-          ]),
+        h('footer', { class: 'landing-footer' }, [
+          h('span', appConfig.name),
+          h('a', { href: appConfig.repositoryUrl }, 'GitHub'),
+          h('a', {
+            href: pageHref('/changelog/'),
+            onClick: (event: MouseEvent) => emit('navigate', event, '/changelog/'),
+          }, 'Changelog'),
         ]),
-      ]),
-      h('footer', { class: 'landing-footer' }, [
-        h('span', appConfig.name),
-        h('a', { href: appConfig.repositoryUrl }, 'GitHub'),
-        h('a', {
-          href: pageHref('/changelog/'),
-          onClick: (event: MouseEvent) => emit('navigate', event, '/changelog/'),
-        }, 'Changelog'),
       ]),
     ]);
   },
