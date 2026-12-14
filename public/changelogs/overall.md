@@ -1,3 +1,14 @@
+## v1.4.2
+
+<small data-utc="2026-12-14T00:31:02Z">2026-12-14 at 00:31 UTC</small>
+
+- **Welcome:** Keep the landing page footer compact and content-sized across screen sizes without changing the full-height hero.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b6cf763e7c4718de3e93e10f509b88ec77642715">b6cf763</a> — Keep the landing footer compact in Dynamic Learner v1.4.2</li></ol>
+</details>
+
 ## v1.4.1
 
 <small data-utc="2026-12-14T00:27:20Z">2026-12-14 at 00:27 UTC</small>
