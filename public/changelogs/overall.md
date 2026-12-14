@@ -1,46 +1,18 @@
-## v1.4.2
-
-<small data-utc="2026-12-14T00:15:04Z">2026-12-14 at 00:15 UTC</small>
-
-- **Welcome:** The landing hero fills the available viewport beneath its navbar on desktop and mobile. Clicking or tapping its background creates playful study-themed sketch bursts, and existing illustrations react to direct clicks.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/af2760d7a9090201a84001976a60e1766649e898">af2760d</a> — Fill the landing viewport and add interactive study sketches in v1.4.2</li></ol>
-</details>
-
-## v1.4.1
-
-<small data-utc="2026-12-14T00:12:16Z">2026-12-14 at 00:12 UTC</small>
-
-- **Welcome:** Simplified the landing page hero and added an original animated study-sketch background with theme-aware colors, a pause control, and reduced-motion support.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f6489da782d4ff2315022de48dbbb7c0b06ff0d1">f6489da</a> — Polish the landing hero with an animated study backdrop in v1.4.1</li></ol>
-</details>
-
 ## v1.4.0
 
 <small data-utc="2026-12-14T00:09:48Z">2026-12-14 at 00:09 UTC</small>
 
 - **Welcome:** Added a public landing page introducing Dynamic Learner's student-first purpose, sample learning experiences, and four app categories.
 - **Navigation:** Explore the existing apps list without signing in. First-time visitors see the introduction; signed-in users revisit it monthly, while guests can continue exploring during their visit.
+- **Design:** The full-height landing hero includes an animated, theme-aware study-sketch background, interactive sketch bursts, a pause control, and reduced-motion support.
+- **Compatibility:** Review now lives at `/review/`. Legacy `/knowledge-check/` and `/knowledge-set/` URLs redirect to the new address while existing workspace data remains compatible.
 
 <details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c5b8a6532a6550c807200a5128086edc26a4cefa">c5b8a65</a> — Add student-first public landing page in Dynamic Learner v1.4.0</li></ol>
-</details>
-
-## v1.3.1
-
-<small data-utc="2026-12-13T23:43:12Z">2026-12-13 at 23:43 UTC</small>
-
-- **Navigation:** Review now lives at `/review/`. Legacy `/knowledge-check/` and `/knowledge-set/` URLs redirect to the new address while existing workspace data remains compatible.
-
-<details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/d94f06b7848aab78a193d100a76082122108851d">d94f06b</a> — Migrate Review to /review/ with legacy redirects in Dynamic Learner v1.3.1</li></ol>
+<summary>View 4 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/d94f06b7848aab78a193d100a76082122108851d">d94f06b</a> — Migrate Review to /review/ with legacy redirects in Dynamic Learner v1.3.1</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c5b8a6532a6550c807200a5128086edc26a4cefa">c5b8a65</a> — Add student-first public landing page in Dynamic Learner v1.4.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f6489da782d4ff2315022de48dbbb7c0b06ff0d1">f6489da</a> — Polish the landing hero with an animated study backdrop in v1.4.1</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/af2760d7a9090201a84001976a60e1766649e898">af2760d</a> — Fill the landing viewport and add interactive study sketches in v1.4.2</li></ol>
 </details>
 
 ## v1.3.0
