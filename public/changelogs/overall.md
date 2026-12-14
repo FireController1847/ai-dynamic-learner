@@ -1,8 +1,13 @@
 ## v1.4.1
 
-<small data-utc="2026-12-14T00:12:13Z">2026-12-14 at 00:12 UTC</small>
+<small data-utc="2026-12-14T00:12:16Z">2026-12-14 at 00:12 UTC</small>
 
 - **Welcome:** Simplified the landing page hero and added an original animated study-sketch background with theme-aware colors, a pause control, and reduced-motion support.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f6489da782d4ff2315022de48dbbb7c0b06ff0d1">f6489da</a> — Polish the landing hero with an animated study backdrop in v1.4.1</li></ol>
+</details>
 
 ## v1.4.0
 
