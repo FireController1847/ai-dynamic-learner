@@ -29,7 +29,9 @@ Shared behavior belongs below features only when the abstraction is genuinely re
 
 `src/features/feature-definitions.ts` is the browser-neutral source for feature IDs, labels, versions, paths, groups, descriptions, and metadata artwork. `feature-registry.ts` associates those definitions with Vue components.
 
-The app shell derives the active feature from the canonical path. Home is `/`; each feature has its own slash-terminated route. `src/app/navigation.ts` coordinates History API navigation and leave guards.
+App implementations are organized by Home group (`tools`, `work`, `study`, `master`) and canonical route segments under `src/features/`. Formal Languages and Chemistry tools retain their route folders inside `tools/`. Group-local shared code lives beside those apps; `tool-embeds/` is shared across groups. Review lives in `master/review/` while retaining its stable `knowledge-check` identifier for persistence and changelogs. Source organization does not determine public URLs.
+
+The app shell derives the active feature from the canonical path. The application hub remains `/`; `/landing/` is the public introduction. `src/app/landing-entry.ts` handles only initial visits to the bare hub URL, waiting for account restoration when needed. Signed-in users remember exploration per account and browser for the current local calendar month; guests remember exploration for the current tab session. The preference is separate from workspace storage and never redirects direct app links or in-app navigation. Each feature has its own slash-terminated route. `src/app/navigation.ts` coordinates History API navigation and leave guards.
 
 When adding a feature:
 1. add its definition;
@@ -67,7 +69,7 @@ Browser-local presentation state that is not part of user content (for example t
 
 ## Build and assets
 
-Review's publishing foundation lives in `features/knowledge-check/publishing/`:
+Review's publishing foundation lives in `src/features/master/review/publishing/`:
 validated authored snapshots become concrete, layout-specific document views for
 future delivery adapters. Paged.js pagination runs on demand inside a dedicated
 iframe so its global DOM/style work cannot affect the app. Setup/preparation is
@@ -79,7 +81,7 @@ Webpack emits hashed JS/CSS bundles and copies `src/assets/` recursively to `dis
 
 `build/site-config.mts` and `build/page-metadata.mts` create route HTML and metadata. GitHub Pages uses the same production build; see `github-pages.md`.
 
-Solve-It Grid shares the dated library with Todo List. Its feature-owned four-list builder and round controller live under `features/solve-it-grid/`. Stable task IDs carry completion independently from each round's randomly selected references. IndexedDB stores tasks individually; round selection is saved separately from animation state. See `solve-it-grid.md`.
+Solve-It Grid shares the dated library with Todo List. Its feature-owned four-list builder and round controller live under `src/features/work/solve-it-grid/`. Stable task IDs carry completion independently from each round's randomly selected references. IndexedDB stores tasks individually; round selection is saved separately from animation state. See `solve-it-grid.md`.
 
 
 ## Review session configuration
@@ -110,7 +112,7 @@ Fill-in-the-Blanks number matching is centralized in `src/core/fill-blank.ts` fo
 
 Review AI generation uses `ReviewAiPreferences.mixMode` (`custom` or `ai`) as transient configuration in `ai-creation.ts`, with conditional prompt generation/import warning policy in `ai-import-format.ts`. Count validity is independent of weights; custom mode allocates/compares type quotas, while AI mode presents all supported question-type schemas and validates generated questions without a quota. Neither mode changes persisted question records or workspace format.
 
-Review completed assessment history is modeled and validated in `src/features/knowledge-check/attempt-history.ts`, stored with the set's `history` collection, and surfaced in `attempt-history-view.ts`. The archive owns original question templates and separately validated generated variants; it is independent of browser-local active/paused session snapshots. Workspace IndexedDB mapping and observer preserve the optional history field in the `reviewSets` record, so backups and cross-tab restoration are consistent. `KnowledgeSession` reuses its results UI for a read-only archived view without recording statistics.
+Review completed assessment history is modeled and validated in `src/features/master/review/attempt-history.ts`, stored with the set's `history` collection, and surfaced in `attempt-history-view.ts`. The archive owns original question templates and separately validated generated variants; it is independent of browser-local active/paused session snapshots. Workspace IndexedDB mapping and observer preserve the optional history field in the `reviewSets` record, so backups and cross-tab restoration are consistent. `KnowledgeSession` reuses its results UI for a read-only archived view without recording statistics.
 
 `src/components/latex-module.ts` owns math tokenization/rendering for the shared `markdown-renderer.ts`, so Notebook previews and every `MarkdownContent` consumer use the same math support. CSS and font resources are bundled via webpack (no runtime CDN); Markdown source and exported content remain unchanged. Code spans and fenced blocks stay literal.
 

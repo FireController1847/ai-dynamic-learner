@@ -1,3 +1,23 @@
+## v1.4.0
+
+<small data-utc="2026-12-14T00:16:18Z">2026-12-14 at 00:16 UTC</small>
+
+- **Welcome:** Added a public landing page introducing Dynamic Learner's student-first purpose, sample learning experiences, and four app categories.
+- **Navigation:** Explore the existing apps list without signing in. First-time visitors see the introduction; signed-in users revisit it monthly, while guests can continue exploring during their visit.
+- **Design:** The full-height landing hero centers its content in the viewport and includes an animated, theme-aware study-sketch background, interactive sketch bursts, a pause control, and reduced-motion support.
+- **Discoverability:** The landing page is the public introduction with dedicated search and social metadata, a sitemap, and links from the app navigation and project README; individual apps retain their direct links.
+- **Compatibility:** Review now lives at `/review/`. Legacy `/knowledge-check/` and `/knowledge-set/` URLs redirect to the new address while existing workspace data remains compatible.
+
+<details>
+<summary>View 6 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/d94f06b7848aab78a193d100a76082122108851d">d94f06b</a> — Migrate Review to /review/ with legacy redirects in Dynamic Learner v1.3.1</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c5b8a6532a6550c807200a5128086edc26a4cefa">c5b8a65</a> — Add student-first public landing page in Dynamic Learner v1.4.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f6489da782d4ff2315022de48dbbb7c0b06ff0d1">f6489da</a> — Polish the landing hero with an animated study backdrop in v1.4.1</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/af2760d7a9090201a84001976a60e1766649e898">af2760d</a> — Fill the landing viewport and add interactive study sketches in v1.4.2</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1564c5ec733a8756ff228c70ad6c1609d03ffa1c">1564c5e</a> — Consolidate unreleased Dynamic Learner changes into v1.4.0</li>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b9c9b554ceb0a88c9f664d347b09f4a95305612e">b9c9b55</a> — Center the landing splash and make it the public site entry</li></ol>
+</details>
+
 ## v1.3.0
 
 <small data-utc="2026-12-13T22:50:07Z">2026-12-13 at 22:50 UTC</small>

@@ -1,19 +1,19 @@
-import { emptyPushdown, validatePushdown, emptyMachine, validateMachine, type PushdownModel, type MachineDraft } from '../features/formal-languages/machine-model.ts';
-import { emptyContextFreeGrammar, validateContextFreeGrammar, type ContextFreeGrammarModel } from '../features/context-free-grammar/model.ts';
-import { emptyTransitionGraph, validateTransitionGraph, type TransitionGraphModel } from '../features/transition-graph/model.ts';
-import { emptyFiniteAutomata, validateFiniteAutomata, type FiniteAutomataModel } from '../features/finite-automata/model.ts';
+import { emptyPushdown, validatePushdown, emptyMachine, validateMachine, type PushdownModel, type MachineDraft } from '../features/tools/formal-languages/shared/machine-model.ts';
+import { emptyContextFreeGrammar, validateContextFreeGrammar, type ContextFreeGrammarModel } from '../features/tools/formal-languages/context-free-grammar/model.ts';
+import { emptyTransitionGraph, validateTransitionGraph, type TransitionGraphModel } from '../features/tools/formal-languages/transition-graph/model.ts';
+import { emptyFiniteAutomata, validateFiniteAutomata, type FiniteAutomataModel } from '../features/tools/formal-languages/finite-automata/model.ts';
 import { singletonFeatureIds, singletonIsEmpty } from '../features/singleton-models.ts';
-import { emptyRegularExpression, validateRegularExpression, type RegularExpressionModel } from '../features/regular-expression/model.ts';
-import { validateKnowledgeCheck, type KnowledgeCheck } from '../features/knowledge-check/library-model.ts';
-import { validateGuide, type GuideModel } from '../features/guide/library-model.ts';
+import { emptyRegularExpression, validateRegularExpression, type RegularExpressionModel } from '../features/tools/formal-languages/regular-expression/model.ts';
+import { validateKnowledgeCheck, type KnowledgeCheck } from '../features/master/review/library-model.ts';
+import { validateGuide, type GuideModel } from '../features/master/guide/library-model.ts';
 import { isRecord } from '../core/validation.ts';
-import type { Notebook } from '../features/notebook/library-model.ts';
-import type { IndexCards } from '../features/index-cards/tree-model.ts';
-import type { WordSearch } from '../features/word-search/library-model.ts';
-import type { Crossword } from '../features/crossword/library-model.ts';
-import { validateTodoLists, type TodoLists } from '../features/todo-list/library-model.ts';
+import type { Notebook } from '../features/work/notebook/library-model.ts';
+import type { IndexCards } from '../features/study/index-cards/tree-model.ts';
+import type { WordSearch } from '../features/study/word-search/library-model.ts';
+import type { Crossword } from '../features/study/crossword/library-model.ts';
+import { validateTodoLists, type TodoLists } from '../features/work/todo-list/library-model.ts';
 import { emptyStatistics, validateStatistics, type StatisticsData } from '../core/statistics.ts';
-import { validateSolveItGrid, type SolveItGridModel } from '../features/solve-it-grid/library-model.ts';
+import { validateSolveItGrid, type SolveItGridModel } from '../features/work/solve-it-grid/library-model.ts';
 
 export interface Workspace {
   format: 'dynamic-learner';
@@ -22,10 +22,10 @@ export interface Workspace {
   features: { 'pushdown-automata': PushdownModel; 'turing-machine': MachineDraft; 'post-machine': MachineDraft; 'context-free-grammar': ContextFreeGrammarModel; 'transition-graph': TransitionGraphModel; 'finite-automata': FiniteAutomataModel; 'regular-expression': RegularExpressionModel; notebook: Notebook; 'todo-list': TodoLists; 'solve-it-grid': SolveItGridModel; 'index-cards': IndexCards; 'word-search': WordSearch; crossword: Crossword; 'guide': GuideModel; 'knowledge-check': KnowledgeCheck };
 }
 
-import { validateNotebook } from '../features/notebook/library-model.ts';
-import { validateIndexCards } from '../features/index-cards/tree-model.ts';
-import { validateWordSearch } from '../features/word-search/library-model.ts';
-import { validateCrossword } from '../features/crossword/library-model.ts';
+import { validateNotebook } from '../features/work/notebook/library-model.ts';
+import { validateIndexCards } from '../features/study/index-cards/tree-model.ts';
+import { validateWordSearch } from '../features/study/word-search/library-model.ts';
+import { validateCrossword } from '../features/study/crossword/library-model.ts';
 
 // Limit import file size independently of IndexedDB's live storage quota.
 export const MAX_BACKUP_BYTES = 128 * 1024 * 1024;

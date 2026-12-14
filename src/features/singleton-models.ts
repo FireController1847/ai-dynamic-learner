@@ -1,8 +1,8 @@
-import { machineIsEmpty, pushdownIsEmpty } from './formal-languages/machine-model.ts';
-import { contextFreeGrammarIsEmpty } from './context-free-grammar/model.ts';
-import { transitionGraphIsEmpty } from './transition-graph/model.ts';
-import { regularExpressionIsEmpty } from './regular-expression/model.ts';
-import { finiteAutomataIsEmpty } from './finite-automata/model.ts';
+import { machineIsEmpty, pushdownIsEmpty } from './tools/formal-languages/shared/machine-model.ts';
+import { contextFreeGrammarIsEmpty } from './tools/formal-languages/context-free-grammar/model.ts';
+import { transitionGraphIsEmpty } from './tools/formal-languages/transition-graph/model.ts';
+import { regularExpressionIsEmpty } from './tools/formal-languages/regular-expression/model.ts';
+import { finiteAutomataIsEmpty } from './tools/formal-languages/finite-automata/model.ts';
 
 // Library-free editors own a single featureState row, not a collection root.
 export const singletonFeatureIds = ['regular-expression', 'finite-automata', 'transition-graph', 'context-free-grammar', 'pushdown-automata', 'turing-machine', 'post-machine'] as const;

@@ -1,7 +1,7 @@
 import { createId, isValidId } from '../../core/ids.ts';
 import { DataApiError, type DataCommit, type DataOperation, type IndexedRow } from '../../core/data/indexeddb.ts';
-import { MAX_LISTS } from '../../features/todo-list/library-model.ts';
-import { MAX_SECTIONS, MAX_TASKS, newSection, newTask, validateSections } from '../../features/todo-list/task-model.ts';
+import { MAX_LISTS } from '../../features/work/todo-list/library-model.ts';
+import { MAX_SECTIONS, MAX_TASKS, newSection, newTask, validateSections } from '../../features/work/todo-list/task-model.ts';
 import type { WorkspaceDataApi, Versioned } from './data-api.ts';
 
 interface OrderedCollection extends IndexedRow {

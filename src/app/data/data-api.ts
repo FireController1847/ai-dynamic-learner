@@ -11,17 +11,17 @@ import { compatibleWorkspace, type WorkspaceCompatibility } from './workspace-co
 import { createLibraryCommands } from './library-commands.ts';
 import { createEntryCommands } from './entry-commands.ts';
 import { createTodoCommands } from './todo-commands.ts';
-import type { DocumentTypeId, DocumentDataByType } from '../../features/notebook/document-types.ts';
-import { validateDocumentData } from '../../features/notebook/document-types.ts';
-import type { Card } from '../../features/index-cards/card-model.ts';
-import { validateCards } from '../../features/index-cards/card-model.ts';
-import type { Question } from '../../features/knowledge-check/question-model.ts';
-import { validateQuestions } from '../../features/knowledge-check/question-model.ts';
-import type { TodoTask } from '../../features/todo-list/task-model.ts';
-import { validateSections } from '../../features/todo-list/task-model.ts';
-import { validateGame as validateWordGame, type Game as WordGame } from '../../features/word-search/game-model.ts';
-import { validateGame as validateCrosswordGame, type Game as CrosswordGame } from '../../features/crossword/game-model.ts';
-import { validateGuide, type ListGuideData, type MapGuideData, type MapStudySession } from '../../features/guide/library-model.ts';
+import type { DocumentTypeId, DocumentDataByType } from '../../features/work/notebook/document-types.ts';
+import { validateDocumentData } from '../../features/work/notebook/document-types.ts';
+import type { Card } from '../../features/study/index-cards/card-model.ts';
+import { validateCards } from '../../features/study/index-cards/card-model.ts';
+import type { Question } from '../../features/master/review/question-model.ts';
+import { validateQuestions } from '../../features/master/review/question-model.ts';
+import type { TodoTask } from '../../features/work/todo-list/task-model.ts';
+import { validateSections } from '../../features/work/todo-list/task-model.ts';
+import { validateGame as validateWordGame, type Game as WordGame } from '../../features/study/word-search/game-model.ts';
+import { validateGame as validateCrosswordGame, type Game as CrosswordGame } from '../../features/study/crossword/game-model.ts';
+import { validateGuide, type ListGuideData, type MapGuideData, type MapStudySession } from '../../features/master/guide/library-model.ts';
 import { APP_STATISTICS_METRICS, type StatisticsApp, type StatisticsMetric, type StatisticsCounts } from '../../core/statistics.ts';
 
 export interface Versioned<T> { value: T; revision: number }

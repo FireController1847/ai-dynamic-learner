@@ -1,19 +1,19 @@
-import { countChecks, countItems as countKnowledgeCheckItems } from '../features/knowledge-check/library-model.ts';
+import { countChecks, countItems as countKnowledgeCheckItems } from '../features/master/review/library-model.ts';
 import type { Workspace, WorkspaceController } from './workspace.ts';
 import { requestLeave } from '../core/leave-guards.ts';
 import { inputValue } from '../core/dom.ts';
 import { Icon } from '../components/icon.ts';
 import { DeleteConfirmation } from '../components/delete-confirmation.ts';
-import { countDocuments, countItems as countNotebookItems } from '../features/notebook/library-model.ts';
-import { countCards, countItems as countIndexCardItems } from '../features/index-cards/tree-model.ts';
+import { countDocuments, countItems as countNotebookItems } from '../features/work/notebook/library-model.ts';
+import { countCards, countItems as countIndexCardItems } from '../features/study/index-cards/tree-model.ts';
 import {
   countItems as countWordSearchItems,
   countWordSearches,
-} from '../features/word-search/library-model.ts';
+} from '../features/study/word-search/library-model.ts';
 import {
   countCrosswords,
   countItems as countCrosswordItems,
-} from '../features/crossword/library-model.ts';
+} from '../features/study/crossword/library-model.ts';
 
 import { defineComponent, type PropType, h, nextTick, ref, shallowRef } from 'vue';
 

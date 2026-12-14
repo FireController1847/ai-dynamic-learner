@@ -8,7 +8,8 @@ import CopyPlugin from 'copy-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { siteConfig } from './build/site-config.mts';
-import { notFoundPage, pageTemplateData } from './build/page-metadata.mts';
+import { notFoundPage, pageTemplateData, redirectPage, sitemapXml } from './build/page-metadata.mts';
+import { canonicalFeatureRoute } from './src/features/feature-definitions.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -77,17 +78,45 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         __DYNLEARN_AUTH_DEV_PREVIEW__: !production,
       }),
       new MiniCssExtractPlugin({ filename: 'assets/[name].[contenthash:8].css' }),
-      ...site.routes.map((route) => new HtmlWebpackPlugin({
-        filename: `${route.slice(1)}index.html`,
-        template: './src/html/index.html',
-        page: pageTemplateData(route, site),
-        scriptLoading: 'defer',
-      })),
+      ...site.routes.map((route) => {
+        const canonical = canonicalFeatureRoute(route);
+        const filename = `${route.slice(1)}index.html`;
+        return new HtmlWebpackPlugin(canonical !== route ? {
+          filename,
+          templateContent: redirectPage(canonical, site),
+          inject: false,
+          chunks: [],
+        } : {
+          filename,
+          template: './src/html/index.html',
+          page: pageTemplateData(route, site),
+          scriptLoading: 'defer',
+        });
+      }),
       new HtmlWebpackPlugin({
         filename: '404.html',
         templateContent: notFoundPage(site.basePath),
         inject: false,
       }),
+      // Publish canonical discoverable routes, including the public landing
+      // page, but never the workspace hub, profile, hidden apps or aliases.
+      {
+        apply(compiler) {
+          compiler.hooks.thisCompilation.tap('PublicSitemap', compilation => {
+            compilation.hooks.processAssets.tap({
+              name: 'PublicSitemap', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+            }, () => {
+              const sitemap = sitemapXml(site);
+              if (!sitemap || !site.baseUrl) return;
+              compilation.emitAsset('sitemap.xml', new webpack.sources.RawSource(sitemap));
+              // A robots.txt is only authoritative at an origin's root.
+              if (site.basePath === '/') compilation.emitAsset('robots.txt', new webpack.sources.RawSource(
+                `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', site.baseUrl).href}\n`,
+              ));
+            });
+          });
+        },
+      },
       new CopyPlugin({ patterns: [
         { from: 'src/assets', to: 'assets' },
         { from: 'public/changelogs', to: 'changelogs' },
@@ -118,6 +147,15 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
           name: 'canonical-page-paths',
           middleware(request: IncomingMessage, response: ServerResponse, next: () => void) {
             const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+            if (['GET', 'HEAD'].includes(request.method ?? '') && url.pathname.startsWith(site.basePath)) {
+              const local = '/' + url.pathname.slice(site.basePath.length);
+              const canonical = canonicalFeatureRoute(local);
+              if (canonical !== local) {
+                response.writeHead(308, { Location: site.basePath + canonical.slice(1) + url.search });
+                response.end();
+                return;
+              }
+            }
             if (['GET', 'HEAD'].includes(request.method ?? '') && !url.pathname.endsWith('/') &&
                 publicRoutes.has(`${url.pathname}/`)) {
               response.writeHead(308, { Location: `${url.pathname}/${url.search}` });

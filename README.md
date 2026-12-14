@@ -64,11 +64,11 @@ The interface uses a Fluent-inspired visual language with neutral surfaces, comp
 
 The latest published GitHub Pages snapshot is available here:
 
-**[Open Dynamic Learner →](https://firecontroller1847.github.io/ai-dynamic-learner/)**
+**[Explore Dynamic Learner →](https://firecontroller1847.github.io/ai-dynamic-learner/landing/)**
 
 GitHub Pages is deployed manually, so the published site may occasionally lag behind the latest commit on `main`.
 
-Older `/study-guide/` bookmarks redirect to `/guide/`. Existing workspaces and AI imports from before the Guide rename remain supported.
+Older `/study-guide/` bookmarks redirect to `/guide/`. Review uses `/review/`, and older `/knowledge-check/` and `/knowledge-set/` links redirect there. Existing workspaces and AI imports remain supported.
 
 Opening an app with a library selects its first entry in library order. Todo List follows your chosen date order and opens Archive when only past lists remain. Select or create a group to see its creation screen, then use the button there to add an entry inside that group.
 

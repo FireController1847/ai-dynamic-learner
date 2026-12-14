@@ -1,5 +1,5 @@
 import { isRecord } from '../../core/validation.ts';
-import { periodicTableTool } from '../periodic-table/embed.ts';
+import { periodicTableTool } from '../tools/chemistry/periodic-table/embed.ts';
 
 export type { AnswerSlot, EmbedHost, Responses, ToolEmbed } from './api.ts';
 

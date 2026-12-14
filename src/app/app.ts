@@ -1,6 +1,7 @@
 import type { TipsHandle } from '../../packages/tips/src/index.ts';
 import '../styles/index.css';
 import { appConfig } from './app-config.ts';
+import { applyRouteMetadata } from './route-metadata.ts';
 import { isSingletonFeature } from '../features/singleton-models.ts';
 import { features } from '../features/feature-registry.ts';
 import { homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
@@ -15,6 +16,8 @@ import { BackupReminderBanner } from './backup-reminder-ui.ts';
 import { ThemeMenu, type ThemeMenuHandle } from './theme-menu.ts';
 import { initializeTheme } from './theme.ts';
 import { HomePage } from './home-page.ts';
+import { LandingPage } from './landing-page.ts';
+import { useLandingEntry } from './landing-entry.ts';
 import { ChangelogPage } from './changelog-page.ts';
 import { ProfilePage } from './profile-page.ts';
 import { configuredAuthProvider } from './auth-provider.ts';
@@ -25,7 +28,7 @@ import { TipsExperience } from '../../packages/tips/src/index.ts';
 import { tipsCatalog } from './tips-content.ts';
 import { Icon } from '../components/icon.ts';
 import { AppIcon } from './app-icon.ts';
-import { deliverDueCheckInNotifications } from '../features/solve-it-grid/check-in-notifications.ts';
+import { deliverDueCheckInNotifications } from '../features/work/solve-it-grid/check-in-notifications.ts';
 
 import { defineComponent, type PropType, computed, createApp, h, KeepAlive, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
@@ -194,7 +197,15 @@ const App = defineComponent({
     const themeMenu = ref<ThemeMenuHandle | null>(null);
     const main = ref<HTMLElement | null>(null);
     let focusContentOnClose = false;
-    const { currentPath, navigate } = useNavigation(onNavigate);
+    const { currentPath, navigate, replaceRoute } = useNavigation(onNavigate);
+    const landing = useLandingEntry(currentPath, accountSession.state, replaceRoute);
+    watch(currentPath, applyRouteMetadata, { immediate: true });
+    function explore(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return;
+      navigate(event, '/');
+      if (currentPath.value === '/') landing.recordExploration();
+    }
     const activeFolder = computed(() => homeFolderDefinitions.find(folder => homeFolderPath(folder.id) === currentPath.value));
     const isHome = computed(() => currentPath.value === '/' || activeFolder.value !== undefined);
     watch(currentPath, path => {
@@ -242,7 +253,14 @@ const App = defineComponent({
       (focusContentOnClose ? main.value : menuButton.value)?.focus();
     }
 
-    return () => h('div', {
+    return () => currentPath.value === '/landing/'
+      ? h(LandingPage, { onExplore: explore, onNavigate: navigate })
+      : landing.pending.value
+        ? h('main', { class: 'landing-entry-loading' }, [
+          h('p', { role: 'status' }, 'Opening Dynamic Learner…'),
+          h('a', { class: 'card-primary-button', href: pageHref('/') + '?explore=1' }, 'Explore the app now →'),
+        ])
+        : h('div', {
       class: 'app-shell',
     }, [
       h('header', { class: 'app-header' }, [

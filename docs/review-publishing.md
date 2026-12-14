@@ -168,7 +168,7 @@ There is no direct PDF encoder, HTML download, or publishing server.
 
 ## Pipeline and ownership
 
-All publishing modules live in `src/features/knowledge-check/publishing/`. Keep
+All publishing modules live in `src/features/master/review/publishing/`. Keep
 them feature-local until another app actually needs shared publication behavior.
 
 1. `publication-model.ts` owns mode definitions, validated page settings, and the

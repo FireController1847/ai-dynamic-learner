@@ -36,27 +36,27 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Backup reminders / study suppression | `src/app/backup-reminders.ts`, `backup-reminder-policy.ts`, `backup-reminder-ui.ts`, `src/core/study-activity.ts`, `src/components/use-study-session.ts` |
 | GitHub Pages / route output | `webpack.config.mts`, `build/site-config.mts`, `build/page-metadata.mts`, `.github/workflows/deploy-pages.yml` |
 | Shared graph and Periodic Table viewer | `src/components/use-viewer.ts`, `src/styles/viewer.css`, `src/styles/viewer-header.css` |
-| Formal languages / shared traversal and motion | `src/features/formal-languages/trace-controls.ts`, `trace-display.ts`, `trace.css`, `graph.ts`, `graph-editor.css`, and `workspace.css` |
-| Formal languages / PDA, TM, PM | `src/features/formal-languages/machine-model.ts`, `machine-simulation.ts`, `machine-examples.ts`, `machine-workspace.ts`, `tape-strip.ts`, and the three app wrappers |
-| Formal languages / Context-Free Grammar | `src/features/context-free-grammar/` (draft model, grammar parsing and analysis, Earley recognition, derivation witnesses and editor) |
-| Formal languages / Transition Graph | `src/features/transition-graph/` (TG model, reachability and editor) |
-| Formal languages / shared graph | `src/features/formal-languages/` (state placement, graph canvas, routing, styles) |
-| Formal languages / Finite Automata | `src/features/finite-automata/` (DFA model, algorithms and editor); `src/features/singleton-models.ts` (singleton registry) |
-| Formal languages / Regular Expression | `src/features/regular-expression/` (singleton model, parser, membership engine and UI) |
+| Formal languages / shared traversal and motion | `src/features/tools/formal-languages/shared/trace-controls.ts`, `trace-display.ts`, `trace.css`, `graph.ts`, `graph-editor.css`, and `workspace.css` |
+| Formal languages / PDA, TM, PM | `src/features/tools/formal-languages/shared/machine-model.ts`, `machine-simulation.ts`, `machine-examples.ts`, `machine-workspace.ts`, `tape-strip.ts`, and the three app wrappers |
+| Formal languages / Context-Free Grammar | `src/features/tools/formal-languages/context-free-grammar/` (draft model, grammar parsing and analysis, Earley recognition, derivation witnesses and editor) |
+| Formal languages / Transition Graph | `src/features/tools/formal-languages/transition-graph/` (TG model, reachability and editor) |
+| Formal languages / shared graph | `src/features/tools/formal-languages/shared/` (state placement, graph canvas, routing, styles) |
+| Formal languages / Finite Automata | `src/features/tools/formal-languages/finite-automata/` (DFA model, algorithms and editor); `src/features/singleton-models.ts` (singleton registry) |
+| Formal languages / Regular Expression | `src/features/tools/formal-languages/regular-expression/` (singleton model, parser, membership engine and UI) |
 | Embedded tool contracts and registry | `src/features/tool-embeds/api.ts`, `src/features/tool-embeds/index.ts`, [host integration](tool-embeds.md) |
-| Periodic Table embedding | `src/features/periodic-table/embed.ts`, `embed-model.ts`, `embed-view.ts`, `embed.css` |
-| Chemistry / Periodic Table | `src/features/periodic-table/` |
-| Calculator | `src/features/calculator/` |
-| Notebook composition/library | `src/features/notebook/notebook.ts`, `library.ts`, `library-model.ts`, `document-types.ts` |
+| Periodic Table embedding | `src/features/tools/chemistry/periodic-table/embed.ts`, `embed-model.ts`, `embed-view.ts`, `embed.css` |
+| Chemistry / Periodic Table | `src/features/tools/chemistry/periodic-table/` |
+| Calculator | `src/features/tools/calculator/` |
+| Notebook composition/library | `src/features/work/notebook/notebook.ts`, `library.ts`, `library-model.ts`, `document-types.ts` |
 | Notebook Markdown | `markdown-editor.ts`, `markdown-renderer.ts`, `markdown-outline.ts`, `document-files.ts` |
 | Notebook Lined Paper | `lined-editor.ts` for writing and RTF download controls; `lined-pagination.ts` for on-screen page divisions; `lined-txt.ts` for page titles and line-aligned margin/text export; `document-files.ts` for safe download filenames; `lined-editor.css` for paper and toolbar presentation |
 | Notebook Graph Paper | `graph-editor.ts`, `graph-paper.ts`, `graph-model.ts`, `graph-scene.ts`, `graph-interaction.ts`, `graph-gestures.ts`; see `graph-paper.md` |
 | Notebook display settings | `display-options.ts`, `display-settings.ts`, `display-settings.css` |
-| Todo library/model/settings | `src/features/todo-list/todo-list.ts`, `library.ts`, `library-model.ts`, `library-settings.ts` |
+| Todo library/model/settings | `src/features/work/todo-list/todo-list.ts`, `library.ts`, `library-model.ts`, `library-settings.ts` |
 | Todo task behavior | `task-editor.ts`, `task-model.ts`, `todo-list.css` |
-| Solve-It Grid dated task-set library | `src/features/solve-it-grid/solve-it-grid.ts`, `library-model.ts`, `solve-it-grid.css`, plus the shared dated library |
-| Solve-It Grid guided setup / task lists / rounds | `src/features/solve-it-grid/task-set-builder.ts`, `task-model.ts`, `task-grid.ts`, `task-set-builder.css`, `task-grid.css`; see `docs/solve-it-grid.md` |
-| Index Cards composition/library | `src/features/index-cards/index-cards.ts`, `directory-tree.ts`, `tree-model.ts` |
+| Solve-It Grid dated task-set library | `src/features/work/solve-it-grid/solve-it-grid.ts`, `library-model.ts`, `solve-it-grid.css`, plus the shared dated library |
+| Solve-It Grid guided setup / task lists / rounds | `src/features/work/solve-it-grid/task-set-builder.ts`, `task-model.ts`, `task-grid.ts`, `task-set-builder.css`, `task-grid.css`; see `docs/solve-it-grid.md` |
+| Index Cards composition/library | `src/features/study/index-cards/index-cards.ts`, `directory-tree.ts`, `tree-model.ts` |
 | Flash Cards | `card-set.ts`, `card-paper.ts`, `card-model.ts` |
 | Fill in the Blanks | `fill-blank-set.ts`, `fill-blank-paper.ts`, `fill-blank-editor.ts`, `fill-blank-model.ts` |
 | Index Cards review | `review-setup.ts`, `review-result.ts`, `card-set.ts`, `fill-blank-set.ts` |
@@ -64,31 +64,31 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Index Cards list / panel sizing | `card-list.ts`, `card-list.css`, `index-cards.ts`, `index-cards.css` |
 | Index Cards settings | `display-options.ts`, `display-settings.ts`, `tree-model.ts`, `display-settings.css` |
 | Index Cards AI/JSON card creation | `ai-import.ts`, `ai-import-format.ts`, `fill-blank-ai-format.ts`, `ai-import.css`, `set-builder.ts`, `index-cards.ts`, `directory-tree.ts` |
-| Word Search library/setup | `src/features/word-search/word-search.ts`, `library.ts`, `library-model.ts`, `puzzle-form.ts` |
+| Word Search library/setup | `src/features/study/word-search/word-search.ts`, `library.ts`, `library-model.ts`, `puzzle-form.ts` |
 | Word Search generation/play | `puzzle-generator.ts`, `game-model.ts`, `puzzle-game.ts`, `puzzle-grid.ts` |
-| Word Search / Crossword category AI | `src/features/puzzle-ai/puzzle-ai.ts`, `puzzle-ai-format.ts`, `puzzle-ai.css`, plus their respective library toolbars |
+| Word Search / Crossword category AI | `src/features/study/shared/puzzle-ai/puzzle-ai.ts`, `puzzle-ai-format.ts`, `puzzle-ai.css`, plus their respective library toolbars |
 | Word Search appearance | `display-options.ts`, `display-settings.ts`, `grid-sizing.ts`, `word-outline.ts` |
-| Crossword library/setup | `src/features/crossword/crossword.ts`, `library.ts`, `library-model.ts`, `puzzle-form.ts` |
+| Crossword library/setup | `src/features/study/crossword/crossword.ts`, `library.ts`, `library-model.ts`, `puzzle-form.ts` |
 | Crossword generation/play | `puzzle-generator.ts`, `puzzle-model.ts`, `game-model.ts`, `puzzle-game.ts`, `puzzle-grid.ts` |
 | Crossword appearance | `display-options.ts`, `display-settings.ts`, `grid-sizing.ts` |
-| Guide library/modes | `src/features/guide/guide.ts`, `library.ts`, `library-model.ts`, `mode-picker.ts` |
+| Guide library/modes | `src/features/master/guide/guide.ts`, `library.ts`, `library-model.ts`, `mode-picker.ts` |
 | Guide List | `list-editor.ts` |
 | Guide AI/JSON import | `ai-import.ts`, `ai-review.ts`, `ai-confidence.ts`, `guide.ts`, `library.ts` |
 | Guide Map | `map-editor.ts`, `map-graph.ts`, `map-study.ts`, `map-presentation.ts`, `map-background.ts`, `guide.css` |
-| Review library/model | `src/features/knowledge-check/knowledge-check.ts`, `library.ts`, `library-model.ts` |
+| Review library/model | `src/features/master/review/knowledge-check.ts`, `library.ts`, `library-model.ts` |
 | Review authoring | `check-builder.ts`, `question-model.ts`, `fill-blank-editor.ts`, `set-options*.ts` |
-| Review solver uploads / AI algorithms | `src/core/parameterized/solver-package.ts`, `solver-sandbox.ts`, `variant-validation.ts`; `src/features/knowledge-check/solver-editor.ts`, `ai-parameterized-format.ts`, `ai-import-format.ts`, `parameterized-session.ts` |
+| Review solver uploads / AI algorithms | `src/core/parameterized/solver-package.ts`, `solver-sandbox.ts`, `variant-validation.ts`; `src/features/master/review/solver-editor.ts`, `ai-parameterized-format.ts`, `ai-import-format.ts`, `parameterized-session.ts` |
 | Review parameterized questions | `src/core/parameterized/` (expressions, RNG, solvers, rules, instances, numeric matching); `parameterized-model.ts`, `parameterized-editor.ts`, `parameterized-fields.ts`, `parameterized-session.ts`, `session-state.ts`; see `docs/parameterized-questions.md` |
 | Review Embedded Tool questions | `embedded-question.ts`, `embedded-question-view.ts`, `question-model.ts`, `attempt-history.ts`, `knowledge-session.ts`; see `docs/tool-embeds.md` |
 | Review Dropdown matching | `dropdown-model.ts`, `dropdown-editor.ts`, `question-model.ts`, `knowledge-session.ts`, `session-settings.ts` |
 | Review Markdown context | `context-editor.ts`, `question-model.ts`, `knowledge-session.ts`, shared Markdown components |
-| Review / Publish selection cards | `src/features/knowledge-check/choice-screen.ts`, `mode-picker.ts`, `publishing/publication-setup.ts`, `knowledge-check.css` |
+| Review / Publish selection cards | `src/features/master/review/choice-screen.ts`, `mode-picker.ts`, `publishing/publication-setup.ts`, `knowledge-check.css` |
 | Review Study/Quiz/Test | `assessment-scoring.ts`, `knowledge-set.ts`, `session-setup.ts`, `session-settings.ts`, `session-intro.ts`, `session-state.ts`, `knowledge-session.ts`, `review-motion.ts`, `review-motion.css` |
-| Review publishing modes / Study sheets / Paged.js | `src/features/knowledge-check/publishing/` (`publication-model.ts`, `prepare-publication.ts`, `publication-job.ts`, `paged-runtime.ts`, `publication-viewport.ts`, `publication-setup.ts`, `publication-settings-dialog.ts`, `publication-heading.ts`, `publication-dropdown.ts`, `study-renderer.ts`, `study-sheet.css`); see `docs/review-publishing.md` |
+| Review publishing modes / Study sheets / Paged.js | `src/features/master/review/publishing/` (`publication-model.ts`, `prepare-publication.ts`, `publication-job.ts`, `paged-runtime.ts`, `publication-viewport.ts`, `publication-setup.ts`, `publication-settings-dialog.ts`, `publication-heading.ts`, `publication-dropdown.ts`, `study-renderer.ts`, `study-sheet.css`); see `docs/review-publishing.md` |
 | Review imports | `import-knowledge-set.ts`, `index-cards-import-picker.ts`, `fill-blank-import-resolution.ts`, `import-index-cards.ts` |
 | Review AI creation / question mix | `ai-creation.ts`, `ai-creation.css`, `ai-import-format.ts`, `ai-question-mix.ts`, `knowledge-check.ts`, `library.ts` |
 | Responsive/touch overrides | `src/styles/mobile.css` plus the owning feature stylesheet |
 
-Review session question-bank visual: `src/features/knowledge-check/session-question-coverage.ts` (used by session intro, Study recap, and Quiz/Test results).
+Review session question-bank visual: `src/features/master/review/session-question-coverage.ts` (used by session intro, Study recap, and Quiz/Test results).
 
 - Shared library Home cards, navigation, and recent-item selection: `src/components/library-home.ts`, `src/components/use-library-selection.ts`, `src/styles/library-home.css`.
