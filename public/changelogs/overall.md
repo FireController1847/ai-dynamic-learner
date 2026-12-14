@@ -1,9 +1,14 @@
 ## v1.4.0
 
-<small data-utc="2026-12-14T00:08:50Z">2026-12-14 at 00:08 UTC</small>
+<small data-utc="2026-12-14T00:09:48Z">2026-12-14 at 00:09 UTC</small>
 
 - **Welcome:** Added a public landing page introducing Dynamic Learner's student-first purpose, sample learning experiences, and four app categories.
 - **Navigation:** Explore the existing apps list without signing in. First-time visitors see the introduction; signed-in users revisit it monthly, while guests can continue exploring during their visit.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c5b8a6532a6550c807200a5128086edc26a4cefa">c5b8a65</a> — Add student-first public landing page in Dynamic Learner v1.4.0</li></ol>
+</details>
 
 ## v1.3.1
 
