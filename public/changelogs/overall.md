@@ -1,3 +1,14 @@
+## v1.4.3
+
+<small data-utc="2026-12-14T00:34:37Z">2026-12-14 at 00:34 UTC</small>
+
+- **Welcome:** Keep the landing page logo and Explore button on a single mobile navigation row, with more compact branding and a slightly smaller hero logo.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/669bf45a6b40ada45d28a9f99aea9322cc92893d">669bf45</a> — Keep mobile landing navigation on one row in Dynamic Learner v1.4.3</li></ol>
+</details>
+
 ## v1.4.2
 
 <small data-utc="2026-12-14T00:31:02Z">2026-12-14 at 00:31 UTC</small>
