@@ -1062,7 +1062,7 @@
 }
 .review-preset-preview-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-dialog); }
 .review-preset-preview-link:focus-visible::after { outline: 2px solid var(--brand); outline-offset: 2px; }
-.review-preset-card .review-preset-tags, .review-preset-card .review-preset-add { position: relative; z-index: 1; }
+.review-preset-card .review-preset-tag, .review-preset-card .review-preset-add { position: relative; z-index: 1; }
 .review-discovery-preview-scroll { flex: 1; min-height: 0; overflow: auto; padding: 4px; }
 .review-discovery-preview-header {
   display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
