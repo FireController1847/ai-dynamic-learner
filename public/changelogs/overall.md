@@ -1,3 +1,14 @@
+## v1.4.1
+
+<small data-utc="2026-12-14T00:27:20Z">2026-12-14 at 00:27 UTC</small>
+
+- **Welcome:** Removed the flash of temporary HTML on the landing page while the app loads, preserving its static fallback and matching the startup background to the selected theme.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/34288275e1973ef752791554628fadfd71afbb0d">3428827</a> — Prevent the landing page startup flash in Dynamic Learner v1.4.1</li></ol>
+</details>
+
 ## v1.4.0
 
 <small data-utc="2026-12-14T00:16:18Z">2026-12-14 at 00:16 UTC</small>
