@@ -1,3 +1,16 @@
+## v1.4.8
+
+<small data-utc="2026-12-15T21:52:23Z">2026-12-15 at 21:52 UTC</small>
+
+- **Mobile:** Keep crowded navigation headers usable on small screens, reduce hub card spacing, and preserve scrolling in short viewports.
+- **Accessibility:** Improve touch target sizes, text-entry sizing, software keyboard handling, and graph controls without disabling browser zoom.
+- **Layout:** Respect mobile safe areas in the landing page and dialogs, refine narrow profile layouts, and keep the startup wordmark responsive.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/dffac48ffa1a57ec8e24a3eae9bf435296e8a02f">dffac48</a> — Refine mobile workspace layouts, keyboard sizing and touch controls in v1.4.8</li></ol>
+</details>
+
 ## v1.4.7
 
 <small data-utc="2026-12-15T21:44:54Z">2026-12-15 at 21:44 UTC</small>

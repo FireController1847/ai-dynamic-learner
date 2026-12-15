@@ -91,7 +91,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Review publishing modes / Study sheets / Paged.js | `src/features/master/review/publishing/` (`publication-model.ts`, `prepare-publication.ts`, `publication-job.ts`, `paged-runtime.ts`, `publication-viewport.ts`, `publication-setup.ts`, `publication-settings-dialog.ts`, `publication-heading.ts`, `publication-dropdown.ts`, `study-renderer.ts`, `study-sheet.css`); see `docs/review-publishing.md` |
 | Review imports | `import-knowledge-set.ts`, `index-cards-import-picker.ts`, `fill-blank-import-resolution.ts`, `import-index-cards.ts` |
 | Review AI creation / question mix | `ai/creation.ts`, `ai/creation.css`, `ai/import-format.ts`, `ai/question-mix.ts`, `knowledge-check.ts`, `library.ts` |
-| Responsive/touch overrides | `src/styles/foundation/mobile.css` plus the owning feature stylesheet |
+| Responsive/touch overrides | `src/styles/foundation/mobile.css`, `src/app/shell/mobile-viewport.ts`, plus the owning feature stylesheet |
 
 Review session question-bank visual: `src/features/master/review/session-question-coverage.ts` (used by session intro, Study recap, and Quiz/Test results).
 
