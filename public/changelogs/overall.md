@@ -1,3 +1,15 @@
+## v1.5.1
+
+<small data-utc="2026-12-15T22:36:00Z">2026-12-15 at 22:36 UTC</small>
+
+- **Profile:** Remove contact email and phone fields, clarify which profile information will become public with Community Discovery, and keep the account email private.
+- **Privacy:** Remove obsolete stored contact details and use a neutral default display name instead of deriving it from the account email.
+
+<details>
+<summary>View commits</summary>
+Commit link will be added after publication.
+</details>
+
 ## v1.5.0
 
 <small data-utc="2026-12-15T22:33:29Z">2026-12-15 at 22:33 UTC</small>

@@ -7,7 +7,7 @@ import type { CloudSyncController } from '../sync/cloud-sync.ts';
 import { Icon } from '../../components/icon.ts';
 import { prepareProfilePhoto } from './profile-photo.ts';
 import {
-  useCloudProfile, PROFILE_ABOUT_LIMIT, PROFILE_EMAIL_LIMIT, PROFILE_NAME_LIMIT, PROFILE_PHONE_LIMIT,
+  useCloudProfile, PROFILE_ABOUT_LIMIT, PROFILE_NAME_LIMIT,
   type CloudProfile,
 } from './cloud-profile.ts';
 
@@ -91,13 +91,9 @@ export const ProfilePage = defineComponent({
         ...draft.value,
         displayName: draft.value.displayName.trim(),
         about: draft.value.about.trim(),
-        contactEmail: draft.value.contactEmail.trim(),
-        phone: draft.value.phone.trim(),
       };
       if (!next.displayName || next.displayName.length > PROFILE_NAME_LIMIT ||
-          next.about.length > PROFILE_ABOUT_LIMIT ||
-          next.contactEmail.length > PROFILE_EMAIL_LIMIT ||
-          next.phone.length > PROFILE_PHONE_LIMIT) {
+          next.about.length > PROFILE_ABOUT_LIMIT) {
         profileError.value = 'Check the profile fields before saving.';
         return;
       }
@@ -109,10 +105,11 @@ export const ProfilePage = defineComponent({
         profileError.value = cause instanceof Error ? cause.message : 'Could not save profile.';
       }
     }
-    function profileField(label: string, value: string) {
+    function profileField(label: string, value: string, hint?: string) {
       return h('div', { class: 'profile-detail' }, [
         h('span', { class: 'profile-detail-label' }, label),
         h('p', value || 'Not provided'),
+        hint ? h('span', { class: 'profile-field-hint' }, hint) : null,
       ]);
     }
     function signOut() {
@@ -209,12 +206,13 @@ export const ProfilePage = defineComponent({
             avatar ? h('img', { class: 'profile-avatar-image', src: avatar, alt: '' }) : initials(values.displayName)),
           h('div', { class: 'profile-identity' }, [
             h('h3', profile.displayName),
-            h('p', 'Synced account profile'),
+            h('p', 'Account profile'),
           ]),
           !editing.value ? h('button', { type: 'button', class: 'quiet-button profile-edit-button',
             onClick: beginEdit,
           }, [h(Icon, { name: 'pencil' }), 'Edit profile']) : null,
         ]),
+        h('p', { class: 'profile-field-hint' }, 'Your display name, profile picture and About will be visible to others when Community Discovery becomes available. Your account email stays private.'),
         editing.value && draft.value
           ? h('form', { class: 'profile-form', onSubmit: (event: Event) => { void save(event); } }, [
             h('div', { class: 'profile-photo-field' }, [
@@ -234,21 +232,17 @@ export const ProfilePage = defineComponent({
               ]),
               h('p', { class: 'profile-field-hint' }, 'Images are resized to 256px before sync.'),
             ]),
-            ...([
-              ['displayName', 'Display name', PROFILE_NAME_LIMIT, 'text'],
-              ['contactEmail', 'Contact email (optional)', PROFILE_EMAIL_LIMIT, 'email'],
-              ['phone', 'Phone (optional)', PROFILE_PHONE_LIMIT, 'tel'],
-            ] as const).map(([key, label, limit, type]) => h('div', { class: 'profile-field' }, [
-              h('label', { for: 'account-profile-' + key }, label),
-              h('input', { id: 'account-profile-' + key, type, maxlength: limit,
-                required: key === 'displayName', value: draft.value?.[key] ?? '',
+            h('div', { class: 'profile-field' }, [
+              h('label', { for: 'account-profile-displayName' }, 'Display name'),
+              h('input', { id: 'account-profile-displayName', type: 'text', maxlength: PROFILE_NAME_LIMIT,
+                required: true, value: draft.value.displayName,
                 onInput: (event: Event) => {
                   if (event.target instanceof HTMLInputElement && draft.value) {
-                    draft.value[key] = event.target.value;
+                    draft.value.displayName = event.target.value;
                   }
                 },
               }),
-            ])),
+            ]),
             h('div', { class: 'profile-field' }, [
               h('label', { for: 'account-profile-about' }, 'About'),
               h('textarea', { id: 'account-profile-about', rows: 4, maxlength: PROFILE_ABOUT_LIMIT,
@@ -267,9 +261,7 @@ export const ProfilePage = defineComponent({
             ]),
           ]) : h('div', { class: 'profile-details' }, [
             profileField('Account email', props.session.state.value.status === 'authenticated'
-              ? props.session.state.value.account.email ?? '' : ''),
-            profileField('Contact email', profile.contactEmail),
-            profileField('Phone', profile.phone),
+              ? props.session.state.value.account.email ?? '' : '', 'Private · used for account access'),
             profileField('About', profile.about),
           ]),
         accountProfile.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },

@@ -138,3 +138,7 @@ All credentialed POST requests require the exact configured frontend Origin. Coo
 - Cloudflare account-level D1 is not the same as per-device IndexedDB. The record sync API is account-scoped and only exposes supported logical learning records.
 
 Account and workspace deletion require `0006_account_deletion.sql`. The account deletion code is sent through the existing mail provider (printed only in local development); password accounts may instead re-enter their current password. Deletion targets authenticated account ownership and uses origin validation.
+
+## Profile privacy
+
+The profile stores only display name, About and profile picture. Account email remains private; public Community Discovery profiles are not implemented yet. New profiles default to a neutral display name instead of deriving it from the account email. Deploy the updated Worker (after migration 0007) before applying migration `0008_profile_privacy.sql`, which removes the obsolete contact email and phone columns and their active stored values. Deploy the corresponding frontend and reload old tabs; old profile editing clients must be updated. Primary email/password recovery is unchanged. Any future secondary recovery address must be explicitly verified and managed through a separate private account-security workflow, not through public-facing profile metadata.
