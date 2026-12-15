@@ -214,6 +214,9 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 .drawer-footer .workspace-tools { padding-top: 12px; border-top: 0; }
 .app-layout { flex: 1; min-height: 0; }
 .app-content { height: 100%; min-width: 0; overflow: auto; padding: var(--page-padding); }
+/* Route navigation focuses the main landmark for keyboard and screen-reader
+   users. Do not draw a control-style outline around the entire workspace. */
+.app-content[tabindex="-1"]:focus { outline: none; }
 .app-content.app-content--home { overflow: hidden; }
 .app-content.app-content--workspace { display: flex; padding: 0; overflow: hidden; }
 .app-content.app-content--formal-language { display: flex; min-height: 0; overflow: hidden; }
