@@ -1,3 +1,15 @@
+## v1.4.10
+
+<small data-utc="2026-12-15T22:22:32Z">2026-12-15 at 22:22 UTC</small>
+
+- **Recovery:** Replace Clear workspace data with Reset workspace data in compatibility and read-only recovery modes. After two confirmations, reset all local workspaces and recreate the supported database without deleting cloud data or downloaded backups.
+- **Cloud sync:** Shorten the synchronization limits notice.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/800d3ba2bc5644486b681938a02db7a4dd156911">800d3ba</a> — Add explicit compatibility workspace reset and shorten sync notice in v1.4.10</li></ol>
+</details>
+
 ## v1.4.9
 
 <small data-utc="2026-12-15T22:19:11Z">2026-12-15 at 22:19 UTC</small>
