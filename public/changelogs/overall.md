@@ -1,6 +1,6 @@
 ## v1.5.0
 
-<small data-utc="2026-12-15T22:30:00Z">2026-12-15 at 22:30 UTC</small>
+<small data-utc="2026-12-15T22:33:29Z">2026-12-15 at 22:33 UTC</small>
 
 - **Cloud sync:** Enforce account storage, record, staging and daily upload limits, and independent account and network request budgets.
 - **Cloud sync:** Explain quota failures in the synchronization warning and Needs attention status, preserving local work; prevent oversized Notebook uploads.
@@ -8,8 +8,8 @@
 - **Cloud maintenance:** Expire abandoned uploads and old deletion history safely, and retire legacy uploads while preserving recovery reads.
 
 <details>
-<summary>View commits</summary>
-Commit link will be added after publication.
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/691f8904ad1d6dd1e8d450b445ea9bca0e026632">691f890</a> — Enforce cloud sync quotas and refine Profile controls in v1.5.0</li></ol>
 </details>
 
 ## v1.4.10
