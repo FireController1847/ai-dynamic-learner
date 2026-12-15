@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import webpack from 'webpack';
 import type { Configuration } from 'webpack';
@@ -13,6 +14,13 @@ import { canonicalFeatureRoute, featureDefinitions } from './src/features/featur
 import { appConfig } from './src/app/app-config.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+const landingStyleFiles = [
+  'src/styles/foundation/tokens.css',
+  'src/styles/foundation/themes.css',
+  'src/styles/foundation/base.css',
+  'src/styles/landing/landing.css',
+  'src/styles/landing/landing-backdrop.css',
+].map(path => fileURLToPath(new URL(path, import.meta.url)));
 
 export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configuration & { devServer: DevServerConfiguration } => {
   const production = argv.mode === 'production';
@@ -104,6 +112,24 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         templateContent: notFoundPage(site.basePath),
         inject: false,
       }),
+      // The public document includes its entire small stylesheet in the head.
+      // No external CSS, Vue mount or network-loaded script gates first paint.
+      {
+        apply(compiler) {
+          compiler.hooks.thisCompilation.tap('NativeLandingStyles', compilation => {
+            for (const file of landingStyleFiles) compilation.fileDependencies.add(file);
+            HtmlWebpackPlugin.getHooks(compilation).beforeEmit.tap('NativeLandingStyles', data => {
+              if (data.outputName !== 'landing/index.html') return data;
+              const styles = landingStyleFiles.map(file => readFileSync(file, 'utf8')).join('\n');
+              if (/<\/style/i.test(styles) || /@import\b|url\s*\(/i.test(styles)) {
+                throw new Error('Landing inline styles must be self-contained.');
+              }
+              data.html = data.html.replace('</head>', () => '<style>' + styles + '</style></head>');
+              return data;
+            });
+          });
+        },
+      },
       // Publish canonical discoverable routes, including the public landing
       // page, but never the workspace hub, profile, hidden apps or aliases.
       {

@@ -46,6 +46,14 @@ async function build(outputPath) {
       id: chunk.id, name: chunk.name ?? String(chunk.id), initial: chunk.canBeInitial(),
       files: [...chunk.files],
     })).sort((a, b) => a.name.localeCompare(b.name));
+    // The public landing document must be useful even with scripts disabled.
+    const landingHtml = await readFile(resolve(compilation.outputOptions.path, 'landing/index.html'), 'utf8');
+    if (!landingHtml.includes('id="landing-heading"') || !landingHtml.includes('data-landing-motif="book"') ||
+        !landingHtml.includes('.landing-hero') || /<div[^>]+id=["']app["']/i.test(landingHtml) ||
+        /<link[^>]+rel=["']stylesheet["']/i.test(landingHtml) ||
+        /(?:vendor-vue|runtime-app|workspace-data|feature-models)\.[0-9a-f]{8}\.js/i.test(landingHtml)) {
+      throw new Error('Landing page must be a complete, self-styled native document without workspace dependencies.');
+    }
     const graph = stats.toJson({ all: false, ids: true, chunks: true, chunkModules: true,
       nestedModules: true, modules: true, reasons: true, entrypoints: true,
       assets: true, assetsSpace: Infinity, modulesSpace: Infinity, chunkModulesSpace: Infinity,
@@ -63,6 +71,8 @@ function summarize(report) {
     console.log('Entrypoint ' + name + ': ' + kib(entry.bytes) + ' raw; ' + kib(entry.gzip) + ' gzip; ' + kib(entry.brotli) + ' Brotli (q5)');
     for (const file of entry.files) console.log('  ' + file);
   }
+  const landingDocument = report.assets.find(asset => asset.name === 'landing/index.html');
+  if (landingDocument) console.log('Landing HTML (including CSS): ' + kib(landingDocument.bytes) + ' raw; ' + kib(landingDocument.gzip) + ' gzip; ' + kib(landingDocument.brotli) + ' Brotli');
   console.log('Asynchronous chunks:');
   for (const chunk of report.chunks.filter(chunk => !chunk.initial)) {
     const assets = report.assets.filter(asset => chunk.files.includes(asset.name));
@@ -88,6 +98,10 @@ function compare(before, after) {
 
 function assertInitialBoundaries(report) {
   const initial = report.entrypoints.app.files.map(logicalName);
+  const landing = report.entrypoints.landing.files.map(logicalName);
+  if (landing.some(name => !['assets/landing.js', 'assets/runtime-landing.js'].includes(name))) {
+    throw new Error('Unexpected dependency in native landing entrypoint: ' + landing.join(', '));
+  }
   const unexpected = initial.filter(name => /\/(?:vendor-katex|vendor-markdown|preset-|page-|feature-(?!models))/.test(name));
   if (unexpected.length) throw new Error('Feature or optional dependency in workspace entrypoint: ' + unexpected.join(', '));
 }

@@ -1,9 +1,4 @@
 // The document and CSS already render before this deferred script executes.
-import '../../styles/foundation/tokens.css';
-import '../../styles/foundation/themes.css';
-import '../../styles/foundation/base.css';
-import '../../styles/landing/landing.css';
-import '../../styles/landing/landing-backdrop.css';
 import { enableLandingBackdrop } from './landing-backdrop.ts';
 
 const appearance = window.matchMedia('(prefers-color-scheme: dark)');
@@ -13,7 +8,7 @@ function updateTheme() {
     const raw = localStorage.getItem('dynamic-learner.theme-preferences');
     if (raw) {
       const value: unknown = JSON.parse(raw);
-      if (value && typeof value === 'object' && 'followSystem' in value && value.followSystem !== true) {
+      if (value && typeof value === 'object' && (!('followSystem' in value) || value.followSystem !== true)) {
         theme = 'theme' in value && value.theme === 'dark' ? 'dark' : 'light';
       }
     }

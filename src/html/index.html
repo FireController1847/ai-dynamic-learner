@@ -21,12 +21,10 @@
         if (saved) {
           try {
             const preferences = JSON.parse(saved);
-            if (preferences?.followSystem) {
-              theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            } else if (preferences?.theme === 'light' || preferences?.theme === 'dark') {
-              theme = preferences.theme;
+            if (preferences && typeof preferences === 'object' && preferences.followSystem !== true) {
+              theme = preferences.theme === 'dark' ? 'dark' : 'light';
             }
-          } catch { /* Keep the legacy/system-default theme if saved preferences are malformed. */ }
+          } catch { /* Keep the system-default theme if saved preferences are malformed. */ }
         }
       } catch { /* Theme preference is best-effort only. */ }
       document.documentElement.dataset.theme = theme;
