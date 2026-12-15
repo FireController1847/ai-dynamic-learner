@@ -1,3 +1,15 @@
+## v1.3.0
+
+<small data-utc="2026-12-15T22:59:38Z">2026-12-15 at 22:59 UTC</small>
+
+- **Touch:** Pinch to zoom smoothly around your fingers and pan without accidentally selecting or coloring an element.
+- **Mobile:** The table starts fitted with settings tucked away; single-element details fill the viewer with a Back to table action, larger text and easier scrolling. Comparison and legend panels keep part of the table accessible.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/5096164eacf5727a0eef762bcc82476fece6ba43">5096164</a> — Add touch pinch zoom and mobile Periodic Table details</li></ol>
+</details>
+
 ## v1.2.5
 
 <small data-utc="2026-12-13T23:23:54Z">2026-12-13 at 23:23 UTC</small>

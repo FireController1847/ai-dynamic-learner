@@ -1,3 +1,14 @@
+## v1.57.0
+
+<small data-utc="2026-12-15T22:59:38Z">2026-12-15 at 22:59 UTC</small>
+
+- **Interactive tools:** Navigable periodic table activities support two-finger pinch zoom and pan on touchscreens.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/5096164eacf5727a0eef762bcc82476fece6ba43">5096164</a> — Add touch pinch zoom and mobile Periodic Table details</li></ol>
+</details>
+
 ## v1.56.2
 
 <small data-utc="2026-12-15T22:25:21Z">2026-12-15 at 22:25 UTC</small>
