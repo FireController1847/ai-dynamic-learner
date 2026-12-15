@@ -41,7 +41,6 @@
 .profile-privacy-details { margin: 12px 0 0; line-height: 1.5; }
 .profile-edit-button { flex-shrink: 0; }
 .profile-about { margin: 16px 0 0; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-.profile-about.is-empty { color: var(--text-secondary); font-size: 13px; }
 .profile-account-details > h3 { margin: 0; font-size: 16px; }
 .profile-account-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }
 .profile-account-fields .profile-detail-label { font-size: 13px; color: var(--text-secondary); }

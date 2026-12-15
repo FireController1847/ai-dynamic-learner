@@ -274,8 +274,7 @@ export const ProfilePage = defineComponent({
               }, accountProfile.state.value === 'saving' ? 'Saving…' : 'Save profile'),
               h('button', { type: 'button', class: 'quiet-button', onClick: cancelEdit }, 'Cancel'),
             ]),
-          ]) : h('p', { class: ['profile-about', { 'is-empty': !profile.about.trim() }] },
-            profile.about.trim() ? profile.about : 'No bio yet.'),
+          ]) : profile.about.trim() ? h('p', { class: 'profile-about' }, profile.about) : null,
         accountProfile.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
           accountProfile.notice.value) : null,
       ]);
