@@ -1,3 +1,15 @@
+## v2.23.0
+
+<small data-utc="2026-12-15T20:59:48Z">2026-12-15 at 20:59 UTC</small>
+
+- **Discovery:** Search and preview system-provided guides, then add an editable copy to your library. Start with a short lesson on studying with Dynamic Learner.
+- **Library:** Drag a guide or group onto Top level to move it to the start of the library.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/596e9fcaee6a3fc30668b68d948304029c6b8f16">596e9fc</a> — Add Discovery to Guide v2.23.0 and share app library sidebar styles</li></ol>
+</details>
+
 ## v2.22.0
 
 <small data-utc="2026-12-13T22:45:12Z">2026-12-13 at 22:45 UTC</small>
