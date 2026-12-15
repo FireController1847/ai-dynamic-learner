@@ -17,8 +17,8 @@ function renderRichMetadata(metadata: ReturnType<typeof pageMetadata>, baseUrl: 
   return tags.join('\n    ');
 }
 
-/** Real text and public app links are available in the static document before
- * Vue mounts. No scripted redirect is required to discover the landing page. */
+/** Keep fallback text and public links available without JavaScript, but
+ * never render temporary content in the application's mount point. */
 function initialContent(route: string, basePath: string) {
   const href = (path: string) => escapeHtml(basePath + path.slice(1));
   if (route === appConfig.landing.path) {
@@ -26,14 +26,14 @@ function initialContent(route: string, basePath: string) {
       ...homeFolderDefinitions.map(folder => ({ label: folder.label, path: homeFolderPath(folder.id) })),
       ...featureDefinitions.filter(feature => !feature.hidden).map(feature => ({ label: feature.label, path: feature.path })),
     ];
-    return `<main class="landing-static">
+    return `<noscript><main class="landing-static">
       <h1>Completely free. Designed by students. Designed for students.</h1>
       <p>Dynamic Learner offers free notes, flashcards, quizzes, and learning tools for students.</p>
       <p><a href="${href('/')}?explore=1">Explore the app now →</a></p>
       <h2>Learning apps</h2>
       <ul>${links.map(link => `<li><a href="${href(link.path)}">${escapeHtml(link.label)}</a></li>`).join('')}</ul>
-      <noscript><p>Enable JavaScript to use the learning apps.</p></noscript>
-    </main>`;
+      <p>Enable JavaScript to use the learning apps.</p>
+    </main></noscript>`;
   }
   return `<noscript><p>Dynamic Learner requires JavaScript. <a href="${href(appConfig.landing.path)}">Visit Dynamic Learner</a>.</p></noscript>`;
 }

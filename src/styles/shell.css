@@ -50,7 +50,6 @@
 .profile-trigger--checking .ui-icon { animation: profile-session-spin 1s linear infinite; }
 @keyframes profile-session-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .profile-trigger--checking .ui-icon { animation: none; } }
-.app-icon-picture { display: inline-flex; flex: 0 0 auto; line-height: 0; }
 .app-logo { display: block; flex: 0 0 auto; object-fit: contain; }
 .app-header-logo { width: 28px; height: 28px; margin-left: 2px; }
 .menu-toggle {

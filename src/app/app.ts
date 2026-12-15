@@ -256,10 +256,7 @@ const App = defineComponent({
     return () => currentPath.value === '/landing/'
       ? h(LandingPage, { onExplore: explore, onNavigate: navigate })
       : landing.pending.value
-        ? h('main', { class: 'landing-entry-loading' }, [
-          h('p', { role: 'status' }, 'Opening Dynamic Learner…'),
-          h('a', { class: 'card-primary-button', href: pageHref('/') + '?explore=1' }, 'Explore the app now →'),
-        ])
+        ? null
         : h('div', {
       class: 'app-shell',
     }, [

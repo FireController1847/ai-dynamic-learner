@@ -4,7 +4,7 @@ This document records durable structure only. Current feature behavior belongs i
 
 ## Runtime
 
-Dynamic Learner is a browser-only Vue 3 application built with webpack and strict TypeScript. `src/app/app.ts` is the browser entry and `src/styles/index.css` is the stylesheet entry. Vue components use render functions; there is no SFC compiler, router library, or global application namespace.
+Dynamic Learner is a browser-only Vue 3 application built with webpack and strict TypeScript. `src/app/app.ts` is the workspace browser entry and `src/styles/index.css` is its stylesheet entry. Direct visits to `/landing/` use the smaller `src/app/landing-bootstrap.ts` entry, shared theme/base styles, and the same LandingPage component. That entry uses native links to open the workspace without initializing its account, storage, or app registry first. Vue components use render functions; there is no SFC compiler, router library, or global application namespace.
 
 Node.js 24+ runs build tooling. `npm start` launches webpack-dev-server, `npm run typecheck` checks browser and Node configurations, and `npm run build` emits production output to ignored `dist/`.
 

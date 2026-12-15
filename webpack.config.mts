@@ -10,6 +10,7 @@ import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { siteConfig } from './build/site-config.mts';
 import { notFoundPage, pageTemplateData, redirectPage, sitemapXml } from './build/page-metadata.mts';
 import { canonicalFeatureRoute } from './src/features/feature-definitions.ts';
+import { appConfig } from './src/app/app-config.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -35,7 +36,10 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
 
   return {
     context: root,
-    entry: { app: './src/app/app.ts' },
+    entry: {
+      app: './src/app/app.ts',
+      landing: './src/app/landing-bootstrap.ts',
+    },
     target: ['web', 'es2022'],
     output: {
       path: fileURLToPath(new URL('dist/', import.meta.url)),
@@ -90,6 +94,7 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
           filename,
           template: './src/html/index.html',
           page: pageTemplateData(route, site),
+          chunks: [route === appConfig.landing.path ? 'landing' : 'app'],
           scriptLoading: 'defer',
         });
       }),
