@@ -29,3 +29,11 @@ Do not hand-edit generated Pages output or maintain a separate publishing branch
 ## When changing deployment
 
 Manually check Home and at least one feature by direct URL and refresh, relative assets, navigation/back-forward, the repository base path, `404.html`, metadata image URLs, and the manual Pages workflow configuration. Prefer the automatic Verify Build status for routine compile verification; run additional build/deployment checks only when explicitly requested.
+
+## Bundle boundaries and caching
+
+The landing page has its own entry and runtime. The workspace loads the shell, Vue, data services and synchronous feature models; app views and their styles load from named asynchronous chunks. Shared vendor and capability chunks are content-hashed and reused across releases when bytes are unchanged. Discovery catalogs contain only metadata; preset content loads on preview/add. The deployed site keeps required social artwork, but not desktop icons or unused source artwork.
+
+Run `npm run build:report` for the production entrypoint and chunk sizes (raw, gzip and Brotli quality 5), SHA-256 hashes and the full Webpack module/reason graph in `.cache/webpack-report.json`. Save a baseline report outside `dist`, then run `npm run build:report -- --compare <baseline.json>` to see unchanged URLs/bytes and changed/added/removed JS/CSS assets. `npm run build:cache-probe` temporarily changes a Calculator label and patch version, compiles in a separate output directory, checks expected unchanged chunks, and restores both source files. Verify Build runs this diagnostic for next and on manual request. The probe is a build diagnostic, not a deployment.
+
+GitHub Pages controls HTTP cache lifetimes. Content hashes keep unchanged asset URLs eligible for reuse; an old tab requesting a chunk removed by a deployment can fail. Async views retry once and present a recovery message without automatically reloading or discarding the workspace. Preserve the base path and verify direct links, route transitions, KeepAlive state, storage and sync before release.
