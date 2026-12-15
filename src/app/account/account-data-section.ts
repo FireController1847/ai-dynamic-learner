@@ -70,8 +70,12 @@ export const AccountDataSection = defineComponent({
     }
     return ()=>h('section',{class:'profile-identities profile-account-data','aria-label':'Account and data'},[
       h('h3','Account and data'),
-      h('p',{class:'profile-field-hint'},'To request a copy of your learning data, download your workspace backup. It contains the same learning data stored in this device’s workspace; synchronize first if you need the latest cloud changes.'),
-      h('button',{type:'button',class:'quiet-button profile-data-download',disabled:busy.value,onClick:()=>{void download();}},[h(Icon,{name:'download'}),'Download workspace backup']),
+      h('div',{class:'profile-data-row'},[
+        h('div',{class:'profile-sync-preference-copy'},[
+          h('span',{class:'profile-field-hint'},'To request a copy of your learning data, download your workspace backup. It contains the same learning data stored in this device’s workspace; synchronize first if you need the latest cloud changes.'),
+        ]),
+        h('button',{type:'button',class:'quiet-button',disabled:busy.value,onClick:()=>{void download();}},[h(Icon,{name:'download'}),'Download workspace backup']),
+      ]),
       h('div',{class:'profile-data-row'},[
         h('div',{class:'profile-sync-preference-copy'},[h('strong','Delete data'),h('span',{class:'profile-field-hint'},'Delete cloud workspace data and this device’s workspace while keeping your account and profile.')]),
         h('button',{type:'button',class:'quiet-button delete-button',disabled:unavailable.value,onClick:()=>open('data')},'Delete data'),

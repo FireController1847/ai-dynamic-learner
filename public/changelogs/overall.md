@@ -1,3 +1,31 @@
+## v1.5.1
+
+<small data-utc="2026-12-15T22:35:11Z">2026-12-15 at 22:35 UTC</small>
+
+- **Profile:** Remove contact email and phone fields, explain future Community Discovery visibility and account email privacy through a small info icon while editing.
+- **Profile:** Separate personal profile content from account email and sign-in method, hide empty bios, and remove the redundant save confirmation.
+- **Profile:** Place the workspace backup button beside its description, matching the delete actions.
+- **Privacy:** Remove obsolete stored contact details and use a neutral default display name instead of deriving it from the account email.
+
+<details>
+<summary>View 6 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/34f79a3e0d84e17f59972b2dbd43d6eb5b3155f9">34f79a3</a> — Minimize private profile data and clarify visibility in v1.5.1</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/4181bd4740e731666e8fd1c560f5095b6d40d57a">4181bd4</a> — Refine pending v1.5.1 Profile privacy and backup layout</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/670ba72f5166fd78e959ba0eaa39aa22040f3ede">670ba72</a> — Separate personal profile from account access details</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/e55931714fff6225a2c41b562567b426d98f0efd">e559317</a> — Hide empty profile bios</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/859b99de0fcb3d469ce628937943faf58d50252c">859b99d</a> — Remove redundant profile save confirmation</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/9843d122cf0e28077ef7dd0fb1b484b5cd84776e">9843d12</a> — Keep profile name aligned when editing</li></ol>
+</details>
+
+## v1.5.0
+
+<small data-utc="2026-12-15T22:33:29Z">2026-12-15 at 22:33 UTC</small>
+
+- **Cloud sync:** Enforce account storage, record, staging and daily upload limits, and independent account and network request budgets.
+- **Cloud sync:** Explain quota failures in the synchronization warning and Needs attention status, preserving local work; prevent oversized Notebook uploads.
+- **Profile:** Align the workspace backup action to the right, keep auto-sync unchecked and disabled after deleting data until a new workspace is synchronized, and simplify the profile-saved notice.
+- **Cloud maintenance:** Expire abandoned uploads and old deletion history safely, and retire legacy uploads while preserving recovery reads.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/691f8904ad1d6dd1e8d450b445ea9bca0e026632">691f890</a> — Enforce cloud sync quotas and refine Profile controls in v1.5.0</li></ol>
+</details>
+
 ## v1.4.10
 
 <small data-utc="2026-12-15T22:22:32Z">2026-12-15 at 22:22 UTC</small>

@@ -23,6 +23,7 @@ const paths: Record<string, string> = {
   'trace-last': 'M19 5v14M5 5l11 7-11 7Z',
   play: 'm8 5 11 7-11 7Z',
   pause: 'M8 5v14M16 5v14',
+  'info-circle': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 11v6M12 7h.01',
   'help-circle': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9.1 9a3 3 0 1 1 5.1 2.2c-.9.8-2.2 1.3-2.2 3.1M12 18h.01',
   'open-in-full': 'M4 20 20 4M13 4h7v7M4 13v7h7',
   'close-fullscreen': 'M4 20l6-6M4 14h6v6M20 4l-6 6M14 4v6h6',

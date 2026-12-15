@@ -7,7 +7,7 @@ import type { CloudSyncController } from '../sync/cloud-sync.ts';
 import { Icon } from '../../components/icon.ts';
 import { prepareProfilePhoto } from './profile-photo.ts';
 import {
-  useCloudProfile, PROFILE_ABOUT_LIMIT, PROFILE_EMAIL_LIMIT, PROFILE_NAME_LIMIT, PROFILE_PHONE_LIMIT,
+  useCloudProfile, PROFILE_ABOUT_LIMIT, PROFILE_NAME_LIMIT,
   type CloudProfile,
 } from './cloud-profile.ts';
 
@@ -27,6 +27,8 @@ export const ProfilePage = defineComponent({
   setup(props) {
     const accountProfile = useCloudProfile(props.session);
     const editing = ref(false);
+    const privacyInfoOpen = ref(false);
+    watch(editing, () => { privacyInfoOpen.value = false; });
     const draft = ref<CloudProfile | null>(null);
     const photoInput = ref<HTMLInputElement | null>(null);
     const photoBusy = ref(false);
@@ -91,13 +93,9 @@ export const ProfilePage = defineComponent({
         ...draft.value,
         displayName: draft.value.displayName.trim(),
         about: draft.value.about.trim(),
-        contactEmail: draft.value.contactEmail.trim(),
-        phone: draft.value.phone.trim(),
       };
       if (!next.displayName || next.displayName.length > PROFILE_NAME_LIMIT ||
-          next.about.length > PROFILE_ABOUT_LIMIT ||
-          next.contactEmail.length > PROFILE_EMAIL_LIMIT ||
-          next.phone.length > PROFILE_PHONE_LIMIT) {
+          next.about.length > PROFILE_ABOUT_LIMIT) {
         profileError.value = 'Check the profile fields before saving.';
         return;
       }
@@ -203,18 +201,33 @@ export const ProfilePage = defineComponent({
       }
       const values = editing.value && draft.value ? draft.value : profile;
       const avatar = values.avatarDataUrl;
-      return h('section', { class: 'profile-card', 'aria-label': 'Account profile' }, [
+      return h('section', { class: 'profile-card', 'aria-label': 'Profile' }, [
         h('div', { class: 'profile-card-heading' }, [
           h('div', { class: 'profile-avatar', 'aria-hidden': 'true' },
             avatar ? h('img', { class: 'profile-avatar-image', src: avatar, alt: '' }) : initials(values.displayName)),
           h('div', { class: 'profile-identity' }, [
             h('h3', profile.displayName),
-            h('p', 'Synced account profile'),
+            h('div', { class: 'profile-identity-caption' }, [
+              h('p', 'Profile'),
+              editing.value ? h('button', {
+                type: 'button', class: 'profile-privacy-info',
+                title: 'Profile visibility', 'aria-label': 'Profile visibility',
+                'aria-expanded': privacyInfoOpen.value, 'aria-controls': 'profile-privacy-details',
+                onClick: () => { privacyInfoOpen.value = !privacyInfoOpen.value; },
+                onKeydown: (event: KeyboardEvent) => {
+                  if (event.key === 'Escape') privacyInfoOpen.value = false;
+                },
+              }, [h(Icon, { name: 'info-circle' })]) : null,
+            ]),
           ]),
           !editing.value ? h('button', { type: 'button', class: 'quiet-button profile-edit-button',
             onClick: beginEdit,
           }, [h(Icon, { name: 'pencil' }), 'Edit profile']) : null,
         ]),
+        editing.value ? h('p', {
+          id: 'profile-privacy-details', class: 'profile-field-hint profile-privacy-details',
+          hidden: !privacyInfoOpen.value,
+        }, 'Your display name, profile picture and About will be visible to others when Community Discovery becomes available. Your account email stays private.') : null,
         editing.value && draft.value
           ? h('form', { class: 'profile-form', onSubmit: (event: Event) => { void save(event); } }, [
             h('div', { class: 'profile-photo-field' }, [
@@ -234,21 +247,17 @@ export const ProfilePage = defineComponent({
               ]),
               h('p', { class: 'profile-field-hint' }, 'Images are resized to 256px before sync.'),
             ]),
-            ...([
-              ['displayName', 'Display name', PROFILE_NAME_LIMIT, 'text'],
-              ['contactEmail', 'Contact email (optional)', PROFILE_EMAIL_LIMIT, 'email'],
-              ['phone', 'Phone (optional)', PROFILE_PHONE_LIMIT, 'tel'],
-            ] as const).map(([key, label, limit, type]) => h('div', { class: 'profile-field' }, [
-              h('label', { for: 'account-profile-' + key }, label),
-              h('input', { id: 'account-profile-' + key, type, maxlength: limit,
-                required: key === 'displayName', value: draft.value?.[key] ?? '',
+            h('div', { class: 'profile-field' }, [
+              h('label', { for: 'account-profile-displayName' }, 'Display name'),
+              h('input', { id: 'account-profile-displayName', type: 'text', maxlength: PROFILE_NAME_LIMIT,
+                required: true, value: draft.value.displayName,
                 onInput: (event: Event) => {
                   if (event.target instanceof HTMLInputElement && draft.value) {
-                    draft.value[key] = event.target.value;
+                    draft.value.displayName = event.target.value;
                   }
                 },
               }),
-            ])),
+            ]),
             h('div', { class: 'profile-field' }, [
               h('label', { for: 'account-profile-about' }, 'About'),
               h('textarea', { id: 'account-profile-about', rows: 4, maxlength: PROFILE_ABOUT_LIMIT,
@@ -265,15 +274,23 @@ export const ProfilePage = defineComponent({
               }, accountProfile.state.value === 'saving' ? 'Saving…' : 'Save profile'),
               h('button', { type: 'button', class: 'quiet-button', onClick: cancelEdit }, 'Cancel'),
             ]),
-          ]) : h('div', { class: 'profile-details' }, [
-            profileField('Account email', props.session.state.value.status === 'authenticated'
-              ? props.session.state.value.account.email ?? '' : ''),
-            profileField('Contact email', profile.contactEmail),
-            profileField('Phone', profile.phone),
-            profileField('About', profile.about),
-          ]),
-        accountProfile.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
-          accountProfile.notice.value) : null,
+          ]) : profile.about.trim() ? h('p', { class: 'profile-about' }, profile.about) : null,
+      ]);
+    }
+
+    function accountCard() {
+      const current = props.session.state.value;
+      if (current.status !== 'authenticated') return null;
+      const { email, providerId } = current.account;
+      const method = providerId === 'email' ? 'Email and password'
+        : providerId === 'google' ? 'Google'
+        : providerId === 'microsoft' ? 'Microsoft' : 'Unknown';
+      return h('section', { class: 'profile-identities profile-account-details', 'aria-label': 'Account' }, [
+        h('h3', 'Account'),
+        h('div', { class: 'profile-account-fields' }, [
+          profileField('Account email', email ?? ''),
+          profileField('Sign-in method', method),
+        ]),
       ]);
     }
 
@@ -281,6 +298,7 @@ export const ProfilePage = defineComponent({
       const authenticated = props.session.state.value.status === 'authenticated';
       const sync = props.cloudSync;
       const synchronizing = ['checking', 'syncing'].includes(sync.status.value);
+      const needsAttention = sync.status.value === 'error';
       if (!authenticated) {
         return h('section', { class: 'profile-page profile-page--sign-in', 'aria-label': 'Account access' }, [
           h(AccountAccessPanel, { session: props.session }),
@@ -295,17 +313,18 @@ export const ProfilePage = defineComponent({
             }, 'Sign out'),
           ]),
           profileCard(),
+          accountCard(),
           h('div', {
-            class: ['profile-sync-warning', { 'is-syncing': synchronizing }],
-            role: synchronizing ? 'alert' : 'status', 'aria-atomic': 'true',
+            class: ['profile-sync-warning', { 'is-syncing': synchronizing, 'needs-attention': needsAttention }],
+            role: synchronizing || needsAttention ? 'alert' : 'status', 'aria-atomic': 'true',
           }, [
             h(Icon, { name: synchronizing ? 'refresh-cw' : 'cloud-alert',
               class: synchronizing ? 'profile-cloud-sync-spinner' : '' }),
             h('div', { class: 'profile-sync-warning-copy' }, [
-              h('strong', synchronizing ? 'Synchronization in progress' : 'Cloud synchronization limits'),
+              h('strong', synchronizing ? 'Synchronization in progress' : needsAttention ? 'Synchronization needs attention' : 'Cloud synchronization limits'),
               h('span', synchronizing
                 ? 'Do not navigate away, refresh this page, or close your browser until synchronization finishes.'
-                : 'Cloud sync has size and frequency limits. Keep local backups.'),
+                : needsAttention ? sync.message.value : 'Cloud sync has size and frequency limits. Keep local backups.'),
             ]),
           ]),
           h('section', { class: 'profile-identities profile-cloud-sync', 'aria-label': 'Cloud synchronization' }, [
@@ -328,18 +347,18 @@ export const ProfilePage = defineComponent({
                 h('span', sync.cooldownSeconds.value > 0 ? 'Sync (' + sync.cooldownSeconds.value + 's)' : 'Sync now'),
               ]),
             ]),
-            h('p', { role: 'status' }, sync.online.value ? sync.message.value :
+            h('p', { role: 'status' }, sync.online.value ? (needsAttention ? 'Local work remains on this device.' : sync.message.value) :
               'Offline. Changes remain saved on this device. Automatic synchronization resumes when enabled and online.'),
             sync.settingsAvailable.value ? h('div', { class: 'profile-sync-preference' }, [
               h('div', { class: 'profile-sync-preference-copy' }, [
                 h('label', { for: 'profile-auto-sync', class: 'profile-field-title' }, 'Automatic synchronization'),
                 h('span', { id: 'profile-auto-sync-help', class: 'profile-field-hint' },
-                  'Automatically sync changes across your devices. This setting applies to your account.'),
+                  sync.automaticRequiresSync.value ? 'Synchronize a new workspace manually before enabling automatic sync.' : 'Automatically sync changes across your devices. This setting applies to your account.'),
               ]),
               h('label', { class: 'profile-sync-toggle' }, [
                 h('input', { id: 'profile-auto-sync', type: 'checkbox', role: 'switch',
                   'aria-describedby': 'profile-auto-sync-help', checked: sync.automaticEnabled.value,
-                  disabled: props.session.busy.value || sync.settingsBusy.value || !sync.online.value || (!sync.automaticEnabled.value && ['checking','syncing','loading'].includes(sync.status.value)),
+                  disabled: props.session.busy.value || sync.settingsBusy.value || sync.automaticRequiresSync.value || !sync.online.value || (!sync.automaticEnabled.value && ['checking','syncing','loading'].includes(sync.status.value)),
                   onChange: (event: Event) => {
                     if (event.target instanceof HTMLInputElement) {
                       const enabled = event.target.checked;

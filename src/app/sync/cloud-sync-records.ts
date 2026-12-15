@@ -1,5 +1,5 @@
 import { singletonIsEmpty } from '../../features/singleton-models.ts';
-import { accountApiRequest } from '../account/auth-provider.ts';
+import { AccountApiError, accountApiRequest } from '../account/auth-provider.ts';
 import { parseWorkspace } from '../workspace/workspace-format.ts';
 import { activityRepresentation, cloudRecordValue, cloudWorkspace } from '../data/cloud-preferences.ts';
 import { workspaceRows, hydrateWorkspace, WORKSPACE_RECORD_STORES } from '../data/workspace-mapping.ts';
@@ -8,9 +8,9 @@ import type { DataStoreName, IndexedRow } from '../../core/data/indexeddb.ts';
 type WireRecord = { key: string; digest: string; data: string };
 type Change = WireRecord | { key: string; digest: null; data: null };
 type Index = Map<string,string>;
-type RecordHead = { revision: number; digest: string | null; protocol?: number; legacyRevision?: number };
+type RecordHead = { revision: number; digest: string | null; protocol?: number; legacyRevision?: number; minRevision?: number };
 const LOGICAL_WORKSPACE = '@cloud';
-const MAX_RECORD_BYTES = 1_500_000;
+const MAX_RECORD_BYTES = 1536 * 1024;
 const MAX_BODY = 1_900_000;
 const MAX_BATCH = 40;
 const HEX = /^[a-f0-9]{64}$/;
@@ -264,26 +264,35 @@ export async function uploadRecords(account:string,json:string,head:RecordHead,
   let size=1024;
   const encoder=new TextEncoder();
   for(const row of updates){
-    if(row.data!==null&&encoder.encode(row.data).length>MAX_RECORD_BYTES) throw new Error('A workspace record exceeds the 1.5 MB cloud limit; local data is unchanged.');
+    if(row.data!==null&&encoder.encode(row.data).length>MAX_RECORD_BYTES) throw new AccountApiError((JSON.parse(row.key) as string[])[0]==='notebookDocuments' ? 'A Notebook document exceeds the 1.5 MiB cloud limit. Back it up and split or reduce it before syncing.' : 'A workspace record exceeds the 1.5 MiB cloud limit. Back it up and reduce its size before syncing.',413);
     const bytes=encoder.encode(JSON.stringify(row)).length+1;
-    if(bytes+1024>MAX_BODY) throw new Error('A workspace record exceeds the cloud request size limit; local data is unchanged.');
+    if(bytes+1024>MAX_BODY) throw new AccountApiError('A workspace record exceeds the encoded cloud request size limit. Back it up and split or reduce it before syncing.',413);
     if(group.length>=MAX_BATCH||size+bytes>MAX_BODY){groups.push(group);group=[];size=1024;}
     group.push(row);size+=bytes;
   }
   if(group.length) groups.push(group);
   guard();
-  if(groups.length>1){
-    let done=0;
-    for(const changes of groups){
-      guard();
-      await request(account,'/v2/sync/stage',automatic,{...meta,changes});
-      done+=changes.length;
-      onProgress(done,updates.length);
+  let result: {revision:number;batchId:string};
+  try {
+    if(groups.length>1){
+      let done=0;
+      for(const changes of groups){
+        guard();
+        await request(account,'/v2/sync/stage',automatic,{...meta,changes});
+        done+=changes.length;
+        onProgress(done,updates.length);
+      }
     }
+    guard();
+    result=await request<{revision:number;batchId:string}>(account,'/v2/sync',automatic,
+      groups.length===1?{...meta,changes:groups[0]}:{...meta,staged:true});
+  } catch (error) {
+    if(groups.length>1) {
+      try { await request(account,'/v2/sync/cancel',false,{batchId}); }
+      catch { /* Unreachable stages expire automatically. */ }
+    }
+    throw error;
   }
-  guard();
-  const result=await request<{revision:number;batchId:string}>(account,'/v2/sync',automatic,
-    groups.length===1?{...meta,changes:groups[0]}:{...meta,staged:true});
   if(result.revision!==head.revision+1||result.batchId!==batchId) throw new Error('Invalid record publication result.');
   await saveIndex(account,result.revision,digest,indexOf(records));
   onProgress(updates.length,updates.length);
@@ -291,7 +300,7 @@ export async function uploadRecords(account:string,json:string,head:RecordHead,
 }
 export async function downloadRecords(account:string,head:RecordHead,automatic:boolean,guard:()=>void,
   base?:{json:string;revision:number;digest:string}):Promise<string>{
-  let incremental=base&&base.revision>(head.legacyRevision??0)&&base.revision<head.revision?base:undefined;
+  let incremental=base&&base.revision>(head.legacyRevision??0)&&base.revision>=(head.minRevision??0)&&base.revision<head.revision?base:undefined;
   let records=new Map<string,WireRecord>();
   if(incremental) {
     records=await encode(incremental.json);
@@ -314,7 +323,7 @@ export async function downloadRecords(account:string,head:RecordHead,automatic:b
 // Structural merges must also survive the canonical workspace validators.
 export async function mergeDisjointRecords(account:string,localJson:string,base:RecordHead & {contentDigest:string},remote:RecordHead,
   automatic:boolean,guard:()=>void):Promise<{json:string;contentDigest:string}|null>{
-  if(base.protocol!==2||base.revision<=(remote.legacyRevision??0)||base.revision>=remote.revision) return null;
+  if(base.protocol!==2||base.revision<=(remote.legacyRevision??0)||base.revision<(remote.minRevision??0)||base.revision>=remote.revision) return null;
   const original=await getIndex(account,base);
   const originalContent=await getContentIndex(account,base,base.contentDigest);
   if(!original||!originalContent) return null;

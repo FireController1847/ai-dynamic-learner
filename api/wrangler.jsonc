@@ -18,6 +18,7 @@
 		"enabled": true
 	},
 	"upload_source_maps": true,
+	"triggers": { "crons": ["0 * * * *"] },
 	"routes": [
 		{
 			"pattern": "api.dynlearn.org",

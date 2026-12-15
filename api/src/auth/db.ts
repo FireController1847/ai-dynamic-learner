@@ -5,9 +5,9 @@ export const SESSION_SECONDS = 30 * 24 * 60 * 60;
 export const now = (): number => Math.floor(Date.now() / 1000);
 export function db(env: RuntimeEnv): D1Database { return env.dynlearn_data; }
 export async function rateLimit(env: RuntimeEnv, request: Request, category: string,
-  identity: string, allowed: number, seconds: number): Promise<void> {
+  identity: string, allowed: number, seconds: number, scope: 'pair' | 'account' | 'ip' = 'pair'): Promise<void> {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const bucket = await hmac(env.AUTH_RATE_SECRET!, category + ':' + ip + ':' + identity);
+  const bucket = await hmac(env.AUTH_RATE_SECRET!, scope === 'pair' ? category + ':' + ip + ':' + identity : category + ':' + scope + ':' + (scope === 'ip' ? ip : identity));
   const timestamp = now();
   const row = await db(env).prepare(
     "INSERT INTO auth_rate_limits (bucket,attempts,reset_at) VALUES (?,1,?) " +

@@ -23,6 +23,7 @@ type RemoteManifest = {
   automatic?: boolean;
   deleted?: boolean;
   legacyRevision?: number;
+  minRevision?: number;
   legacyDigest?: string | null;
   migrationDigest?: string | null;
   revision: number;
@@ -189,6 +190,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
   const online = ref(navigator.onLine);
   const autoSupported = automaticSyncAvailable();
   const automaticEnabled = ref(false);
+  const automaticRequiresSync = ref(false);
   const settingsAvailable = ref(false);
   const settingsBusy = ref(false);
   const settingsError = ref('');
@@ -231,13 +233,14 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     if(epoch===preferenceEpoch&&!settingsBusy.value) {
       preferenceCheckedAt = Date.now();
       settingsAvailable.value = typeof remote.automatic === 'boolean' && remote.accountId === id;
-      automaticEnabled.value = settingsAvailable.value && remote.automatic === true;
+      automaticRequiresSync.value = remote.deleted === true;
+      automaticEnabled.value = settingsAvailable.value && !automaticRequiresSync.value && remote.automatic === true;
     }
     return remote;
   }
   async function setAutomatic(enabled: boolean): Promise<void> {
     const id = accountId();
-    if (!id || !settingsAvailable.value || settingsBusy.value || !online.value || (enabled&&(running||lockPending))) return;
+    if (!id || !settingsAvailable.value || settingsBusy.value || !online.value || (enabled&&(running||lockPending||automaticRequiresSync.value))) return;
     settingsBusy.value = true;
     preferenceEpoch++;
     settingsError.value = '';
@@ -301,6 +304,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     clearPending(id);
     session.autoSyncAccountId.value = null;
     cachedManifest = manifest;
+    automaticRequiresSync.value = manifest.deleted === true;
     updateBaseline(snapshot, fingerprint, activity);
     noTransfer(messageText);
     if(manifest.protocol===2&&activity!==linkedActivity) {
@@ -377,7 +381,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       ensureStillSignedIn(id);
       updateBaseline(local, fingerprint,activity);
       status.value = 'pending';
-      if (remote.revision > 0 && (remote.digest === fingerprint || (linked?.remoteRevision===remote.revision && linked.digest===remote.digest && (linked.activityDigest===activity||linkContent(linked)===fingerprint)))) {
+      if (!remote.deleted && remote.revision > 0 && (remote.digest === fingerprint || (linked?.remoteRevision===remote.revision && linked.digest===remote.digest && (linked.activityDigest===activity||linkContent(linked)===fingerprint)))) {
         await recordSynced(id, local, fingerprint, remote, 'Workspace matched the cloud.', linked && linked.digest===remote.digest?linkContent(linked):fingerprint,activity);
       } else {
         updatePassiveStatus();
@@ -394,14 +398,15 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
       }
     }
   }
-  function resetForAccount(id: string | null): void {
+  function resetForAccount(id: string | null, deleted = false): void {
     generation += 1;
     cancelAutoTimer();
     dirtyDue = retryAt = retryCount = 0;
     retryNeeded = autoPaused = checkRequested = remoteDeferred = false;
     activeAccount = id;
     automaticEnabled.value = false;
-    settingsAvailable.value = false;
+    automaticRequiresSync.value = deleted;
+    settingsAvailable.value = deleted;
     settingsError.value = '';
     preferenceCheckedAt = 0;
     preferenceEpoch++;
@@ -456,6 +461,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     const published: RemoteManifest = {
       accountId: remote.accountId, protocol: recordMode ? 2 : 1, automatic: remote.automatic,
       legacyRevision: remote.protocol === 1 ? remote.revision : remote.legacyRevision,
+      minRevision: remote.minRevision,
       legacyDigest:remote.legacyDigest,migrationDigest:remote.migrationDigest,
       revision: result.revision, uploadId: result.uploadId,
       chunks: recordMode ? 0 : Math.ceil(local.json.length / CHUNK_UNITS),
@@ -527,7 +533,9 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     }
     retryNeeded = true;
     retryCount++;
-    retryAt = Date.now() + (code === 429 ? 3_600_000 :
+    retryAt = cause instanceof AccountApiError && cause.message.startsWith('Daily cloud upload limit')
+      ? (Math.floor(Date.now()/86_400_000)+1)*86_400_000+1000
+      : Date.now() + (code === 429 ? 3_600_000 :
       Math.min(900_000, AUTO_SYNC_DELAY * 2 ** Math.min(retryCount - 1, 5)));
   }
   function deferRemote(): void {
@@ -580,6 +588,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     try {
       const result=await syncRequest<{accountId:string;automatic:boolean}>(id,'/v2/sync/settings');
       if(id!==accountId()||disposed||settingsBusy.value||epoch!==preferenceEpoch||result.accountId!==id||typeof result.automatic!=='boolean') return;
+      if (automaticRequiresSync.value) return;
       if (result.automatic && !automaticEnabled.value) { autoPaused=false; checkRequested=true; }
       automaticEnabled.value=result.automatic;
       updatePassiveStatus();
@@ -999,7 +1008,9 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         const result=await accountApiRequest<{deleted:boolean}>('/v1/account/delete'+(kind==='data'?'-data':''),{...proof,accountId:id,confirm:true});
         if (result.deleted!==true) throw new Error('Deletion could not be confirmed.');
         erased=true;
+        preferenceEpoch++;
         automaticEnabled.value=false;
+        automaticRequiresSync.value=kind==='data';
         autoPaused=true;
         session.autoSyncAccountId.value=null;
         // Clear only this account's synchronization metadata; never touch other accounts.
@@ -1014,7 +1025,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
         if(kind==='account') {
           session.accountDeleted(id);
         } else {
-          resetForAccount(id);
+          resetForAccount(id,true);
           await workspace.clearWorkspace();
         }
       });
@@ -1078,7 +1089,7 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
 
   return {
     status, message, lastSyncedAt, handoffRequired, cooldownSeconds, online, checkSoon, resumeDeferred, canReload,
-    automaticEnabled, settingsAvailable, settingsBusy, settingsError, setAutomatic,
+    automaticEnabled, automaticRequiresSync, settingsAvailable, settingsBusy, settingsError, setAutomatic,
     sync, downloadLocal, keepLocalWorkspace, useCloudWorkspace, eraseAccountData,
   };
 }
