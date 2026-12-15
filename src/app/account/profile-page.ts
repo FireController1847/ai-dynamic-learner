@@ -275,8 +275,6 @@ export const ProfilePage = defineComponent({
               h('button', { type: 'button', class: 'quiet-button', onClick: cancelEdit }, 'Cancel'),
             ]),
           ]) : profile.about.trim() ? h('p', { class: 'profile-about' }, profile.about) : null,
-        accountProfile.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
-          accountProfile.notice.value) : null,
       ]);
     }
 

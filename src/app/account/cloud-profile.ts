@@ -38,7 +38,6 @@ export function useCloudProfile(session: AccountSessionController) {
   const profile = shallowRef<CloudProfile | null>(null);
   const revision = ref(0);
   const error = ref('');
-  const notice = ref('');
   let generation = 0;
   let saving = false;
   let interval: number | undefined;
@@ -55,7 +54,6 @@ export function useCloudProfile(session: AccountSessionController) {
       profile.value = null;
       revision.value = 0;
       error.value = '';
-      notice.value = '';
       state.value = 'signed-out';
       return;
     }
@@ -83,7 +81,6 @@ export function useCloudProfile(session: AccountSessionController) {
     saving = true;
     state.value = 'saving';
     error.value = '';
-    notice.value = '';
     const current = ++generation;
     try {
       const result = await accountApiRequest<ProfileResponse>('/v1/account/profile', {
@@ -93,7 +90,6 @@ export function useCloudProfile(session: AccountSessionController) {
       if (!validResponse(result)) throw new Error('The saved account profile is invalid.');
       profile.value = { displayName: result.profile.displayName, about: result.profile.about, avatarDataUrl: result.profile.avatarDataUrl };
       revision.value = result.revision;
-      notice.value = 'Profile saved.';
       state.value = 'ready';
     } catch (cause) {
       if (current === generation && id === accountId()) {
@@ -117,6 +113,6 @@ export function useCloudProfile(session: AccountSessionController) {
       if (state.value === 'ready' && canRefresh()) void load();
     }, 60000);
   }
-  return { state, profile, revision, error, notice, load, save, beginPolling };
+  return { state, profile, revision, error, load, save, beginPolling };
 }
 export type CloudProfileController = ReturnType<typeof useCloudProfile>;
