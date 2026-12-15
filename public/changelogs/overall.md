@@ -3,11 +3,11 @@
 <small data-utc="2026-12-15T21:44:54Z">2026-12-15 at 21:44 UTC</small>
 
 - **Startup:** Show the centered Dynamic Learner icon and wordmark on a white backdrop when opening the workspace in a new browser session, with a subtle scale-up and a minimum 300 ms display.
-- **Reliability:** Reveal the workspace once its initial view is ready, respect reduced-motion preferences, and skip the splash on the public landing page and subsequent visits in the same session.
+- **Reliability:** Reveal the workspace once its initial view is ready, respect reduced-motion preferences, and skip the splash on the public landing page and subsequent visits in the same session, except when explicitly entering through Explore.
 
 <details>
-<summary>View 3 commits</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/28c4dfd9255863d7495d74729456316a21caf39c">28c4dfd</a> — Add a session-scoped native app startup splash in Dynamic Learner v1.4.7</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f54d8e580c5a7d00dd82f7008bec54af06eb876a">f54d8e5</a> — Start the splash backdrop and logo preload before workspace resources load</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/482c5239ea8953baba85f51c4525a7aa8d6764a1">482c523</a> — Use the full Dynamic Learner wordmark in the startup splash</li></ol>
+<summary>View 4 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/28c4dfd9255863d7495d74729456316a21caf39c">28c4dfd</a> — Add a session-scoped native app startup splash in Dynamic Learner v1.4.7</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f54d8e580c5a7d00dd82f7008bec54af06eb876a">f54d8e5</a> — Start the splash backdrop and logo preload before workspace resources load</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/482c5239ea8953baba85f51c4525a7aa8d6764a1">482c523</a> — Use the full Dynamic Learner wordmark in the startup splash</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/0f6f7c94e9cbfaf3b7a38f0a95a50f03550e9110">0f6f7c9</a> — Replay the startup splash on explicit Explore entry</li></ol>
 </details>
 
 ## v1.4.6
