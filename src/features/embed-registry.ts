@@ -1,5 +1,5 @@
 import { isRecord } from '../core/validation.ts';
-import { periodicTableTool } from './tools/chemistry/periodic-table/embed.ts';
+import { periodicTableTool } from './tools/chemistry/periodic-table/embed-registration.ts';
 
 export const embeddedTools = [periodicTableTool] as const;
 
