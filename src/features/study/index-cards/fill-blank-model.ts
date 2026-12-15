@@ -1,4 +1,4 @@
-import { fillBlankAnswerMatches, fillBlankCorrectness, type FillBlankTemplate } from '../../../core/fill-blank.ts';
+import { fillBlankAnswerMatches, fillBlankCorrectness, type FillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import {
   DEFAULT_ANSWER_STRICTNESS,
   answerSimilarity,
@@ -11,13 +11,13 @@ export {
   maskFillBlankAnswers,
   parseFillBlankTemplate,
   restoreFillBlankAnswers,
-} from '../../../core/fill-blank.ts';
+} from '../../../core/study/fill-blank.ts';
 export type {
   FillBlankAnswerSegment,
   FillBlankSegment,
   FillBlankTemplate,
   FillBlankTextSegment,
-} from '../../../core/fill-blank.ts';
+} from '../../../core/study/fill-blank.ts';
 
 export { DEFAULT_ANSWER_STRICTNESS };
 export type { AnswerStrictness };

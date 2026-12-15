@@ -1,6 +1,6 @@
 import type { CrosswordItem } from './library-model.ts';
 import type { Puzzle } from './puzzle-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
 import { MAX_NAME_LENGTH } from './library-model.ts';
 import {

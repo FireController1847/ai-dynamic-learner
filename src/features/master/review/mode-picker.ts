@@ -1,6 +1,6 @@
 import { CHECK_MODES, type CheckModeId } from './check-types.ts';
 import { Icon } from '../../../components/icon.ts';
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { defineComponent, h } from 'vue';
 import { reviewChoiceScreen } from './choice-screen.ts';
 

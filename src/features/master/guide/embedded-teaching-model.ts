@@ -1,4 +1,5 @@
-import { resolveEmbed, type ToolEmbed } from '../../tool-embeds/index.ts';
+import type { ToolEmbed } from '../../../core/embeds/api.ts';
+import { resolveEmbed } from '../../embed-registry.ts';
 
 // A tool can expose hundreds of bounded fields. Keep the existing string-based
 // lesson session format, but allow enough room for the largest supported tool.

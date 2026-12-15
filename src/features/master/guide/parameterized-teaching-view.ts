@@ -1,5 +1,5 @@
 import { defineComponent, h, onBeforeUnmount, ref, watch, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { generateVariantAsync, type GeneratedVariant } from '../../../core/parameterized/generator.ts';
 import type { TeachingBlock } from './teaching-blocks.ts';
 import { controlledTeachingTemplate, readTeachingState, teachingAnswerLines, writeTeachingState,

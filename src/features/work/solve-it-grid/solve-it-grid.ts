@@ -1,13 +1,19 @@
+import '../../../styles/library/index.css';
+import './solve-it-grid.css';
+import './task-set-builder.css';
+import './task-grid.css';
+import './immediate-setup.css';
+import './task-check-in.css';
 import { computed, defineComponent, h, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch, type PropType } from 'vue';
-import { DatedLibrary, type DatedLibraryHandle } from '../../../components/dated-library.ts';
-import { DatedLibrarySettingsFields } from '../../../components/dated-library-settings-fields.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { DatedLibrary, type DatedLibraryHandle } from '../../../components/library/dated-library.ts';
+import { DatedLibrarySettingsFields } from '../../../components/library/dated-library-settings-fields.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import { Icon } from '../../../components/icon.ts';
-import { LibraryEmptyState } from '../../../components/library-empty-state.ts';
-import { PopupDialog } from '../../../components/popup-dialog.ts';
-import { useAutomaticLibrarySelection } from '../../../components/use-library-selection.ts';
-import { usePersistedPanelResize } from '../../../components/use-persisted-panel-resize.ts';
-import { defaultLibrarySettings, isArchived, orderedDatedItems } from '../../../core/dated-library.ts';
+import { LibraryEmptyState } from '../../../components/library/library-empty-state.ts';
+import { PopupDialog } from '../../../components/dialogs/popup-dialog.ts';
+import { useAutomaticLibrarySelection } from '../../../components/library/use-library-selection.ts';
+import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
+import { defaultLibrarySettings, isArchived, orderedDatedItems } from '../../../core/library/dated-library.ts';
 import { createImmediateTaskSet, createTaskSet, MAX_NAME_LENGTH, MAX_TASK_SETS, type SolveItGridModel } from './library-model.ts';
 import { TaskSetBuilder, type TaskSetBuilderHandle, type TaskSetDraft } from './task-set-builder.ts';
 import { TaskGrid } from './task-grid.ts';
@@ -211,7 +217,7 @@ export const SolveItGrid = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['solve-it-grid-layout', { 'library-collapsed': collapsed.value, 'library-resizing': panel.resizing.value }],
+        class: ['library-layout', 'solve-it-grid-layout', { 'library-collapsed': collapsed.value, 'library-resizing': panel.resizing.value }],
         style: panel.width.value === null ? null : { '--library-width': `${panel.width.value}px` },
       }, [
         collapsed.value ? h('button', {

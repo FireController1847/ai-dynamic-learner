@@ -1,5 +1,5 @@
 import { isRecord } from '../../../../core/validation.ts';
-import type { AnswerRule } from '../../../tool-embeds/api.ts';
+import type { AnswerRule } from '../../../../core/embeds/api.ts';
 import { allIons, chargeLabel, type Ion } from './ions.ts';
 
 export const ionFields = { name: 'Name', formula: 'Symbol/formula', charge: 'Charge' } as const;

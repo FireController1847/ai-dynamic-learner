@@ -1,5 +1,5 @@
 import { isRecord } from '../../../core/validation.ts';
-import { createTreeOperations, type TreeGroupOption, type TreeItemLocation, type TreeMovePosition } from '../../../core/tree.ts';
+import { createTreeOperations, type TreeGroupOption, type TreeItemLocation, type TreeMovePosition } from '../../../core/library/tree.ts';
 import type { Puzzle } from './puzzle-model.ts';
 import type { Game } from './game-model.ts';
 import type { StoredDisplayOptions } from './display-options.ts';

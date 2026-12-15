@@ -1,7 +1,9 @@
-import { featureDefinitions, homeFolderDefinitions, homeFolderPath, canonicalFeatureRoute } from '../src/features/feature-definitions.ts';
+import { canonicalFeatureRoute } from '../src/features/feature-definitions.ts';
+import { landingMarkup, earlyLandingRedirect } from './landing-page.mts';
+import { appSplashStyles, appSplashMarkup } from './app-splash.mts';
 import type { SiteConfig } from './site-config.mts';
 import { appConfig } from '../src/app/app-config.ts';
-import { absoluteUrl, pageMetadata, pageMetaTags } from '../src/app/page-metadata.ts';
+import { absoluteUrl, pageMetadata, pageMetaTags } from '../src/app/shell/page-metadata.ts';
 
 const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (value: unknown) => String(value).replace(/[&<>"']/g, character => htmlEntities[character] ?? character);
@@ -17,25 +19,11 @@ function renderRichMetadata(metadata: ReturnType<typeof pageMetadata>, baseUrl: 
   return tags.join('\n    ');
 }
 
-/** Keep fallback text and public links available without JavaScript, but
- * never render temporary content in the application's mount point. */
+/** The landing page is the real, crawlable document, not a startup placeholder. */
 function initialContent(route: string, basePath: string) {
-  const href = (path: string) => escapeHtml(basePath + path.slice(1));
-  if (route === appConfig.landing.path) {
-    const links = [
-      ...homeFolderDefinitions.map(folder => ({ label: folder.label, path: homeFolderPath(folder.id) })),
-      ...featureDefinitions.filter(feature => !feature.hidden).map(feature => ({ label: feature.label, path: feature.path })),
-    ];
-    return `<noscript><main class="landing-static">
-      <h1>Completely free. Designed by students. Designed for students.</h1>
-      <p>Dynamic Learner offers free notes, flashcards, quizzes, and learning tools for students.</p>
-      <p><a href="${href('/')}?explore=1">Explore the app now →</a></p>
-      <h2>Learning apps</h2>
-      <ul>${links.map(link => `<li><a href="${href(link.path)}">${escapeHtml(link.label)}</a></li>`).join('')}</ul>
-      <p>Enable JavaScript to use the learning apps.</p>
-    </main></noscript>`;
-  }
-  return `<noscript><p>Dynamic Learner requires JavaScript. <a href="${href(appConfig.landing.path)}">Visit Dynamic Learner</a>.</p></noscript>`;
+  if (route === appConfig.landing.path) return landingMarkup(basePath);
+  const href = escapeHtml(basePath + appConfig.landing.path.slice(1));
+  return `<noscript><p>Dynamic Learner requires JavaScript. <a href="${href}">Visit Dynamic Learner</a>.</p></noscript>`;
 }
 
 export function pageTemplateData(route: string, { basePath, baseUrl }: Pick<SiteConfig, 'basePath' | 'baseUrl'>) {
@@ -46,6 +34,10 @@ export function pageTemplateData(route: string, { basePath, baseUrl }: Pick<Site
     richMetadata: renderRichMetadata(metadata, baseUrl),
     structuredData: `<script type="application/ld+json" data-dl-route-meta>${escapeJson(metadata.structuredData)}</script>`,
     initialContent: initialContent(route, basePath),
+    isLanding: route === appConfig.landing.path,
+    splashStyles: route === appConfig.landing.path ? '' : appSplashStyles(),
+    splashMarkup: route === appConfig.landing.path ? '' : appSplashMarkup(),
+    earlyLandingRedirect: route === '/' ? earlyLandingRedirect() : '',
   };
 }
 

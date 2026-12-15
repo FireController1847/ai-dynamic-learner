@@ -1,10 +1,10 @@
 import { canCheckResponse, gradeAssessment } from './assessment-scoring.ts';
-import { resolveEmbed } from '../../tool-embeds/index.ts';
+import { resolveEmbed } from '../../embed-registry.ts';
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';
 import { completedReviewAttempt, reviewedQuestions, type ReviewAttempt } from './attempt-history.ts';
 import { completedStudySession } from './last-study-session.ts';
-import { useStatistics } from '../../../components/statistics-context.ts';
-import { registerLeaveGuard } from '../../../core/leave-guards.ts';
+import { useStatistics } from '../../../components/statistics/statistics-context.ts';
+import { registerLeaveGuard } from '../../../core/browser/leave-guards.ts';
 import { answerCorrect, cloneQuestion, questionReady, questionResponseAnswered, questionScored, type Question, type QuestionResponse } from './question-model.ts';
 import type { GeneratedVariant } from '../../../core/parameterized/generator.ts';
 import { newVariantSeed } from '../../../core/parameterized/random.ts';

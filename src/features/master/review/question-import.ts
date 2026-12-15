@@ -1,19 +1,19 @@
 import { computed, defineComponent, h, ref, type PropType } from 'vue';
-import { AiPromptExchange } from '../../../components/ai-prompt-exchange.ts';
-import { AiCreationScope } from '../../../components/ai-creation-scope.ts';
-import { AiPromptStyleSelect } from '../../../components/ai-prompt-style-select.ts';
-import { AiOptionsHeader } from '../../../components/ai-options-header.ts';
-import { DEFAULT_AI_PROMPT_VARIANT, type AiPromptVariant } from '../../../core/ai-prompt-variants.ts';
-import { AiCategoryPicker } from '../../../components/ai-category-picker.ts';
-import type { AiCardCategories, AiCardScope } from '../../../core/ai-study-categories.ts';
-import { reviewAiQuestionPreview } from './ai-question-preview.ts';
-import { MAX_AI_IMPORT_LENGTH } from '../../../core/ai-json.ts';
-import { inputValue } from '../../../core/dom.ts';
-import { DEFAULT_AI_WEIGHTS, questionCountProblem } from './ai-question-mix.ts';
-import { reviewAiPrompt, type ReviewAiImport } from './ai-import-format.ts';
+import { AiPromptExchange } from '../../../components/ai/prompt-exchange.ts';
+import { AiCreationScope } from '../../../components/ai/creation-scope.ts';
+import { AiPromptStyleSelect } from '../../../components/ai/prompt-style-select.ts';
+import { AiOptionsHeader } from '../../../components/ai/options-header.ts';
+import { DEFAULT_AI_PROMPT_VARIANT, type AiPromptVariant } from '../../../core/ai/prompt-variants.ts';
+import { AiCategoryPicker } from '../../../components/ai/category-picker.ts';
+import type { AiCardCategories, AiCardScope } from '../../../core/ai/study-categories.ts';
+import { reviewAiQuestionPreview } from './ai/question-preview.ts';
+import { MAX_AI_IMPORT_LENGTH } from '../../../core/ai/json.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { DEFAULT_AI_WEIGHTS, questionCountProblem } from './ai/question-mix.ts';
+import { reviewAiPrompt, type ReviewAiImport } from './ai/import-format.ts';
 import { questionDisplayPrompt, type Question } from './question-model.ts';
-import { checkReviewResponse, ReviewAiRecoveryHelp, reviewRetryPrompt, reviewBatchPrompt } from './ai-import-recovery.ts';
-import type { ReviewResponseRecovery } from './ai-response-recovery.ts';
+import { checkReviewResponse, ReviewAiRecoveryHelp, reviewRetryPrompt, reviewBatchPrompt } from './ai/import-recovery.ts';
+import type { ReviewResponseRecovery } from './ai/response-recovery.ts';
 
 export const ReviewQuestionImport = defineComponent({
   name: 'ReviewQuestionImport',

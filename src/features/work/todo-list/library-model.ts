@@ -1,5 +1,5 @@
-import { archiveTime, validateLibrarySettings, type LibrarySettings } from '../../../core/dated-library.ts';
-export { ageProgress, archiveTime, defaultLibrarySettings, expiryLabel, expirySetting, isArchived, orderedDatedItems as orderedLists, validateLibrarySettings, type Expiry, type LibrarySettings } from '../../../core/dated-library.ts';
+import { archiveTime, validateLibrarySettings, type LibrarySettings } from '../../../core/library/dated-library.ts';
+export { ageProgress, archiveTime, defaultLibrarySettings, expiryLabel, expirySetting, isArchived, orderedDatedItems as orderedLists, validateLibrarySettings, type Expiry, type LibrarySettings } from '../../../core/library/dated-library.ts';
 import { validateTodoDisplay, type TodoDisplay } from './display-options.ts';
 import { createId, isValidId } from '../../../core/ids.ts';
 import { validateSections, type TodoSection } from './task-model.ts';

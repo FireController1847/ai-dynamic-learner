@@ -12,7 +12,7 @@ The Cloudflare Worker in `api/` serves `https://api.dynlearn.org`, using the exi
 - Random, hashed D1 session tokens sent via Secure, HttpOnly, SameSite=Lax cookies, exact-origin CORS and POST Origin checks, and generic account-recovery responses.
 - An optional Resend email-delivery adapter. Email/password registration is disabled until mail configuration is supplied. OAuth methods become available independently once their client credentials are configured.
 
-The app-side `src/app/auth-provider.ts` calls the Worker with credentialed HTTPS fetch; `auth-session.ts` preserves the distinctions between authenticated, signed-out, unreachable, checking, verification-required, and unconfigured sessions. The Profile account panel supports sign-in, registration, verification links, password recovery and Google/Microsoft redirects. Existing guest/local workspaces are unaffected by sign-in or sign-out.
+The app-side `src/app/account/auth-provider.ts` calls the Worker with credentialed HTTPS fetch; `auth-session.ts` preserves the distinctions between authenticated, signed-out, unreachable, checking, verification-required, and unconfigured sessions. The Profile account panel supports sign-in, registration, verification links, password recovery and Google/Microsoft redirects. Existing guest/local workspaces are unaffected by sign-in or sign-out.
 
 The Worker is **not deployed by merging the PR**. Follow `api/README.md` to run reviewed local/remote D1 migrations, configure Google/Microsoft app registrations and Resend sender domain, set Worker secrets, and deploy. Never commit or share secrets. The frontend will show that authentication is unavailable if the Worker isn't configured or reachable.
 

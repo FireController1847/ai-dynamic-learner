@@ -5,7 +5,7 @@ import { SetModeIcon } from '../../study/index-cards/set-mode-icon.ts';
 import { IndexCardsImportPicker } from './index-cards-import-picker.ts';
 import { FillBlankImportResolution } from './fill-blank-import-resolution.ts';
 import { createId } from '../../../core/ids.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { MAX_NAME_LENGTH } from './library-model.ts';
 import {
   fillBlankCardsWithoutBlanks,

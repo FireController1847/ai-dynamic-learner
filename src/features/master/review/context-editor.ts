@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, ref, type PropType } from 'vue';
-import { MarkdownContent } from '../../../components/markdown-content.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { MarkdownContent } from '../../../components/markdown/markdown-content.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { MAX_QUESTION_CONTEXT, type Question } from './question-model.ts';
 
 export const QuestionContextEditor = defineComponent({

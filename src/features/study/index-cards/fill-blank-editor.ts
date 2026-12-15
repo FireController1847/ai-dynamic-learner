@@ -1,5 +1,5 @@
 import type { Card } from './card-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { MAX_CARD_TEXT_LENGTH, MAX_CARD_TITLE_LENGTH } from './card-model.ts';
 import { parseFillBlankTemplate } from './fill-blank-model.ts';
 

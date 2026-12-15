@@ -1,4 +1,4 @@
-import { useDialog } from '../../../components/use-dialog.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
 import type { DecimalPlaces } from './calculator-format.ts';
 
 import { defineComponent, h, type PropType } from 'vue';

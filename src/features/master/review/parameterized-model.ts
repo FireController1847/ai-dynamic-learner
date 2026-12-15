@@ -1,4 +1,4 @@
-import { parseFillBlankTemplate } from '../../../core/fill-blank.ts';
+import { parseFillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import { isRecord } from '../../../core/validation.ts';
 import { generateVariant, generateVariantAsync, validateTemplate, type GeneratedVariant } from '../../../core/parameterized/generator.ts';
 import { validateGenerationRules, type GenerationRules, type QuestionTemplate } from '../../../core/parameterized/template.ts';

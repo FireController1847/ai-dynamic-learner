@@ -1,0 +1,46 @@
+@import './viewer-header.css';
+
+.viewer-summary { font-size: 12px; color: var(--text-secondary); }
+.viewer-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.viewer-frame { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 0; background: var(--page-background); }
+.viewer-toolbar { justify-content: flex-start; padding: 6px 10px; border: 1px solid var(--border-color); border-bottom: 0; background: var(--surface-subtle); }
+.viewer-toolbar .quiet-button { padding: 4px 8px; min-height: 30px; font-size: 12px; }
+.viewer-expand { margin-left: auto; }
+.viewer-zoom { display: flex; gap: 6px; align-items: center; }
+.viewer-zoom input { width: 90px; accent-color: var(--brand); }
+.viewer-zoom span { min-width: 42px; text-align: right; }
+.viewer-canvas { display: block; width: 100%; height: 100%; min-height: 0; box-sizing: border-box; min-width: 0; background: var(--surface-workspace); border: 1px solid var(--border-color); border-radius: 0; touch-action: none; user-select: none; cursor: grab; }
+.viewer-canvas.viewer-dragging { cursor: grabbing; }
+.viewer-frame-expanded { position: fixed; z-index: 1000; inset: 12px; box-shadow: 0 0 0 12px var(--scrim), var(--shadow-overlay); }
+.viewer-frame-expanded .viewer-canvas { height: 100%; }
+.viewer-expanded-backdrop { position: fixed; inset: 0; z-index: -1; background: var(--scrim); border: 0; padding: 0; cursor: default; }
+.viewer-frame-expanded { isolation: isolate; border-radius: var(--radius); overflow: visible; }
+.viewer-frame-expanded > .fl-header, .viewer-frame-expanded > .fl-footer { position: relative; }
+.viewer-frame-expanded > .viewer-toolbar, .viewer-frame-expanded > .viewer-canvas { position: relative; background: var(--page-background); }
+.viewer-frame-expanded > .viewer-canvas { background: var(--surface-workspace); }
+.viewer-context-layer { position: fixed; inset: 0; z-index: 1100; }
+.viewer-context-menu { position: fixed; display: grid; min-width: 170px; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 4px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--page-background); box-shadow: var(--shadow-overlay); }
+.viewer-context-menu button { text-align: left; padding: 7px 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-color); white-space: normal; overflow-wrap: anywhere; }
+.viewer-context-menu button:not(:disabled):hover, .viewer-context-menu button:focus-visible { background: var(--surface-hover); }
+.viewer-context-menu button:disabled { color: var(--text-disabled); }
+.viewer-context-menu { animation:viewer-appear 120ms ease-out both; }
+.viewer-frame-expanded { animation:viewer-appear 150ms ease-out both; }
+@keyframes viewer-appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .viewer-context-menu, .viewer-frame-expanded { animation: none; }
+}
+
+@media (pointer: coarse) {
+  .viewer-toolbar .quiet-button { min-height: 40px; min-width: 36px; }
+  .viewer-context-menu { max-height: calc(100dvh - 16px); overscroll-behavior: contain; }
+  .viewer-context-menu button { min-height: 44px; }
+  .viewer-frame-expanded { inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+}
+@media (max-width: 420px) and (pointer: coarse) {
+  /* The adjacent +/- and reset buttons retain all zoom operations. */
+  .viewer-toolbar { gap: 4px; padding-inline: 4px; }
+  .viewer-zoom input { display: none; }
+  .viewer-zoom span { min-width: 34px; }
+  .viewer-expand { margin-left: auto; }
+}

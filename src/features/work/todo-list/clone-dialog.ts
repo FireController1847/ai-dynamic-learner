@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue';
-import { PopupDialog } from '../../../components/popup-dialog.ts';
+import { PopupDialog } from '../../../components/dialogs/popup-dialog.ts';
 
 export const TodoCloneDialog = defineComponent({
   name: 'TodoCloneDialog',

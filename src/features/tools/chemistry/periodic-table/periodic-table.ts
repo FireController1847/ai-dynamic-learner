@@ -1,5 +1,5 @@
 import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, Transition, useId, type PropType } from 'vue';
-import { useViewer } from '../../../../components/use-viewer.ts';
+import { useViewer } from '../../../../components/viewer/use-viewer.ts';
 import { elements, type ElementSymbol as Symbol } from './elements.ts';
 import { useExplorer, type Display } from './explorer.ts';
 import { blankColor, colorName, paintTextColor, useColoring, type ColoringDisplay } from './coloring.ts';

@@ -1,9 +1,9 @@
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, onMounted, onUpdated, reactive, ref, type PropType } from 'vue';
 import { todoDisplayStyles, type TodoDisplay } from './display-options.ts';
 import { Icon } from '../../../components/icon.ts';
-import { inputValue } from '../../../core/dom.ts';
-import { useStatistics } from '../../../components/statistics-context.ts';
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { useStatistics } from '../../../components/statistics/statistics-context.ts';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import type { SectionSort, TodoListRecord } from './library-model.ts';
 import { MAX_SECTIONS, MAX_TASKS, MAX_TASK_TEXT, isMeaningfulTask, isTodoListComplete, newSection, newTask, orderedTasks, sectionPriority, priorityNumber, formatPriority, type TodoSection, type TodoTask } from './task-model.ts';
 

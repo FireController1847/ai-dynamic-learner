@@ -1,5 +1,5 @@
-import type { Workspace } from '../workspace-format.ts';
-import { emptyWorkspace, parseWorkspace, validateWorkspaceValue } from '../workspace-format.ts';
+import type { Workspace } from '../workspace/workspace-format.ts';
+import { emptyWorkspace, parseWorkspace, validateWorkspaceValue } from '../workspace/workspace-format.ts';
 import { createId, isValidId } from '../../core/ids.ts';
 import { selectedIdentity, type IdentityDirectory } from '../../core/data/local-identities.ts';
 import {
@@ -22,7 +22,7 @@ import { validateSections } from '../../features/work/todo-list/task-model.ts';
 import { validateGame as validateWordGame, type Game as WordGame } from '../../features/study/word-search/game-model.ts';
 import { validateGame as validateCrosswordGame, type Game as CrosswordGame } from '../../features/study/crossword/game-model.ts';
 import { validateGuide, type ListGuideData, type MapGuideData, type MapStudySession } from '../../features/master/guide/library-model.ts';
-import { APP_STATISTICS_METRICS, type StatisticsApp, type StatisticsMetric, type StatisticsCounts } from '../../core/statistics.ts';
+import { APP_STATISTICS_METRICS, type StatisticsApp, type StatisticsMetric, type StatisticsCounts } from '../../core/library/statistics.ts';
 
 export interface Versioned<T> { value: T; revision: number }
 export type DataListener = (change: DataChange) => void;

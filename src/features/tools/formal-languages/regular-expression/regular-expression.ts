@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, nextTick, onDeactivated, ref, shallowRef, watch, type PropType, type VNode } from 'vue';
-import { PopupDialog } from '../../../../components/popup-dialog.ts';
-import { downloadText } from '../../../../core/file-download.ts';
+import { PopupDialog } from '../../../../components/dialogs/popup-dialog.ts';
+import { downloadText } from '../../../../core/browser/file-download.ts';
 import { inferAlphabet, parseExpression, syntaxLabel, type SyntaxNode } from './expression.ts';
 import { accepts, compile, preview } from './membership.ts';
 import { emptyRegularExpression, exportRegularExpression, importRegularExpression, MAX_EXPRESSION,

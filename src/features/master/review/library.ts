@@ -8,10 +8,10 @@ export interface KnowledgeCheckLibraryHandle {
 }
 import type { VNode } from 'vue';
 import type { LibraryItem, MovePosition } from './library-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryHomeButton } from '../../../components/library-home.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { libraryDiscoveryButton, libraryHomeButton, libraryRootTarget } from '../../../components/library/library-home.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import {
   canMove, countChecks, countItems, createGroup, deleteItem, findItem, firstEntry,
   MAX_DEPTH, MAX_ITEMS, MAX_NAME_LENGTH, moveItem,
@@ -202,15 +202,6 @@ export const KnowledgeCheckLibrary = defineComponent({
       endDrag();
     }
 
-    function rootTarget(position: MovePosition, label: string) {
-      return h('div', {
-        class: ['knowledge-check-root-drop', {
-          'drop-inside': dropTarget.value?.id === null && dropTarget.value.position === position,
-        }],
-        onDragover: (event: DragEvent) => dragOver(event, null, position),
-        onDrop: (event: DragEvent) => drop(event, null, position),
-      }, label);
-    }
 
     function requestDelete(item: LibraryItem, event: MouseEvent) {
       endDrag();
@@ -263,9 +254,9 @@ export const KnowledgeCheckLibrary = defineComponent({
       const isEditing = editingId.value === item.id;
       const position = dropTarget.value?.id === item.id ? dropTarget.value.position : null;
 
-      return h('li', { key: item.id, class: 'knowledge-check-library-item' }, [
+      return h('li', { key: item.id, class: 'directory-item' }, [
         h('div', {
-          class: ['knowledge-check-library-row', {
+          class: ['directory-row', {
             'is-selected': props.selectedId === item.id,
             'is-dragging': draggedId.value === item.id,
             [`drop-${position}`]: Boolean(position),
@@ -287,14 +278,14 @@ export const KnowledgeCheckLibrary = defineComponent({
           onDrop: (event: DragEvent) => drop(event, item.id, placement(event, item)),
         }, [
           isGroup ? h('button', {
-            type: 'button', class: ['knowledge-check-tree-toggle', { 'is-open': isOpen }],
+            type: 'button', class: ['tree-toggle', { 'is-open': isOpen }],
             'aria-label': `${isOpen ? 'Collapse' : 'Expand'} ${item.name}`,
             'aria-expanded': isOpen,
             onClick: () => toggle(item.id),
-          }, [h(Icon, { name: 'chevron' })]) : h('span', { class: 'knowledge-check-tree-toggle-space' }),
+          }, [h(Icon, { name: 'chevron' })]) : h('span', { class: 'tree-toggle-space' }),
           h(Icon, { name: item.kind === 'group' ? 'folder' : 'cards' }),
           isEditing ? h('input', {
-            ref: input, class: 'knowledge-check-rename', value: draft.value,
+            ref: input, class: 'directory-rename', value: draft.value,
             'aria-label': `Rename ${isGroup ? 'group' : 'knowledge set'}`,
             maxlength: MAX_NAME_LENGTH,
             onInput: (event: Event) => { draft.value = inputValue(event); },
@@ -309,7 +300,7 @@ export const KnowledgeCheckLibrary = defineComponent({
             },
           }) : h('button', {
             ref: (element) => { if (element instanceof HTMLElement) labels.set(item.id, element); else labels.delete(item.id); },
-            type: 'button', class: 'knowledge-check-library-label', title: item.name,
+            type: 'button', class: 'directory-label', title: item.name,
             'aria-pressed': props.selectedId === item.id,
             onClick: () => { emit('select', item.id); emit('open-item'); },
             onKeydown: (event: KeyboardEvent) => {
@@ -328,21 +319,21 @@ export const KnowledgeCheckLibrary = defineComponent({
           }, [h(Icon, { name: 'trash' })]),
         ]),
         isGroup && isOpen ? h('ul', {
-          class: 'knowledge-check-library-children', 'aria-label': item.name,
+          class: 'directory-children', 'aria-label': item.name,
         }, item.children.map(renderItem)) : null,
       ]);
     }
 
     return () => h('aside', {
       id: 'knowledge-check-library',
-      class: 'knowledge-check-library',
+      class: 'directory-panel',
       inert: props.collapsed,
       'aria-hidden': props.collapsed,
       'aria-label': 'Review library',
     }, [
-      h('div', { class: 'knowledge-check-library-toolbar' }, [
+      h('div', { class: 'directory-toolbar' }, [
         h('h3', 'Library'),
-        h('div', { class: 'knowledge-check-library-actions' }, [
+        h('div', { class: 'directory-create-actions' }, [
           h('button', {
             ref: aiButton, type: 'button', class: 'icon-button', title: 'Create knowledge set with AI',
             'aria-label': 'Create knowledge set with AI', onClick: () => emit('ai-check', setupTarget()),
@@ -371,21 +362,18 @@ export const KnowledgeCheckLibrary = defineComponent({
           }, [h(Icon, { name: 'panel-close' })]),
         ]),
       ]),
-      h('div', { class: 'knowledge-check-library-scroll' }, [
+      h('div', { class: 'directory-scroll' }, [
         libraryHomeButton(props.homeActive, () => { emit('select', null); emit('open-item'); }, homeButton),
-        h('button', {
-          type: 'button', class: ['library-home-entry', { 'is-selected': props.discoveryActive }],
-          'aria-pressed': props.discoveryActive, onClick: () => emit('discovery'),
-        }, [h(Icon, { name: 'search' }), 'Discovery']),
-        rootTarget('before', 'Top level'),
+        libraryDiscoveryButton(props.discoveryActive, () => emit('discovery')),
+        libraryRootTarget('before', dropTarget.value, dragOver, drop),
         props.items.length
-          ? h('ul', { class: 'knowledge-check-library-list', 'aria-label': 'Groups and knowledge sets' },
+          ? h('ul', { class: 'directory-list', 'aria-label': 'Groups and knowledge sets' },
             props.items.map(renderItem))
-          : h('p', { class: 'knowledge-check-library-empty' }, 'No groups or knowledge sets yet.'),
-        draggedId.value ? rootTarget('after', 'Move to end of top level') : null,
+          : h('p', { class: 'directory-empty' }, 'No groups or knowledge sets yet.'),
+        draggedId.value ? libraryRootTarget('after', dropTarget.value, dragOver, drop) : null,
       ]),
       h('p', { class: 'visually-hidden', role: 'status' }, announcement.value),
-      slots.footer ? h('div', { class: 'knowledge-check-library-footer' }, slots.footer()) : null,
+      slots.footer ? h('div', { class: 'directory-footer' }, slots.footer()) : null,
       pendingDelete.value ? h(DeleteConfirmation, {
         itemName: pendingDelete.value.name,
         itemLabel: pendingDelete.value.kind === 'set' ? 'knowledge set' : 'group',

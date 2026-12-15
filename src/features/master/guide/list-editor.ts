@@ -1,5 +1,5 @@
 import { defineComponent, h, nextTick, ref, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { createSection, MAX_BULLETS, MAX_SECTIONS, MAX_TEXT_LENGTH, type GuideSection, type ListGuideData } from './library-model.ts';
 
 const MAX_BULLET_DEPTH = 7;

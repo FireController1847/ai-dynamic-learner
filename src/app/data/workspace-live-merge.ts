@@ -1,4 +1,4 @@
-import type { Workspace } from '../workspace-format.ts';
+import type { Workspace } from '../workspace/workspace-format.ts';
 
 type Dictionary = Record<string, unknown>;
 

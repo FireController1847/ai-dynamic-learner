@@ -1,4 +1,4 @@
-import { useStudySession } from '../../../components/use-study-session.ts';
+import { useStudySession } from '../../../components/study/use-study-session.ts';
 import type { CardSet as CardSetModel } from './tree-model.ts';
 import type { Card } from './card-model.ts';
 import type { ReviewOrder } from './review-setup.ts';
@@ -10,8 +10,8 @@ import { FillBlankEditor } from './fill-blank-editor.ts';
 import { FillBlankPaper, type FillBlankPaperHandle } from './fill-blank-paper.ts';
 import { FillBlankReviewSetup, type FillBlankSessionMode } from './fill-blank-review-setup.ts';
 import { ReviewResult } from './review-result.ts';
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
-import { useStatistics, useStatisticsVisits } from '../../../components/statistics-context.ts';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
+import { useStatistics, useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { fillBlankResponseCorrectness, parseFillBlankTemplate, type AnswerStrictness } from './fill-blank-model.ts';
 
 import { defineComponent, type PropType, computed, h, nextTick, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watch } from 'vue';

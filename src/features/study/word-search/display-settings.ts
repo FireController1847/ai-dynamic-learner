@@ -1,6 +1,6 @@
 import type { DisplayOptions } from './display-options.ts';
-import { inputValue } from '../../../core/dom.ts';
-import { useDialog } from '../../../components/use-dialog.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
 import { DISPLAY_FIELDS, defaultDisplayOptions } from './display-options.ts';
 import { PuzzleGrid } from './puzzle-grid.ts';
 

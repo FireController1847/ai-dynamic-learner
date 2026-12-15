@@ -9,7 +9,9 @@
     "build": "npm run typecheck && webpack --config webpack.config.mts --disable-interpret --mode production",
     "pages:prepare": "npm run build",
     "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
-    "start:frontend": "webpack serve --config webpack.config.mts --disable-interpret --mode development"
+    "start:frontend": "webpack serve --config webpack.config.mts --disable-interpret --mode development",
+    "build:report": "npm run typecheck && node scripts/build-report.mjs",
+    "build:cache-probe": "npm run typecheck && node scripts/build-report.mjs --probe"
   },
   "dependencies": {
     "dompurify": "3.4.16",

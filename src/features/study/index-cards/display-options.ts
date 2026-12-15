@@ -1,6 +1,6 @@
 import { isRecord } from '../../../core/validation.ts';
-import { choiceStyle } from '../../../core/display-fields.ts';
-import type { DisplayField } from '../../../core/display-fields.ts';
+import { choiceStyle } from '../../../core/browser/display-fields.ts';
+import type { DisplayField } from '../../../core/browser/display-fields.ts';
 import type { SetModeId } from './set-modes.ts';
 
 export interface CardDisplayOptions {

@@ -1,5 +1,11 @@
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
-import { useStatisticsVisits } from '../../../components/statistics-context.ts';
+import '../../../styles/library/index.css';
+import '../../../styles/ai/prompt-exchange.css';
+import './word-search.css';
+import './puzzle-form.css';
+import './puzzle-game.css';
+import './display-settings.css';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
+import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { hasPuzzle } from './library-model.ts';
 import type { PuzzleTarget, WordSearchItem } from './library-model.ts';
 import type { Puzzle } from './puzzle-model.ts';
@@ -8,16 +14,16 @@ import type { WordSearchLibraryHandle } from './library.ts';
 import type { LibraryItem } from './library-model.ts';
 import { addTutorialActionListener, type TutorialRequest } from '../../../../packages/tips/src/index.ts';
 import type { WordSearch as FeatureModel } from './library-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { LibraryEmptyState } from '../../../components/library-empty-state.ts';
-import { useLibrarySelection } from '../../../components/use-library-selection.ts';
-import { libraryHome, focusLibraryDetail } from '../../../components/library-home.ts';
-import { usePersistedPanelResize } from '../../../components/use-persisted-panel-resize.ts';
+import { LibraryEmptyState } from '../../../components/library/library-empty-state.ts';
+import { useLibrarySelection } from '../../../components/library/use-library-selection.ts';
+import { libraryHome, focusLibraryDetail } from '../../../components/library/library-home.ts';
+import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { WordSearchLibrary } from './library.ts';
 import { PuzzleForm, PuzzleSummary } from './puzzle-form.ts';
-import { PuzzleAiCreation } from '../shared/puzzle-ai/puzzle-ai.ts';
-import type { PuzzleAiResult } from '../shared/puzzle-ai/puzzle-ai-format.ts';
+import { PuzzleAiCreation } from '../shared/ai/puzzle.ts';
+import type { PuzzleAiResult } from '../shared/ai/puzzle-format.ts';
 import { PuzzleGame } from './puzzle-game.ts';
 import { DisplaySettings } from './display-settings.ts';
 import { resolvedDisplayOptions } from './display-options.ts';
@@ -63,7 +69,7 @@ export const WordSearch = defineComponent({
     } = usePersistedPanelResize({
       preferenceKey: LIBRARY_WIDTH_KEY,
       container: layout,
-      panelSelector: '.word-search-library',
+      panelSelector: '.directory-panel',
       minWidth: MIN_LIBRARY_WIDTH,
       maxWidth: 640,
       minRemainingWidth: 320,
@@ -398,18 +404,18 @@ export const WordSearch = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['word-search-layout', {
+        class: ['library-layout', 'word-search-layout', {
           'library-collapsed': libraryCollapsed.value,
           'library-resizing': libraryResizing.value,
         }],
         style: libraryWidth.value === null ? null : {
-          '--word-search-library-width': `${libraryWidth.value}px`,
+          '--library-width': `${libraryWidth.value}px`,
         },
       }, [
         libraryCollapsed.value ? h('button', {
           ref: showLibraryButton,
           type: 'button',
-          class: 'icon-button word-search-library-floating-toggle',
+          class: 'icon-button library-floating-toggle',
           title: 'Show library',
           'aria-label': 'Show library',
           'aria-expanded': false,
@@ -418,7 +424,7 @@ export const WordSearch = defineComponent({
         }, [h(Icon, { name: 'panel-open' })]) : null,
         libraryOverlay.value && !libraryCollapsed.value ? h('button', {
           type: 'button',
-          class: 'word-search-library-scrim',
+          class: 'library-scrim',
           'aria-label': 'Close library',
           onClick: () => setLibraryCollapsed(true),
         }) : null,
@@ -440,7 +446,7 @@ export const WordSearch = defineComponent({
           }, ['Settings', h(Icon, { name: 'settings' })]),
         }),
         !libraryOverlay.value && !libraryCollapsed.value ? h('div', {
-          class: 'word-search-library-resizer',
+          class: 'library-resizer',
           role: 'separator',
           tabindex: 0,
           'aria-label': 'Resize library',

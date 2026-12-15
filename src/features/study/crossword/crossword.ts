@@ -1,19 +1,25 @@
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
-import { useStatisticsVisits } from '../../../components/statistics-context.ts';
+import '../../../styles/library/index.css';
+import '../../../styles/ai/prompt-exchange.css';
+import './crossword.css';
+import './puzzle-form.css';
+import './puzzle-game.css';
+import './display-settings.css';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
+import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { hasPuzzle } from './library-model.ts';
 import type { CrosswordItem, LibraryItem, PuzzleTarget, Crossword as FeatureModel } from './library-model.ts';
 import type { Puzzle } from './puzzle-model.ts';
 import type { CrosswordLibraryHandle } from './library.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { LibraryEmptyState } from '../../../components/library-empty-state.ts';
-import { useLibrarySelection } from '../../../components/use-library-selection.ts';
-import { libraryHome, focusLibraryDetail } from '../../../components/library-home.ts';
-import { usePersistedPanelResize } from '../../../components/use-persisted-panel-resize.ts';
+import { LibraryEmptyState } from '../../../components/library/library-empty-state.ts';
+import { useLibrarySelection } from '../../../components/library/use-library-selection.ts';
+import { libraryHome, focusLibraryDetail } from '../../../components/library/library-home.ts';
+import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { CrosswordLibrary } from './library.ts';
 import { PuzzleForm, PuzzleSummary } from './puzzle-form.ts';
-import { PuzzleAiCreation } from '../shared/puzzle-ai/puzzle-ai.ts';
-import type { PuzzleAiResult } from '../shared/puzzle-ai/puzzle-ai-format.ts';
+import { PuzzleAiCreation } from '../shared/ai/puzzle.ts';
+import type { PuzzleAiResult } from '../shared/ai/puzzle-format.ts';
 import { PuzzleGame } from './puzzle-game.ts';
 import { DisplaySettings } from './display-settings.ts';
 import { resolvedDisplayOptions } from './display-options.ts';
@@ -70,7 +76,7 @@ export const Crossword = defineComponent({
     } = usePersistedPanelResize({
       preferenceKey: LIBRARY_WIDTH_KEY,
       container: layout,
-      panelSelector: '.crossword-library',
+      panelSelector: '.directory-panel',
       minWidth: MIN_LIBRARY_WIDTH,
       maxWidth: 640,
       minRemainingWidth: 320,
@@ -360,18 +366,18 @@ export const Crossword = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['crossword-layout', {
+        class: ['library-layout', 'crossword-layout', {
           'library-collapsed': libraryCollapsed.value,
           'library-resizing': libraryResizing.value,
         }],
         style: libraryWidth.value === null ? null : {
-          '--crossword-library-width': `${libraryWidth.value}px`,
+          '--library-width': `${libraryWidth.value}px`,
         },
       }, [
         libraryCollapsed.value ? h('button', {
           ref: showLibraryButton,
           type: 'button',
-          class: 'icon-button crossword-library-floating-toggle',
+          class: 'icon-button library-floating-toggle',
           title: 'Show library',
           'aria-label': 'Show library',
           'aria-expanded': false,
@@ -380,7 +386,7 @@ export const Crossword = defineComponent({
         }, [h(Icon, { name: 'panel-open' })]) : null,
         libraryOverlay.value && !libraryCollapsed.value ? h('button', {
           type: 'button',
-          class: 'crossword-library-scrim',
+          class: 'library-scrim',
           'aria-label': 'Close library',
           onClick: () => setLibraryCollapsed(true),
         }) : null,
@@ -404,7 +410,7 @@ export const Crossword = defineComponent({
           }, ['Settings', h(Icon, { name: 'settings' })]),
         }),
         !libraryOverlay.value && !libraryCollapsed.value ? h('div', {
-          class: 'crossword-library-resizer',
+          class: 'library-resizer',
           role: 'separator',
           tabindex: 0,
           'aria-label': 'Resize library',

@@ -11,10 +11,10 @@ import { ParameterizedEditor } from './parameterized-editor.ts';
 import { DropdownEditor } from './dropdown-editor.ts';
 import { QuestionContextEditor } from './context-editor.ts';
 import { ReviewFillBlankEditor } from './fill-blank-editor.ts';
-import { restoreFillBlankAnswers } from '../../../core/fill-blank.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { restoreFillBlankAnswers } from '../../../core/study/fill-blank.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import { defineComponent, h, ref, computed, nextTick, watch, type PropType } from 'vue';
 
 export const CheckBuilder = defineComponent({

@@ -1,5 +1,5 @@
 import type { CardSide } from './card-model.ts';
-import { useDialog } from '../../../components/use-dialog.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
 export type ReviewOrder = 'forward' | 'backward' | 'shuffle';
 export interface ReviewSettings { side: CardSide; order: ReviewOrder }
 import { defineComponent, type PropType, h, nextTick, ref } from 'vue';

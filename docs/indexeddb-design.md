@@ -1,6 +1,6 @@
 # IndexedDB persistence — physical design proposal
 
-> **Status: IndexedDB cutover integrated on this draft PR, not yet browser-validated.** The schema, transaction provider, staging/activation, model mapping and compatibility observer are implemented. `src/app/workspace.ts` now uses IndexedDB as the live persistence provider. Direct feature command integration and polished same-record conflict resolution UX remain future work. Read with [Unified Data API](data-api-design.md).
+> **Status: IndexedDB cutover integrated on this draft PR, not yet browser-validated.** The schema, transaction provider, staging/activation, model mapping and compatibility observer are implemented. `src/app/workspace/workspace.ts` now uses IndexedDB as the live persistence provider. Direct feature command integration and polished same-record conflict resolution UX remain future work. Read with [Unified Data API](data-api-design.md).
 
 ## Compatibility and safe recovery
 
@@ -118,7 +118,7 @@ IndexedDB provides unique primary keys/indexes and atomic transactions, **not re
 - Puzzle games must match their saved puzzle definitions, size, directions, allowed entries and progress. Changing puzzle definitions invalidates old saved game when current feature rules require it.
 - `guideSessions` must refer to valid topics and remain optional; not every Guide has a session.
 - Index Card modes, Notebook types, Review question types/options, AI-import provenance if any, optional saved display fields, and per-app strictness are validated using existing feature rules.
-- Statistics global/app totals persist separately from entry counts and survive deletion of detailed entry records according to `src/core/statistics.ts`; no duplicate increments on retries.
+- Statistics global/app totals persist separately from entry counts and survive deletion of detailed entry records according to `src/core/library/statistics.ts`; no duplicate increments on retries.
 - Every ID, name, content size, maximum tree depth/count and feature-specific value complies with current validators. Existing ID scope differs between features; the composite key must not accidentally narrow/expand domain validation.
 - Optional `statistics` in old snapshots reconstructs as `emptyStatistics()` when absent; preserve the actual timestamp when present, do not fabricate historical activity.
 

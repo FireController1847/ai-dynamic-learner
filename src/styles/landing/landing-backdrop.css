@@ -1,0 +1,154 @@
+/* Original animated study-sketch backdrop. All moving layers are decorative;
+   the central reading area remains calm in both palettes. */
+.landing-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  color: var(--brand-text);
+}
+.landing-backdrop-grid {
+  position: absolute;
+  inset: -24px;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--brand) 19%, transparent) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+  opacity: .65;
+  mask-image: radial-gradient(ellipse at center, transparent 12%, #000 86%);
+}
+.landing-backdrop-wash {
+  position: absolute;
+  width: 80%;
+  height: 110%;
+  border-radius: 50%;
+  opacity: .7;
+  animation: landing-wash-drift 26s ease-in-out infinite alternate;
+}
+.landing-backdrop-wash--blue {
+  left: -32%;
+  top: -44%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--brand) 25%, transparent), transparent 68%);
+}
+.landing-backdrop-wash--cyan {
+  right: -32%;
+  bottom: -52%;
+  background: radial-gradient(ellipse, color-mix(in srgb, #36b8ce 22%, transparent), transparent 68%);
+  animation-delay: -11s;
+  animation-direction: alternate-reverse;
+}
+.landing-motif {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: clamp(36px, 8vw, var(--size));
+  aspect-ratio: 1;
+  opacity: .34;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  animation: landing-motif-drift var(--duration) var(--delay) ease-in-out infinite;
+}
+.landing-motif { cursor: pointer; }
+.landing-motif-artwork { width: 100%; height: 100%; }
+.landing-motif svg, .landing-sketch-pop svg { display: block; width: 100%; height: 100%; }
+.landing-backdrop :is(.landing-backdrop-grid, .landing-backdrop-wash, .landing-backdrop-center) {
+  pointer-events: none;
+}
+.landing-backdrop.is-paused .landing-motif { cursor: default; }
+.landing-motif-artwork.is-reacting { animation: landing-motif-react 800ms var(--ease-out) both; }
+.landing-sketch-burst {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.landing-sketch-ring, .landing-sketch-pop, .landing-sketch-spark {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.landing-sketch-ring {
+  width: 28px;
+  height: 28px;
+  left: -14px;
+  top: -14px;
+  border: 1.5px solid var(--brand);
+  border-radius: 50%;
+  animation: landing-sketch-ring 800ms var(--ease-out) both;
+}
+.landing-sketch-pop {
+  width: 38px;
+  height: 38px;
+  left: -19px;
+  top: -19px;
+  color: var(--brand-text);
+  animation: landing-sketch-pop 1000ms var(--ease-out) both;
+}
+.landing-sketch-spark {
+  width: 8px;
+  height: 2px;
+  left: -4px;
+  top: -1px;
+  border-radius: 999px;
+  background: var(--brand);
+  animation: landing-sketch-spark 850ms var(--ease-out) both;
+}
+.landing-sketch-spark:nth-child(2n) { background: #36b8ce; }
+@keyframes landing-motif-react {
+  0%, 100% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.24) rotate(-12deg); }
+  58% { transform: scale(.96) rotate(7deg); }
+  78% { transform: scale(1.05) rotate(-3deg); }
+}
+@keyframes landing-sketch-ring {
+  from { transform: scale(.25); opacity: .65; }
+  to { transform: scale(4.4); opacity: 0; }
+}
+@keyframes landing-sketch-pop {
+  0% { transform: translateY(0) scale(.35) rotate(-15deg); opacity: 0; }
+  20% { opacity: .9; }
+  45% { transform: translateY(-24px) scale(1.12) rotate(5deg); }
+  100% { transform: translateY(-65px) scale(.75) rotate(12deg); opacity: 0; }
+}
+@keyframes landing-sketch-spark {
+  from { transform: translate(0, 0) rotate(var(--angle)) scale(.4); opacity: .9; }
+  to { transform: translate(var(--dx), var(--dy)) rotate(var(--angle)) scale(.2); opacity: 0; }
+}
+.landing-motif-paper { fill: var(--surface-subtle); }
+.landing-motif--orbit, .landing-motif--geometry { color: color-mix(in srgb, var(--brand-text) 65%, #24a5b8); }
+.landing-backdrop-center {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 43% 55% at center, var(--surface-subtle) 15%, color-mix(in srgb, var(--surface-subtle) 86%, transparent) 65%, transparent 100%);
+}
+.landing-motion-toggle {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  z-index: 2;
+  color: var(--text-secondary);
+}
+.landing-backdrop.is-paused :is(.landing-motif, .landing-backdrop-wash) { animation-play-state: paused; }
+@keyframes landing-motif-drift {
+  0%, 100% { transform: translate(-50%, -50%) rotate(var(--tilt)); }
+  50% { transform: translate(calc(-50% + 9px), calc(-50% - 17px)) rotate(calc(var(--tilt) + 7deg)); }
+}
+@keyframes landing-wash-drift {
+  from { transform: translate3d(-2%, -3%, 0) scale(.96); }
+  to { transform: translate3d(12%, 9%, 0) scale(1.12); }
+}
+@media (max-width: 600px) {
+  .landing-motif { opacity: .24; width: clamp(36px, 13vw, 65px); }
+  .landing-motif--formula, .landing-motif--checklist { display: none; }
+  .landing-motif--graph, .landing-motif--cards { opacity: .13; }
+  .landing-backdrop-center {
+    background: radial-gradient(ellipse 65% 45% at center, var(--surface-subtle) 25%, color-mix(in srgb, var(--surface-subtle) 92%, transparent) 65%, transparent 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-backdrop :is(.landing-motif, .landing-backdrop-wash) { animation: none; }
+  .landing-motion-toggle, .landing-sketch-burst { display: none; }
+  .landing-motif { cursor: default; }
+  .landing-motif-artwork.is-reacting { animation: none; }
+}
+
+.landing-motion-toggle[hidden] { display: none; }

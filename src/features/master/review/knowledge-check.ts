@@ -1,22 +1,29 @@
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
-import { useStatisticsVisits } from '../../../components/statistics-context.ts';
+import '../../../styles/library/index.css';
+import '../../../styles/ai/prompt-exchange.css';
+import './knowledge-check.css';
+import './ai/creation.css';
+import './knowledge-set.css';
+import './import-knowledge-set.css';
+import './review-motion.css';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
+import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import type { KnowledgeCheck as FeatureModel, CheckTarget, LibraryItem } from './library-model.ts';
 import type { IndexCards as IndexCardsModel } from '../../study/index-cards/tree-model.ts';
 import type { KnowledgeCheckLibraryHandle } from './library.ts';
-import { requestLeave } from '../../../core/leave-guards.ts';
+import { requestLeave } from '../../../core/browser/leave-guards.ts';
 import { defaultSetOptions, validateSetOptions, type SetOptions } from './set-options.ts';
-import { ReviewAiCreation } from './ai-creation.ts';
-import type { ReviewAiImport } from './ai-import-format.ts';
+import { ReviewAiCreation } from './ai/creation.ts';
+import type { ReviewAiImport } from './ai/import-format.ts';
 import { questionsForSave } from './question-model.ts';
-import { inputValue } from '../../../core/dom.ts';
-import { useLibrarySelection } from '../../../components/use-library-selection.ts';
-import { libraryHome, focusLibraryDetail } from '../../../components/library-home.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { useLibrarySelection } from '../../../components/library/use-library-selection.ts';
+import { libraryHome, focusLibraryDetail } from '../../../components/library/library-home.ts';
 import { Icon } from '../../../components/icon.ts';
-import { LibraryEmptyState } from '../../../components/library-empty-state.ts';
-import { usePersistedPanelResize } from '../../../components/use-persisted-panel-resize.ts';
+import { LibraryEmptyState } from '../../../components/library/library-empty-state.ts';
+import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { KnowledgeCheckLibrary } from './library.ts';
-import { ReviewDiscovery } from './discovery.ts';
-import { systemPresets, type DiscoveryPreset } from './discovery-catalog.ts';
+import { lazyComponent } from '../../../components/lazy-component.ts';
+import type { DiscoveryPreset } from './discovery-catalog.ts';
 import { createId } from '../../../core/ids.ts';
 import { CheckBuilder } from './check-builder.ts';
 import { ImportKnowledgeSet } from './import-knowledge-set.ts';
@@ -29,6 +36,8 @@ import { addTutorialActionListener, type TutorialCleanup, type TutorialRequest }
 import {
   defineComponent, type PropType, computed, h, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref,
 } from 'vue';
+
+const ReviewDiscovery = lazyComponent(() => import(/* webpackChunkName: "review-discovery" */ './discovery.ts').then(module => module.ReviewDiscovery));
 
 type SetupTarget = CheckTarget;
 
@@ -156,7 +165,7 @@ export const KnowledgeCheck = defineComponent({
     } = usePersistedPanelResize({
       preferenceKey: LIBRARY_WIDTH_KEY,
       container: layout,
-      panelSelector: '.knowledge-check-library',
+      panelSelector: '.directory-panel',
       minWidth: MIN_LIBRARY_WIDTH,
       maxWidth: 640,
       minRemainingWidth: 320,
@@ -212,23 +221,16 @@ export const KnowledgeCheck = defineComponent({
       focusLibraryDetail(layout.value, '.knowledge-check-detail');
     }
 
-    function addDiscoveryPreset(preset: DiscoveryPreset): boolean {
-      try {
-        const questions = questionsForSave(preset.createQuestions()).map(question => {
-          const copy = { ...question, id: createId() };
-          delete copy.shownCount;
-          return copy;
-        });
-        if (!questions.length) throw new Error('This preset contains no questions.');
-        const item = insertCheck(props.model.items, { parentId: null, parentName: 'Top level' },
-          preset.title, questions, { ...defaultSetOptions(), description: preset.description, ...preset.options });
-        library.value?.reveal(item.id);
-        message.value = '';
-        return true;
-      } catch (error) {
-        message.value = error instanceof Error ? error.message : String(error);
-        return false;
-      }
+    function addDiscoveryPreset(preset: DiscoveryPreset) {
+      const questions = questionsForSave(preset.createQuestions()).map(question => {
+        const copy = { ...question, id: createId() };
+        delete copy.shownCount;
+        return copy;
+      });
+      if (!questions.length) throw new Error('This preset contains no questions.');
+      const item = insertCheck(props.model.items, { parentId: null, parentName: 'Top level' },
+        preset.title, questions, { ...defaultSetOptions(), description: preset.description, ...preset.options });
+      library.value?.reveal(item.id);
     }
 
     function returnToRecentItem(id: string) {
@@ -470,7 +472,7 @@ export const KnowledgeCheck = defineComponent({
       if (!item) return discoveryOpen.value ? h('section', {
         class: 'knowledge-check-detail is-discovery', 'aria-label': 'Discovery',
         inert: libraryOverlay.value && !libraryCollapsed.value,
-      }, [h(ReviewDiscovery, { entries: systemPresets, message: message.value, addPreset: addDiscoveryPreset })]) : splashScreen();
+      }, [h(ReviewDiscovery, { addPreset: addDiscoveryPreset })]) : splashScreen();
       if (item.kind === 'group') {
         return h('section', {
           class: 'knowledge-check-detail',
@@ -521,18 +523,18 @@ export const KnowledgeCheck = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['knowledge-check-layout', {
+        class: ['library-layout', {
           'library-collapsed': libraryCollapsed.value,
           'library-resizing': libraryResizing.value,
         }],
         style: libraryWidth.value === null ? null : {
-          '--knowledge-check-library-width': `${libraryWidth.value}px`,
+          '--library-width': `${libraryWidth.value}px`,
         },
       }, [
         libraryCollapsed.value ? h('button', {
           ref: showLibraryButton,
           type: 'button',
-          class: 'icon-button knowledge-check-library-floating-toggle',
+          class: 'icon-button library-floating-toggle',
           title: 'Show library',
           'aria-label': 'Show library',
           'aria-expanded': false,
@@ -541,7 +543,7 @@ export const KnowledgeCheck = defineComponent({
         }, [h(Icon, { name: 'panel-open' })]) : null,
         libraryOverlay.value && !libraryCollapsed.value ? h('button', {
           type: 'button',
-          class: 'knowledge-check-library-scrim',
+          class: 'library-scrim',
           'aria-label': 'Close library',
           onClick: () => setLibraryCollapsed(true),
         }) : null,
@@ -566,7 +568,7 @@ export const KnowledgeCheck = defineComponent({
           onAiCheck: openAiCreation,
         }),
         !libraryOverlay.value && !libraryCollapsed.value ? h('div', {
-          class: 'knowledge-check-library-resizer',
+          class: 'library-resizer',
           role: 'separator',
           tabindex: 0,
           'aria-label': 'Resize library',

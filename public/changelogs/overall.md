@@ -1,3 +1,56 @@
+## v1.4.8
+
+<small data-utc="2026-12-15T21:52:23Z">2026-12-15 at 21:52 UTC</small>
+
+- **Mobile:** Keep mobile navigation on one row with a separate actions menu and synchronization status below the drawer branding. Reduce hub card spacing and preserve scrolling in short viewports.
+- **Accessibility:** Improve touch target sizes, text-entry sizing, software keyboard handling, and graph controls without disabling browser zoom.
+- **Layout:** Respect mobile safe areas in the landing page and dialogs, refine narrow profile layouts, and keep the startup wordmark responsive.
+
+<details>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/dffac48ffa1a57ec8e24a3eae9bf435296e8a02f">dffac48</a> — Refine mobile workspace layouts, keyboard sizing and touch controls in v1.4.8</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/38d27a4d80e466f5c47051c669eb679ff60f842d">38d27a4</a> — Keep mobile navigation single-row with a separate actions menu and drawer sync status</li></ol>
+</details>
+
+## v1.4.7
+
+<small data-utc="2026-12-15T21:44:54Z">2026-12-15 at 21:44 UTC</small>
+
+- **Startup:** Show the centered Dynamic Learner icon and wordmark on a white backdrop when opening the workspace in a new browser session, with a subtle scale-up and a minimum 300 ms display.
+- **Reliability:** Reveal the workspace once its initial view is ready, respect reduced-motion preferences, and skip the splash on the public landing page and subsequent visits in the same session, except when explicitly entering through Explore.
+
+- **Accessibility:** Keep programmatic navigation focus without drawing a focus outline around the entire workspace; interactive controls retain their focus indicators.
+
+<details>
+<summary>View 5 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/28c4dfd9255863d7495d74729456316a21caf39c">28c4dfd</a> — Add a session-scoped native app startup splash in Dynamic Learner v1.4.7</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f54d8e580c5a7d00dd82f7008bec54af06eb876a">f54d8e5</a> — Start the splash backdrop and logo preload before workspace resources load</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/482c5239ea8953baba85f51c4525a7aa8d6764a1">482c523</a> — Use the full Dynamic Learner wordmark in the startup splash</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/0f6f7c94e9cbfaf3b7a38f0a95a50f03550e9110">0f6f7c9</a> — Replay the startup splash on explicit Explore entry</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/75bb6ef7bc13ca480755183d8cdc06998824b173">75bb6ef</a> — Suppress the workspace-wide focus outline without removing keyboard focus</li></ol>
+</details>
+
+## v1.4.6
+
+<small data-utc="2026-12-15T21:37:19Z">2026-12-15 at 21:37 UTC</small>
+
+- **Welcome:** Render the complete landing page as native HTML with inline styles, without waiting for Vue or JavaScript to mount the page. Preserve the interactive background, theme, and responsive layout.
+- **Performance:** Reduce the landing page's JavaScript to optional enhancements and redirect unambiguous first visits before initializing the workspace.
+
+<details>
+<summary>View 3 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/4d2ae142c3e4706df5dfda8ed2dbf51582ea7941">4d2ae14</a> — Render the landing page as native HTML with progressive enhancement in v1.4.6</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c9b949cb668a7d896a023e5f4e66fe20df826d88">c9b949c</a> — Inline landing styles and enforce the native document boundary in build diagnostics</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2a19defdf2a9db316c5b5e644ce372d52acd32c3">2a19def</a> — Redirect unambiguous first visits before the workspace initializes</li></ol>
+</details>
+
+## v1.4.5
+
+<small data-utc="2026-12-15T21:26:17Z">2026-12-15 at 21:26 UTC</small>
+
+- **Performance:** Download each learning app and its styles when opened instead of loading every app with the workspace. Load optional pages, publishing tools, and Discovery content only when needed.
+- **Caching:** Keep third-party libraries, shared capabilities, workspace services, and individual apps independently cacheable across updates.
+- **Assets:** Use optimized app icons and publish only the original artwork needed for social previews.
+- **Reliability:** Recover from unavailable or outdated app chunks with a save-and-reload action that respects local storage and synchronization safeguards.
+
+<details>
+<summary>View 13 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/149a87f31bd572ebbced96a1d14fc3685519f44d">149a87f</a> — Load application views on demand through the typed feature registry</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2c738af0ca8d31110b98edd8dbec628483176c6a">2c738af</a> — Extract feature-owned styles and load rendering CSS with its consumers</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/d5d6d352047968d14f8c58c6c7913524963ae5d9">d5d6d35</a> — Isolate Webpack runtimes and content-hashed third-party chunks</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c75b539f3388548c5fa16e51eb0d2e0a4eeaa583">c75b539</a> — Separate embedded tool validation and scoring from graphical views</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a325dee3a7e77d7742d9ac67ffaa4fa92a7ef9bf">a325dee</a> — Defer secondary pages, workspace tools, Discovery and publication views</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/58797eed06360e75f972c23755c2a20801fda50d">58797ee</a> — Split Discovery metadata from individually loaded educational presets</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/443cb70141432d2cfc6da49c7eebda1cf308d6d0">443cb70</a> — Publish optimized application artwork and retain required social images</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/fabd0dfad6a4c3a989960649e1bc1125c8b9acd0">fabd0df</a> — Fix asset filtering and isolate persistent workspace and shared capability chunks</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f5af7b93e57a6332076b58d800f767424ea2beb5">f5af7b9</a> — Report production bundle sizes and verify cross-release cache isolation</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/031080715e4cf19197ee20c21aecdd522b0a5e06">0310807</a> — Keep shared library and responsive styles in the library feature layer</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ddc66f3f80732cd69f563ba587169046dfbad2d6">ddc66f3</a> — Recover from obsolete asynchronous chunks without discarding workspace edits</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/553a3ba7750292c3a8582ad9c813931328a0af88">553a3ba</a> — Move remaining optional shell views and styles behind their consumers</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ea3ee9df39535275ac09d622ce164fa97d87aacf">ea3ee9d</a> — Release Dynamic Learner v1.4.5 with modular application loading</li></ol>
+</details>
+
 ## v1.4.4
 
 <small data-utc="2026-12-15T20:48:40Z">2026-12-15 at 20:48 UTC</small>

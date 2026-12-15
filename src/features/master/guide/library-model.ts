@@ -1,5 +1,5 @@
 import { createId, isValidId } from '../../../core/ids.ts';
-import { createTreeOperations, type TreeMovePosition } from '../../../core/tree.ts';
+import { createTreeOperations, type TreeMovePosition } from '../../../core/library/tree.ts';
 import { isRecord } from '../../../core/validation.ts';
 import { validateTeachingLesson, type TeachingLesson } from './teaching-blocks.ts';
 import { MAX_TOOL_RESPONSE_LENGTH, parseGuideToolResponses } from './embedded-teaching-model.ts';

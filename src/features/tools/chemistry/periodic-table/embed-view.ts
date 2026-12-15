@@ -1,5 +1,5 @@
 import { computed, h, ref, type VNode } from 'vue';
-import type { EmbedHost } from '../../../tool-embeds/api.ts';
+import type { EmbedHost } from '../../../../core/embeds/api.ts';
 import { details } from './details.ts';
 import { elements, type ElementSymbol } from './elements.ts';
 import { rule, type Field, type TableConfig } from './embed-model.ts';

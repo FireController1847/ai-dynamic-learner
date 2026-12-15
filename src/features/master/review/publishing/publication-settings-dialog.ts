@@ -1,5 +1,5 @@
 import { defineComponent, h, type PropType } from 'vue';
-import { PopupDialog } from '../../../../components/popup-dialog.ts';
+import { PopupDialog } from '../../../../components/dialogs/popup-dialog.ts';
 import { PUBLICATION_METADATA_FIELDS, type PublicationSettings } from './publication-model.ts';
 
 export const PublicationSettingsDialog = defineComponent({

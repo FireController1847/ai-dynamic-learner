@@ -1,7 +1,7 @@
 import { computed, defineComponent, h, ref, onBeforeUnmount, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
-import { recoverAiObject, type AiRecoveryReport } from '../../../core/ai-response-recovery.ts';
-import { AiRecoveryHelp } from '../../../components/ai-recovery-help.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { recoverAiObject, type AiRecoveryReport } from '../../../core/ai/response-recovery.ts';
+import { AiRecoveryHelp } from '../../../components/ai/recovery-help.ts';
 import { registeredSolvers } from '../../../core/parameterized/solvers.ts';
 import { sameSolverPackage, validateSolverPackage, type SolverPackage } from '../../../core/parameterized/solver-package.ts';
 import type { GenerationRules } from '../../../core/parameterized/template.ts';

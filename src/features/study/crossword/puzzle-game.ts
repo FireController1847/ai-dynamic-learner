@@ -1,4 +1,4 @@
-import { useStatistics } from '../../../components/statistics-context.ts';
+import { useStatistics } from '../../../components/statistics/statistics-context.ts';
 import type { ConfiguredCrossword } from './library-model.ts';
 import type { DisplayOptions } from './display-options.ts';
 import type { PuzzleGridHandle } from './puzzle-grid.ts';

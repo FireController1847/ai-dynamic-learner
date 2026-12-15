@@ -1,10 +1,10 @@
 # Unified Data API — architecture proposal
 
-> **Status: implementation integrated on this draft PR, not yet browser-validated.** `src/app/workspace.ts` now initializes the IndexedDB Data API; `workspace-observer.ts` translates existing Vue model mutations into targeted record writes. Live `localStorage` workspace writing and full-workspace backup fingerprinting have been replaced. The longer-term objective remains direct typed API commands from feature components, without the compatibility observer. Review alongside [IndexedDB design](indexeddb-design.md).
+> **Status: implementation integrated on this draft PR, not yet browser-validated.** `src/app/workspace/workspace.ts` now initializes the IndexedDB Data API; `workspace-observer.ts` translates existing Vue model mutations into targeted record writes. Live `localStorage` workspace writing and full-workspace backup fingerprinting have been replaced. The longer-term objective remains direct typed API commands from feature components, without the compatibility observer. Review alongside [IndexedDB design](indexeddb-design.md).
 
 ## Why this change
 
-Before this PR, `src/app/workspace.ts` owned one reactive `Workspace` object, observed it deeply, and ran `JSON.stringify` plus synchronous `localStorage.setItem('dynamic-learner.workspace.v1', ...)` after edits. The old backup-reminder fingerprint in `src/app/backup-reminders.ts` separately serialized the entire authored workspace. As Notebook documents and other content grow, editing a small record continues to copy all content. Separate tabs also hold independent workspace snapshots and can overwrite each other's changes.
+Before this PR, `src/app/workspace/workspace.ts` owned one reactive `Workspace` object, observed it deeply, and ran `JSON.stringify` plus synchronous `localStorage.setItem('dynamic-learner.workspace.v1', ...)` after edits. The old backup-reminder fingerprint in `src/app/workspace/backup-reminders.ts` separately serialized the entire authored workspace. As Notebook documents and other content grow, editing a small record continues to copy all content. Separate tabs also hold independent workspace snapshots and can overwrite each other's changes.
 
 The intended model is **local-first, provider-independent data operations**. IndexedDB is the first persistence provider. An eventual account/HTTP sync backend attaches behind this contract; it does not require features to start issuing HTTP requests or abandon offline editing.
 
@@ -34,12 +34,12 @@ Proposed locations (not created by this RFC):
 | `src/core/storage/indexeddb/` | Raw IndexedDB connection, schema upgrades, transaction discipline, indexed record operations | Core only; cannot import features |
 | `src/features/<feature>/data-contract.ts` | Feature-specific query/command DTOs referring to the existing feature models and validators | Feature -> core allowed |
 | `src/app/data/` | Compose per-feature repositories, enforce domain invariants, bridge legacy import, backup, statistics and cross-tab events | App -> feature/core allowed |
-| `src/app/workspace.ts` | Initially a compatibility adapter; ultimately startup/provider orchestration instead of canonical mutable storage | App layer |
+| `src/app/workspace/workspace.ts` | Initially a compatibility adapter; ultimately startup/provider orchestration instead of canonical mutable storage | App layer |
 | `src/app/app.ts` / `feature-registry.ts` | Provide per-feature service props or feature-owned injection adapters | No feature -> app imports |
 
 Feature-neutral storage code must never import `src/features`. Feature-specific rules remain with their feature; `app` can assemble them. In particular, a generic component in `src/components` must not import the composite app repository. Feature components receive their own typed service via props or feature-owned injection, rather than importing `app` upward.
 
-`Workspace` / `parseWorkspace` in `src/app/workspace-format.ts` remain the **version-1 portable interchange contract**, not the runtime database schema or a promise that every view loads all content. IDB schema versions, backup format versions, and individual app versions are independent.
+`Workspace` / `parseWorkspace` in `src/app/workspace/workspace-format.ts` remain the **version-1 portable interchange contract**, not the runtime database schema or a promise that every view loads all content. IDB schema versions, backup format versions, and individual app versions are independent.
 
 ## Feature-facing API shape (illustrative TypeScript, not implementation)
 

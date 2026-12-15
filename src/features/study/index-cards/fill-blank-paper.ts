@@ -1,5 +1,5 @@
 import type { Card } from './card-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { DEFAULT_ANSWER_STRICTNESS, fillBlankResponseCorrectness, parseFillBlankTemplate, type AnswerStrictness } from './fill-blank-model.ts';
 
 import { defineComponent, type PropType, h } from 'vue';

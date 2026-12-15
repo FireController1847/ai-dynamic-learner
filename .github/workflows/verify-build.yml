@@ -2,6 +2,12 @@ name: Verify Build
 
 on:
   push:
+  workflow_dispatch:
+    inputs:
+      cache_probe:
+        description: Verify unchanged chunks survive a simulated Calculator patch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,8 +27,8 @@ jobs:
         run: npm ci
       - name: Type check
         run: npm run typecheck
-      - name: Production build
-        run: npm run build
+      - name: Production build and bundle report
+        run: node scripts/build-report.mjs ${{ (github.ref == 'refs/heads/next' || inputs.cache_probe) && '--probe' || '' }}
       - name: Install Worker dependencies
         run: npm ci --prefix api
       - name: Worker TypeScript check

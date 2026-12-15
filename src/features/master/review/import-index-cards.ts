@@ -1,7 +1,7 @@
 import type { Card, CardSide } from '../../study/index-cards/card-model.ts';
 import type { CardSet, LibraryItem as IndexCardLibraryItem } from '../../study/index-cards/tree-model.ts';
 import { DEFAULT_SET_MODE, type SetModeId } from '../../study/index-cards/set-modes.ts';
-import { parseFillBlankTemplate } from '../../../core/fill-blank.ts';
+import { parseFillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import { createQuestion, MAX_TEXT, type Question } from './question-model.ts';
 
 export type IndexCardImportMapping = 'front-to-back' | 'back-to-front' | 'preserve-blanks';

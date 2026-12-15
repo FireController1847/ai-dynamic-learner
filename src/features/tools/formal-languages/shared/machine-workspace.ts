@@ -1,8 +1,8 @@
 import { computed, defineComponent, h, ref, shallowRef, watch, onActivated, onDeactivated, onBeforeUnmount, type PropType } from 'vue';
 import { TraceControls } from './trace-controls.ts';
 import { TraceHistory, InputProgress } from './trace-display.ts';
-import { PopupDialog } from '../../../../components/popup-dialog.ts';
-import { downloadText } from '../../../../core/file-download.ts';
+import { PopupDialog } from '../../../../components/dialogs/popup-dialog.ts';
+import { downloadText } from '../../../../core/browser/file-download.ts';
 import { AutomataGraph, type GraphTool, type GraphSelection, type GraphContextTarget, type GraphContextAction, type NodePresentation } from './graph.ts';
 import { createId } from '../../../../core/ids.ts';
 import { freePoint, moveState, snap, available, nextName } from './graph-editing.ts';

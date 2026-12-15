@@ -1,7 +1,7 @@
 import { defineComponent, h, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { downloadText } from '../../../core/file-download.ts';
+import { downloadText } from '../../../core/browser/file-download.ts';
 import { linedTxtFilename } from './document-files.ts';
 import { linedPaperText } from './lined-txt.ts';
 import type { NotebookDocument } from './document-types.ts';

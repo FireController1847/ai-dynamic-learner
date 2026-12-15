@@ -1,5 +1,5 @@
 import { singletonFeatureIds, isSingletonFeature } from '../../features/singleton-models.ts';
-import type { Workspace } from '../workspace-format.ts';
+import type { Workspace } from '../workspace/workspace-format.ts';
 import { hydrateWorkspace, workspaceRows, WORKSPACE_RECORD_STORES } from './workspace-mapping.ts';
 import { dataPrimaryKey, type DataStoreName, type IndexedRow } from '../../core/data/indexeddb.ts';
 

@@ -1,14 +1,14 @@
-import { defineComponent, h, ref, type PropType } from 'vue';
-import { defineTool } from '../../../tool-embeds/api.ts';
+import { defineComponent, h, ref, type PropType, type VNode } from 'vue';
+import type { EmbedHost } from '../../../../core/embeds/api.ts';
 import { elements, type ElementSymbol } from './elements.ts';
-import { answerRules, defaults, fieldKeys, fields, parseConfig, type TableConfig } from './embed-model.ts';
+import { answerRules, fieldKeys, fields, type TableConfig } from './embed-model.ts';
 import { PeriodicTable } from './periodic-table.ts';
 import { IonEditor, ionWorksheet } from './ion-embed.ts';
 import type { IonRows } from './ion-assessment.ts';
 import { familyColors, modes, symbols, title } from './properties.ts';
 import './embed.css';
 
-const Editor = defineComponent({
+export const PeriodicTableEmbedEditor = defineComponent({
   name: 'PeriodicTableEditor',
   props: { config: { type: Object as PropType<TableConfig>, required: true } },
   emits: { replace: (_config: TableConfig) => true },
@@ -102,12 +102,16 @@ const Editor = defineComponent({
   },
 });
 
-export const periodicTableTool = defineTool<TableConfig>({
-  id: 'periodic-table', version: 1, label: 'Periodic Table',
-  parse: parseConfig, defaults, answers: answerRules,
-  author: (config, replace) => h(Editor, { config, onReplace: replace }),
-  render: (config, host) => h('div', { class: 'pt-embed' }, [
-    config.ionRows !== undefined ? ionWorksheet(config.ionRows, host)
-      : h(PeriodicTable, { key: JSON.stringify(config), binding: { config, host } }),
-  ]),
+export const PeriodicTableEmbedView = defineComponent({
+  name: 'PeriodicTableEmbedView',
+  props: {
+    config: { type: Object as PropType<TableConfig>, required: true },
+    host: { type: Object as PropType<EmbedHost>, required: true },
+  },
+  setup(props) {
+    return () => h('div', { class: 'pt-embed' }, [
+      props.config.ionRows !== undefined ? ionWorksheet(props.config.ionRows, props.host)
+        : h(PeriodicTable, { key: JSON.stringify(props.config), binding: { config: props.config, host: props.host } }),
+    ]);
+  },
 });

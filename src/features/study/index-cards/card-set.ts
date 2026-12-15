@@ -1,16 +1,16 @@
-import { useStudySession } from '../../../components/use-study-session.ts';
+import { useStudySession } from '../../../components/study/use-study-session.ts';
 import type { CardSet as CardSetModel } from './tree-model.ts';
 import type { Card, CardSide } from './card-model.ts';
 import type { ReviewOrder, ReviewSettings } from './review-setup.ts';
-import type { FocusHandle } from '../../../core/dom.ts';
+import type { FocusHandle } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
 import { createCard, MAX_CARDS, MAX_CARD_TEXT_LENGTH, shuffledCardIds } from './card-model.ts';
 import { CardList, type CardListHandle } from './card-list.ts';
 import { CardPaper } from './card-paper.ts';
 import { ReviewSetup } from './review-setup.ts';
 import { ReviewResult } from './review-result.ts';
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
-import { useStatistics, useStatisticsVisits } from '../../../components/statistics-context.ts';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
+import { useStatistics, useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 
 import { defineComponent, type PropType, computed, h, nextTick, onBeforeUnmount, onDeactivated, onMounted, reactive, ref, watch } from 'vue';
 

@@ -1,3 +1,14 @@
+## v1.56.1
+
+<small data-utc="2026-12-15T20:49:11Z">2026-12-15 at 20:49 UTC</small>
+
+- **Discovery:** Formal Languages now appears before Chemistry, matching the sidebar.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/95b850023d63cd92515dc9db1b9aeb7e0adf4199">95b8500</a> — Match Discovery category order to the sidebar in Review v1.56.1</li></ol>
+</details>
+
 ## v1.56.0
 
 <small data-utc="2026-12-13T23:32:07Z">2026-12-13 at 23:32 UTC</small>

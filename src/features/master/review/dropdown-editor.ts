@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
 import { MAX_DROPDOWN_CHOICES, MAX_DROPDOWN_ROWS } from './dropdown-model.ts';
 import { MAX_TEXT, type Question } from './question-model.ts';

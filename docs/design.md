@@ -15,13 +15,13 @@ Dynamic Learner uses a compact Fluent-inspired interface built from native CSS. 
 
 ## Themes and paper
 
-Theme behavior is semantic-token based. New themes register in `src/app/theme.ts` and define a matching palette in `themes.css`. System-follow mode maps one light and one dark theme.
+Theme behavior is semantic-token based. New themes register in `src/app/theme/theme.ts` and define a matching palette in `themes.css`. System-follow mode maps one light and one dark theme.
 
 Physical-study surfaces keep their saved paper choice while resolving to paired light/dark tokens. Do not hard-code a feature theme ID to style paper.
 
 ## App artwork
 
-Full-resolution app PNGs live directly under `src/assets/app-icons/`. Visible Home/header/sidebar artwork uses 256×256 variants via `src/app/app-icon.ts`: WebP preferred, PNG second, GIF fallback. Browser branding/social assets otherwise live under `src/assets/`.
+Full-resolution app PNGs live directly under `src/assets/app-icons/`. Visible Home/header/sidebar artwork uses 256×256 variants via `src/app/shell/app-icon.ts`: WebP preferred, PNG second, GIF fallback. Browser branding/social assets otherwise live under `src/assets/`.
 
 Home app icons render at 56px; sidebar icons at 24px; header artwork at 28px. Keep source files substantially larger than those render sizes but do not use full-resolution metadata assets for routine UI painting.
 
@@ -31,7 +31,7 @@ Extract approved artwork directly when preparing assets from a concept sheet. Re
 
 ## Responsive behavior
 
-Desktop is the baseline. `src/styles/mobile.css` owns phone/coarse-pointer overrides; feature styles own layout-specific container behavior. Keep controls reachable in narrow/short windows, preserve safe-area insets, and avoid horizontal page overflow unless the feature intentionally scrolls a bounded surface.
+Desktop is the baseline. `src/styles/foundation/mobile.css` owns phone/coarse-pointer overrides; feature styles own layout-specific container behavior. Keep controls reachable in narrow/short windows, preserve safe-area insets, and avoid horizontal page overflow unless the feature intentionally scrolls a bounded surface.
 
 Touch controls should be at least 44px high. Do not shrink content below readable limits solely to avoid scrolling.
 

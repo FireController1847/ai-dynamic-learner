@@ -1,8 +1,8 @@
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type PropType } from 'vue';
 import { TraceControls } from '../shared/trace-controls.ts';
 import { TraceHistory } from '../shared/trace-display.ts';
-import { PopupDialog } from '../../../../components/popup-dialog.ts';
-import { downloadText } from '../../../../core/file-download.ts';
+import { PopupDialog } from '../../../../components/dialogs/popup-dialog.ts';
+import { downloadText } from '../../../../core/browser/file-download.ts';
 import { createId } from '../../../../core/ids.ts';
 import { examples } from './examples.ts';
 import { analyzeGrammar, parseGrammar, type GrammarIssue } from './grammar.ts';

@@ -7,36 +7,34 @@
     <%= htmlWebpackPlugin.options.page.richMetadata %>
     <%= htmlWebpackPlugin.options.page.structuredData %>
     <base href="<%= htmlWebpackPlugin.options.page.basePath %>">
+    <%= htmlWebpackPlugin.options.page.earlyLandingRedirect %>
+    <%= htmlWebpackPlugin.options.page.splashStyles %>
     <link rel="icon" href="assets/dynamic-learner.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
-    <link rel="icon" type="image/png" href="assets/app-icons/dynamic-learner.png" sizes="1254x1254">
+    <link rel="icon" type="image/png" href="assets/app-icons/png/dynamic-learner.png" sizes="256x256">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
     <style>
       :root { background-color: var(--page-background, #fff); }
       :root[data-theme="dark"] { background-color: var(--page-background, #1f1f1f); color-scheme: dark; }
     </style>
     <script>
+      let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       try {
-        const legacyTheme = localStorage.getItem('dynamic-learner.theme');
-        let theme = legacyTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         const saved = localStorage.getItem('dynamic-learner.theme-preferences');
         if (saved) {
           try {
             const preferences = JSON.parse(saved);
-            if (preferences?.followSystem) {
-              theme = matchMedia('(prefers-color-scheme: dark)').matches
-                ? preferences.darkTheme
-                : preferences.lightTheme;
-            } else if (preferences?.theme) {
-              theme = preferences.theme;
+            if (preferences && typeof preferences === 'object' && preferences.followSystem !== true) {
+              theme = preferences.theme === 'dark' ? 'dark' : 'light';
             }
-          } catch { /* Keep the legacy/system-default theme if saved preferences are malformed. */ }
+          } catch { /* Keep the system-default theme if saved preferences are malformed. */ }
         }
-        if (typeof theme === 'string') document.documentElement.dataset.theme = theme;
       } catch { /* Theme preference is best-effort only. */ }
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1f1f1f' : '#0f6cbd');
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <% if (!htmlWebpackPlugin.options.page.isLanding) { %><div id="app"></div><%= htmlWebpackPlugin.options.page.splashMarkup %><% } %>
     <%= htmlWebpackPlugin.options.page.initialContent %>
   </body>
 </html>

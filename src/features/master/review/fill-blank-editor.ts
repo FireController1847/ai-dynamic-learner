@@ -1,4 +1,4 @@
-import { parseFillBlankTemplate } from '../../../core/fill-blank.ts';
+import { parseFillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import { Icon } from '../../../components/icon.ts';
 import { MAX_TEXT, type Question } from './question-model.ts';
 import { defineComponent, h, onMounted, ref, type PropType } from 'vue';

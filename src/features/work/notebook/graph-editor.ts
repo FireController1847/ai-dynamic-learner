@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, nextTick, ref, watch, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import type { NotebookDocument } from './document-types.ts';
 import type { GraphDisplay } from './display-options.ts';
 import { parseGraphExpression } from './graph-expression.ts';

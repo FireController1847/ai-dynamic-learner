@@ -1,5 +1,6 @@
+import type { ToolEmbed } from '../../../core/embeds/api.ts';
 import { defineComponent, h, ref, watch, type PropType } from 'vue';
-import { embeddedTools, resolveEmbed, type ToolEmbed } from '../../tool-embeds/index.ts';
+import { embeddedTools, resolveEmbed } from '../../embed-registry.ts';
 import type { TeachingBlock } from './teaching-blocks.ts';
 import { parseGuideToolResponses } from './embedded-teaching-model.ts';
 

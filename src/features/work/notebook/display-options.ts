@@ -1,5 +1,5 @@
 import { isRecord } from '../../../core/validation.ts';
-import { choiceStyle, type DisplayField } from '../../../core/display-fields.ts';
+import { choiceStyle, type DisplayField } from '../../../core/browser/display-fields.ts';
 
 export interface LinedDisplay {
   paper: 'cream' | 'white'; font: 'serif' | 'sans' | 'mono'; ink: 'pencil' | 'dark' | 'blue';

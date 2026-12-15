@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import webpack from 'webpack';
 import type { Configuration } from 'webpack';
@@ -9,10 +10,17 @@ import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { siteConfig } from './build/site-config.mts';
 import { notFoundPage, pageTemplateData, redirectPage, sitemapXml } from './build/page-metadata.mts';
-import { canonicalFeatureRoute } from './src/features/feature-definitions.ts';
+import { canonicalFeatureRoute, featureDefinitions } from './src/features/feature-definitions.ts';
 import { appConfig } from './src/app/app-config.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+const landingStyleFiles = [
+  'src/styles/foundation/tokens.css',
+  'src/styles/foundation/themes.css',
+  'src/styles/foundation/base.css',
+  'src/styles/landing/landing.css',
+  'src/styles/landing/landing-backdrop.css',
+].map(path => fileURLToPath(new URL(path, import.meta.url)));
 
 export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configuration & { devServer: DevServerConfiguration } => {
   const production = argv.mode === 'production';
@@ -38,12 +46,13 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
     context: root,
     entry: {
       app: './src/app/app.ts',
-      landing: './src/app/landing-bootstrap.ts',
+      landing: './src/app/landing/landing-bootstrap.ts',
     },
     target: ['web', 'es2022'],
     output: {
       path: fileURLToPath(new URL('dist/', import.meta.url)),
       filename: 'assets/[name].[contenthash:8].js',
+      chunkFilename: 'assets/[name].[contenthash:8].js',
       assetModuleFilename: 'assets/[name].[contenthash:8][ext]',
       publicPath: site.basePath,
       clean: true,
@@ -81,7 +90,7 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         // production only displays providers configured on the Worker.
         __DYNLEARN_AUTH_DEV_PREVIEW__: !production,
       }),
-      new MiniCssExtractPlugin({ filename: 'assets/[name].[contenthash:8].css' }),
+      new MiniCssExtractPlugin({ filename: 'assets/[name].[contenthash:8].css', chunkFilename: 'assets/[name].[contenthash:8].css' }),
       ...site.routes.map((route) => {
         const canonical = canonicalFeatureRoute(route);
         const filename = `${route.slice(1)}index.html`;
@@ -103,6 +112,24 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         templateContent: notFoundPage(site.basePath),
         inject: false,
       }),
+      // The public document includes its entire small stylesheet in the head.
+      // No external CSS, Vue mount or network-loaded script gates first paint.
+      {
+        apply(compiler) {
+          compiler.hooks.thisCompilation.tap('NativeLandingStyles', compilation => {
+            for (const file of landingStyleFiles) compilation.fileDependencies.add(file);
+            HtmlWebpackPlugin.getHooks(compilation).beforeEmit.tap('NativeLandingStyles', data => {
+              if (data.outputName !== 'landing/index.html') return data;
+              const styles = landingStyleFiles.map(file => readFileSync(file, 'utf8')).join('\n');
+              if (/<\/style/i.test(styles) || /@import\b|url\s*\(/i.test(styles)) {
+                throw new Error('Landing inline styles must be self-contained.');
+              }
+              data.html = data.html.replace('</head>', () => '<style>' + styles + '</style></head>');
+              return data;
+            });
+          });
+        },
+      },
       // Publish canonical discoverable routes, including the public landing
       // page, but never the workspace hub, profile, hidden apps or aliases.
       {
@@ -123,7 +150,12 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         },
       },
       new CopyPlugin({ patterns: [
-        { from: 'src/assets', to: 'assets' },
+        // Keep source artwork in Git, not the deployed site. Preserve original
+        // social image URLs and dimensions explicitly; the UI uses 256px variants.
+        { from: 'src/assets', to: 'assets', globOptions: { ignore: ['**/app-icons/*.png', '**/*.icns'] } },
+        ...[...new Set(featureDefinitions.map(feature => feature.metadata?.socialImage?.path)
+          .filter((path): path is string => Boolean(path?.startsWith('assets/app-icons/') && path.endsWith('.png') && path.split('/').length === 3))) ]
+          .map(path => ({ from: 'src/' + path, to: path, toType: 'file' as const })),
         { from: 'public/changelogs', to: 'changelogs' },
         { from: 'LICENSE', to: 'LICENSE', toType: 'file' },
         { from: 'public/.nojekyll', to: '.nojekyll', toType: 'file' },
@@ -137,7 +169,50 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
     ],
     optimization: {
       minimizer: ['...', new CssMinimizerPlugin()],
-      splitChunks: { chunks: 'all' },
+      // Keep stable vendor code separate without forcing asynchronous libraries
+      // into entrypoints that do not use them. Separate runtimes isolate landing.
+      moduleIds: production ? 'deterministic' : 'named',
+      chunkIds: production ? 'deterministic' : 'named',
+      realContentHash: production,
+      runtimeChunk: { name: entry => 'runtime-' + entry.name },
+      splitChunks: {
+        chunks: 'all',
+        cacheGroups: {
+          defaultVendors: false,
+          vue: {
+            test: /[\\/]node_modules[\\/](vue|@vue)[\\/]/,
+            name: 'vendor-vue', priority: 40, enforce: true, reuseExistingChunk: true,
+          },
+          katex: {
+            test: /[\\/]node_modules[\\/]katex[\\/]/,
+            name: 'vendor-katex', priority: 30, enforce: true, reuseExistingChunk: true,
+          },
+          markdown: {
+            test: /[\\/]node_modules[\\/](marked|dompurify)[\\/]/,
+            name: 'vendor-markdown', priority: 30, enforce: true, reuseExistingChunk: true,
+          },
+          workspaceData: {
+            test: /[\\/]src[\\/](app[\\/](data|sync|workspace)|core[\\/]data)[\\/]/,
+            name: 'workspace-data', chunks: 'initial', priority: 25, enforce: true, reuseExistingChunk: true,
+          },
+          featureModels: {
+            test: /[\\/]src[\\/]features[\\/](tools|work|study|master)[\\/]/,
+            name: 'feature-models', chunks: 'initial', priority: 24, enforce: true, reuseExistingChunk: true,
+          },
+          sharedLibrary: {
+            test: /[\\/]src[\\/](components[\\/]library|core[\\/]library)[\\/]/,
+            name: 'shared-library', chunks: 'async', priority: 15, minChunks: 2, minSize: 12000, reuseExistingChunk: true,
+          },
+          sharedGraph: {
+            test: /[\\/]src[\\/](features[\\/]tools[\\/]formal-languages[\\/]shared|components[\\/]graph-paper)[\\/]/,
+            name: 'shared-graphs', chunks: 'async', priority: 15, minChunks: 2, minSize: 12000, reuseExistingChunk: true,
+          },
+          sharedAi: {
+            test: /[\\/]src[\\/](core[\\/]ai|components[\\/]ai)[\\/]/,
+            name: 'shared-ai', chunks: 'async', priority: 15, minChunks: 2, minSize: 12000, reuseExistingChunk: true,
+          },
+        },
+      },
     },
     devServer: {
       host: process.env.HOST ?? '127.0.0.1',

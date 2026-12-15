@@ -1,8 +1,8 @@
 import { gradingDescription } from './session-settings.ts';
 import type { AnswerStrictness } from '../../../../packages/@dynamic-learner/answer-matching/src/index.ts';
 import { defineComponent, h, type PropType } from 'vue';
-import { AnswerStrictnessField } from '../../../components/answer-strictness-field.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { AnswerStrictnessField } from '../../../components/study/answer-strictness-field.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { MAX_TEXT } from './question-model.ts';
 import { DEFAULT_SESSION_QUESTION_LIMIT, DEFAULT_TEST_QUESTION_LIMIT, type QuestionOrder, type QuestionPresentation, type SetOptions } from './set-options.ts';
 

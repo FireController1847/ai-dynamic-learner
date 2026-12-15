@@ -1,11 +1,12 @@
-import { embeddedTools, resolveEmbed, type ToolEmbed } from '../../tool-embeds/index.ts';
+import type { ToolEmbed } from '../../../core/embeds/api.ts';
+import { embeddedTools, resolveEmbed } from '../../embed-registry.ts';
 import { toolResults } from './embedded-question.ts';
 import {
   DEFAULT_ANSWER_STRICTNESS,
   isAnswerCorrect,
   type AnswerStrictness,
 } from '../../../../packages/@dynamic-learner/answer-matching/src/index.ts';
-import { fillBlankCorrectness as evaluateFillBlankTemplate, maskFillBlankAnswers, parseFillBlankTemplate } from '../../../core/fill-blank.ts';
+import { fillBlankCorrectness as evaluateFillBlankTemplate, maskFillBlankAnswers, parseFillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import { createId, isValidId } from '../../../core/ids.ts';
 import { isRecord } from '../../../core/validation.ts';
 import { dropdownCorrectness, dropdownProblem, MAX_DROPDOWN_CHOICES, validateDropdownMatches, type DropdownMatch } from './dropdown-model.ts';

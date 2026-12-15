@@ -24,10 +24,10 @@ export interface HomeFolderDefinition {
 // Register production folders here when they have applications to organize.
 export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
   { id: 'formal-languages', group: 'tools', label: 'Formal Languages',
-    image: 'assets/app-icons/formal-languages.png',
+    image: 'assets/app-icons/webp/formal-languages.webp',
     description: 'Explore formal languages, computational models, and their algorithms.' },
   { id: 'chemistry', group: 'tools', label: 'Chemistry',
-    image: 'assets/app-icons/chemistry.png',
+    image: 'assets/app-icons/webp/chemistry.webp',
     description: 'Explore the chemical elements and their arrangement in the periodic table.' },
 ];
 
@@ -53,56 +53,56 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'regular-expression', label: 'Regular Expression', icon: 'regular-expression',
     group: 'tools', homeFolder: 'formal-languages', version: '1.1.3',
-    image: 'assets/app-icons/regular-expression.png',
+    image: 'assets/app-icons/webp/regular-expression.webp',
     description: 'Build formal regular expressions, explore their syntax, and test words for membership.',
   },
   {
     id: 'finite-automata', label: 'Finite Automata', icon: 'finite-automata',
     group: 'tools', homeFolder: 'formal-languages', version: '1.2.1',
-    image: 'assets/app-icons/finite-automata.png',
+    image: 'assets/app-icons/webp/finite-automata.webp',
     description: 'Draw deterministic finite automata, inspect transitions, and trace words through states.',
   },
   {
     id: 'transition-graph', label: 'Transition Graph', icon: 'transition-graph',
     group: 'tools', homeFolder: 'formal-languages', version: '1.2.1',
-    image: 'assets/app-icons/transition-graph.png',
+    image: 'assets/app-icons/webp/transition-graph.webp',
     description: 'Draw nondeterministic word-labeled graphs and explore accepting paths.',
   },
   {
     id: 'context-free-grammar', label: 'Context-Free Grammar', icon: 'context-free-grammar',
     group: 'tools', homeFolder: 'formal-languages', version: '1.2.0',
-    image: 'assets/app-icons/context-free-grammar.png',
+    image: 'assets/app-icons/webp/context-free-grammar.webp',
     description: 'Write grammar productions, analyze symbols, and explore derivations and parse trees.',
   },
   {
     id: 'pushdown-automata', label: 'Pushdown Automata', icon: 'pushdown-automata',
     group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
-    image: 'assets/app-icons/pushdown-automata.png',
+    image: 'assets/app-icons/webp/pushdown-automata.webp',
     description: 'Build deterministic, nondeterministic and two-stack pushdown machines and explore their execution.',
   },
   {
     id: 'post-machine', label: 'Post Machine', icon: 'post-machine',
     group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
-    image: 'assets/app-icons/post-machine.png',
+    image: 'assets/app-icons/webp/post-machine.webp',
     description: 'Build FIFO-store instruction machines and step through their execution.',
   },
   {
     id: 'turing-machine', label: 'Turing Machine', icon: 'turing-machine',
     group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
-    image: 'assets/app-icons/turing-machine.png',
+    image: 'assets/app-icons/webp/turing-machine.webp',
     description: 'Explore deterministic Turing machines with a writable tape, explicit halts and execution traces.',
   },
   {
     id: 'periodic-table', label: 'Periodic Table', icon: 'periodic-table',
     group: 'tools', homeFolder: 'chemistry', version: '1.2.5',
-    image: 'assets/app-icons/periodic-table.png',
+    image: 'assets/app-icons/webp/periodic-table.webp',
     description: 'Explore periodic trends, inspect electron shells, and compare elements.',
   },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',
     group: 'tools',
     version: '1.9.4',
-    image: 'assets/app-icons/calculator.png',
+    image: 'assets/app-icons/webp/calculator.webp',
     description: 'A scientific calculator for expressions and functions.',
     metadata: {
       keywords: ['calculator', 'scientific calculator', 'arithmetic', 'trigonometry', 'logarithms'],
@@ -119,14 +119,14 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     id: 'notebook', label: 'Notebook', icon: 'document',
     group: 'work',
     version: '1.8.0',
-    image: 'assets/app-icons/notebook.png',
+    image: 'assets/app-icons/webp/notebook.webp',
     description: 'Organize notes into groups and keep your documents together in one notebook.',
   },
   {
     id: 'todo-list', label: 'Todo List', icon: 'checklist',
     group: 'work',
     version: '1.6.4',
-    image: 'assets/app-icons/todo-list.png',
+    image: 'assets/app-icons/webp/todo-list.webp',
     description: 'Write, organize, and prioritize tasks in simple lists that archive automatically.',
     metadata: {
       keywords: ['todo list', 'tasks', 'checklist', 'task planning'],
@@ -143,7 +143,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     id: 'solve-it-grid', label: 'Solve-It Grid', icon: 'grid',
     group: 'work',
     version: '1.3.2',
-    image: 'assets/app-icons/solve-it-grid.png',
+    image: 'assets/app-icons/webp/solve-it-grid.webp',
     description: 'Build four task lists, then follow a lively grid that turns them into one task at a time.',
     metadata: {
       keywords: ['solve-it grid', 'four-section chart', 'behavior reflection'],
@@ -160,21 +160,21 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     id: 'index-cards', label: 'Index Cards', icon: 'cards',
     group: 'study',
     version: '1.28.6',
-    image: 'assets/app-icons/index-cards.png',
+    image: 'assets/app-icons/webp/index-cards.webp',
     description: 'Create flash cards or fill-in-the-blanks sets, then review or view them at your own pace.',
   },
   {
     id: 'word-search', label: 'Word Search', icon: 'word-search',
     group: 'study',
     version: '1.18.6',
-    image: 'assets/app-icons/word-search.png',
+    image: 'assets/app-icons/webp/word-search.webp',
     description: 'Create your own word searches, find every word, and pick up where you left off.'
   },
   {
     id: 'crossword', label: 'Crossword', icon: 'crossword',
     group: 'study',
     version: '1.13.6',
-    image: 'assets/app-icons/crossword.png',
+    image: 'assets/app-icons/webp/crossword.webp',
     description: 'Create your own crosswords, solve the clues, and pick up where you left off.',
     metadata: {
       keywords: ['crossword', 'crossword puzzle', 'crossword maker', 'clues'],
@@ -190,8 +190,8 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'guide', label: 'Guide', icon: 'document',
     group: 'master',
-    version: '2.22.0',
-    image: 'assets/app-icons/guide.png',
+    version: '2.23.1',
+    image: 'assets/app-icons/webp/guide.webp',
     description: 'Teach and explore ideas through interactive map lessons, Teaching Blocks, or simple lists.',
     metadata: {
       keywords: ['guide', 'study notes', 'learning', 'revision'],
@@ -207,8 +207,8 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'knowledge-check', label: 'Review', icon: 'checklist',
     group: 'master',
-    version: '1.56.0',
-    image: 'assets/app-icons/knowledge-check.png',
+    version: '1.56.1',
+    image: 'assets/app-icons/webp/knowledge-check.webp',
     description: 'Make knowledge sets to study, quiz yourself, or take a test.',
     metadata: {
       keywords: ['review', 'study', 'quiz', 'self assessment', 'learning'],

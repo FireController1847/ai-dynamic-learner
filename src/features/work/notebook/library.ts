@@ -4,11 +4,11 @@ export type ImportedDocument = Awaited<ReturnType<typeof readMarkdownFile>>;
 export type ImportDocument = (contents: ImportedDocument, target: DocumentTarget | null) => void;
 import type { VNode } from 'vue';
 import type { LibraryItem, MovePosition } from './library-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryHomeButton } from '../../../components/library-home.ts';
+import { libraryHomeButton } from '../../../components/library/library-home.ts';
 import { DocumentTypeIcon } from './document-type-icon.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import { readMarkdownFile } from './document-files.ts';
 import { graphIsEmpty } from './graph-model.ts';
 import {
@@ -315,7 +315,7 @@ export const NotebookLibrary = defineComponent({
           : h('p', { class: 'directory-empty' }, 'No groups or documents yet.'),
       ]),
       h('p', { class: 'visually-hidden', role: 'status' }, announcement.value),
-      slots.footer ? h('div', { class: 'notebook-library-footer' }, slots.footer()) : null,
+      slots.footer ? h('div', { class: 'directory-footer' }, slots.footer()) : null,
       pendingDelete.value ? h(DeleteConfirmation, {
         itemName: pendingDelete.value.name,
         title: `Delete this ${pendingDelete.value.kind}?`,
