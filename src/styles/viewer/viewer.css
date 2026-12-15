@@ -29,3 +29,18 @@
 @media (prefers-reduced-motion: reduce) {
   .viewer-context-menu, .viewer-frame-expanded { animation: none; }
 }
+
+@media (pointer: coarse) {
+  .viewer-toolbar .quiet-button { min-height: 40px; min-width: 36px; }
+  .viewer-context-menu { max-height: calc(100dvh - 16px); overscroll-behavior: contain; }
+  .viewer-context-menu button { min-height: 44px; }
+  .viewer-frame-expanded { inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+}
+@media (max-width: 420px) and (pointer: coarse) {
+  /* The adjacent +/- and reset buttons retain all zoom operations. */
+  .viewer-toolbar { gap: 4px; padding-inline: 4px; }
+  .viewer-zoom input { display: none; }
+  .viewer-zoom span { min-width: 34px; }
+  .viewer-expand { margin-left: auto; }
+}

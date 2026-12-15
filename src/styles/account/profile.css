@@ -205,3 +205,16 @@
   line-height: 1.5; font-size: 14px;
 }
 .profile-sync-warning strong { font-size: 15px; font-weight: 700; }
+
+@media (max-width: 420px) {
+  .profile-cloud-sync-heading { flex-wrap: wrap; }
+  .profile-cloud-sync-heading h3 { flex: 1; min-width: 0; }
+  .profile-cloud-sync-action { flex: 1 1 100%; margin-left: 0; }
+  .account-handoff-options { grid-template-columns: minmax(0, 1fr); }
+  .profile-identity p { overflow-wrap: anywhere; }
+}
+@media (pointer: coarse) {
+  .profile-field input, .profile-field textarea { font-size: 16px; }
+  .profile-account-form .profile-field input,
+  .profile-account-form .card-primary-button { min-height: 44px; }
+}

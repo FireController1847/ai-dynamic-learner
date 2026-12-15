@@ -3,6 +3,7 @@
 .landing-page {
   min-height: 100vh;
   min-height: 100dvh;
+  height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -265,4 +266,13 @@
 }
 @media (max-width: 410px) {
   .landing-hero h1 { font-size: clamp(26px, 7vw, 32px); }
+}
+
+/* Keep native landing content inside display cutouts in either orientation. */
+@media (pointer: coarse) {
+  .landing-page { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .landing-navbar { padding-top: env(safe-area-inset-top); }
+  .landing-explore { min-height: 44px; }
+  .landing-category-app { min-height: 44px; }
+  .landing-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 }

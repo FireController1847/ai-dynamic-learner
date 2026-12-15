@@ -15,12 +15,18 @@ export function appSplashStyles(): string {
       font-size: clamp(20px, 5.5vw, 36px); font-weight: 600;
       line-height: 1.2; letter-spacing: -.025em; white-space: nowrap;
     }
-    #app-splash-logo { width: clamp(56px, 16vw, 96px); height: auto; aspect-ratio: 1; object-fit: contain; flex: none; }
+    #app-splash-logo { width: clamp(44px, 16vw, 96px); height: auto; aspect-ratio: 1; object-fit: contain; flex: none; }
     :root[data-app-starting] #app-splash-brand {
       animation: dl-splash-scale 300ms cubic-bezier(.2,.65,.3,1) both;
     }
     #app-splash-recovery { position: absolute; top: calc(50% + 76px); inset-inline: 16px; text-align: center; }
     #app-splash-recovery button { font: inherit; padding: 6px 14px; cursor: pointer; }
+    @media (max-width: 300px) {
+      #app-splash-brand { flex-direction: column; gap: 8px; white-space: normal; text-align: center; }
+    }
+    @media (max-height: 320px) {
+      #app-splash-recovery { top: calc(50% + 48px); }
+    }
     @keyframes dl-splash-scale { from { transform: scale(.9); } to { transform: scale(1); } }
     @media (prefers-reduced-motion: reduce) { #app-splash-brand { animation: none !important; } }
   </style><script>(function () {

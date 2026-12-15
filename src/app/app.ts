@@ -8,6 +8,7 @@ import { homeFolderDefinitions, homeFolderPath } from '../features/feature-defin
 import { NavigationDrawer } from './shell/navigation-drawer.ts';
 import { pageHref, useNavigation } from './shell/navigation.ts';
 import { useStartupSplash } from './shell/startup-splash.ts';
+import { useMobileViewport } from './shell/mobile-viewport.ts';
 import { useWorkspace } from './workspace/workspace.ts';
 import { STATISTICS_APPS } from '../core/library/statistics.ts';
 import { provideStatistics } from '../components/statistics/statistics-context.ts';
@@ -58,6 +59,7 @@ if (!document.title) document.title = appConfig.name;
 const App = defineComponent({
   name: 'App',
   setup() {
+    useMobileViewport();
     const accountSession = useAccountSession(configuredAuthProvider);
     const oauthNewAccount = new URL(window.location.href).searchParams.get('auth') === 'created';
     onMounted(() => { void accountSession.restore(oauthNewAccount); });

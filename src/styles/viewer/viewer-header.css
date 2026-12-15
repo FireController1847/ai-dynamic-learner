@@ -12,3 +12,7 @@
   .fl-header, .fl-footer { padding: 5px 6px; gap: 4px; }
   .fl-header-actions { gap: 4px; }
 }
+
+@media (pointer: coarse) {
+  .fl-header .quiet-button, .fl-footer .quiet-button { min-height: 40px; }
+}
