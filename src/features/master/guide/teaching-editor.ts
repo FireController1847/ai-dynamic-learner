@@ -1,13 +1,13 @@
 import { defineComponent, h, ref, type PropType, type VNode } from 'vue';
 import { createId } from '../../../core/ids.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import type { MapTopic } from './library-model.ts';
 import { lessonForTopic, MAX_TEACHING_BLOCKS, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, validateTeachingLesson,
   type TeachingBlock, type TeachingChoice, type TeachingSide, type TeachingStep, type TeachingNode } from './teaching-blocks.ts';
 import { copyTeachingBlock, newTeachingBlock, newTeachingChoice, TEACHING_BLOCK_KINDS, type TeachingBlockKind } from './teaching-block-factory.ts';
 import { guideToolEditor } from './embedded-teaching-view.ts';
 import { TeachingLessonView } from './teaching-lesson.ts';
-import { PopupDialog } from '../../../components/popup-dialog.ts';
+import { PopupDialog } from '../../../components/dialogs/popup-dialog.ts';
 import { Icon } from '../../../components/icon.ts';
 import { renderTeachingMath } from './teaching-text.ts';
 import { ParameterizedVariables, ParameterizedAnswers } from '../review/parameterized-fields.ts';

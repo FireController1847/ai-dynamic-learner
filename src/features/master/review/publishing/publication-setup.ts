@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, Transition, type PropType } from 'vue';
 import { Icon } from '../../../../components/icon.ts';
-import { inputValue } from '../../../../core/dom.ts';
+import { inputValue } from '../../../../core/browser/dom.ts';
 import { newVariantSeed } from '../../../../core/parameterized/random.ts';
 import type { CheckItem } from '../library-model.ts';
 import { preparePublicationJob, type PublicationJob } from './publication-job.ts';

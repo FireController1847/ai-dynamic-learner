@@ -1,6 +1,6 @@
 import { Fragment, h, render, type VNodeChild } from 'vue';
-import { MarkdownContent } from '../../../../components/markdown-content.ts';
-import markdownStyles from '../../../../styles/markdown-content.css?publication';
+import { MarkdownContent } from '../../../../components/markdown/markdown-content.ts';
+import markdownStyles from '../../../../styles/markdown/markdown-content.css?publication';
 import katexStyles from 'katex/dist/katex.min.css?publication';
 import studyStyles from './study-sheet.css?publication';
 import { publicationHasCover, type PublicationQuestion, type PublicationView } from './publication-model.ts';

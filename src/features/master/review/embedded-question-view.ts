@@ -1,5 +1,5 @@
 import { h } from 'vue';
-import { embeddedTools, resolveEmbed } from '../../tool-embeds/index.ts';
+import { embeddedTools, resolveEmbed } from '../../tools/embeds/index.ts';
 import { toolActivity, toolResults } from './embedded-question.ts';
 import type { Question, QuestionResponse } from './question-model.ts';
 

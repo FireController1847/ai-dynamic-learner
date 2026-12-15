@@ -1,5 +1,5 @@
 import { defineComponent, h, ref, watch, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { renderTeachingRich as rich } from './teaching-text.ts';
 
 /**

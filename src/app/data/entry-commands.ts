@@ -1,6 +1,6 @@
 import { createId, isValidId } from '../../core/ids.ts';
 import { DataApiError, type DataCommit, type DataOperation, type IndexedRow } from '../../core/data/indexeddb.ts';
-import { emptyWorkspace, validateWorkspaceValue } from '../workspace-format.ts';
+import { emptyWorkspace, validateWorkspaceValue } from '../workspace/workspace-format.ts';
 import { workspaceRows } from './workspace-mapping.ts';
 import { GROUPED_APPS, type GroupedApp } from './library-commands.ts';
 import { MAX_DOCUMENTS } from '../../features/work/notebook/library-model.ts';

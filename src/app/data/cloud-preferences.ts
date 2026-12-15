@@ -1,6 +1,6 @@
 import { singletonFeatureIds, singletonIsEmpty } from '../../features/singleton-models.ts';
 import type { DataStoreName } from '../../core/data/indexeddb.ts';
-import { validateWorkspaceValue, type Workspace } from '../workspace-format.ts';
+import { validateWorkspaceValue, type Workspace } from '../workspace/workspace-format.ts';
 
 type Fields = Record<string, unknown>;
 function fields(value: unknown): Fields {

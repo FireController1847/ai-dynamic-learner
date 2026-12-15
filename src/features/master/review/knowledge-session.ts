@@ -1,14 +1,14 @@
 import { canCheckResponse, questionPoints } from './assessment-scoring.ts';
 import { toolAnswerKey, toolFeedback, toolQuestion } from './embedded-question-view.ts';
 import { generatedAnswerCorrect } from '../../../core/parameterized/answers.ts';
-import { useStudySession } from '../../../components/use-study-session.ts';
-import { maskFillBlankAnswers, parseFillBlankTemplate } from '../../../core/fill-blank.ts';
+import { useStudySession } from '../../../components/study/use-study-session.ts';
+import { maskFillBlankAnswers, parseFillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import type { CheckItem } from './library-model.ts';
 import type { CheckModeId } from './check-types.ts';
 import { answerCorrect, fillBlankCorrectness, questionScored, type Question, type QuestionResponse } from './question-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { MarkdownContent } from '../../../components/markdown-content.ts';
+import { MarkdownContent } from '../../../components/markdown/markdown-content.ts';
 import { SessionIntro } from './session-intro.ts';
 import { SessionQuestionCoverage } from './session-question-coverage.ts';
 import { StudySessionReview } from './study-session-review.ts';

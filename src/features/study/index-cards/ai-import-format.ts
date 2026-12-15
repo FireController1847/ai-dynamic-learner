@@ -1,14 +1,14 @@
-import { parseAiImportJson } from '../../../core/ai-json.ts';
-import { aiFileOutputInstructions } from '../../../core/ai-file-output.ts';
-export { parseAiImportJson, MAX_AI_IMPORT_LENGTH } from '../../../core/ai-json.ts';
+import { parseAiImportJson } from '../../../core/ai/ai-json.ts';
+import { aiFileOutputInstructions } from '../../../core/ai/ai-file-output.ts';
+export { parseAiImportJson, MAX_AI_IMPORT_LENGTH } from '../../../core/ai/ai-json.ts';
 import { isRecord } from '../../../core/validation.ts';
-import { assertAiTarget } from '../../../core/ai-app-identity.ts';
-import { parseAiSubjectCoverage, type AiSubjectCoverage } from '../../../core/ai-subject-coverage.ts';
-import { aiCoverageInstructions, type AiCoverageLevel } from '../../../core/ai-coverage.ts';
-import { AI_BOUNDED_INFERENCE_PROMPT } from '../../../core/ai-source-inference.ts';
-import { AI_SOURCE_DIFFICULTY_PROMPT } from '../../../core/ai-source-difficulty.ts';
-import { AI_SOURCE_UNITS_PROMPT, parseAiSourceUnits, type AiSourceUnit } from '../../../core/ai-source-units.ts';
-import { AI_PLAIN_TEXT_ONLY_GUIDANCE } from '../../../core/ai-formatting-guidance.ts';
+import { assertAiTarget } from '../../../core/ai/ai-app-identity.ts';
+import { parseAiSubjectCoverage, type AiSubjectCoverage } from '../../../core/ai/ai-subject-coverage.ts';
+import { aiCoverageInstructions, type AiCoverageLevel } from '../../../core/ai/ai-coverage.ts';
+import { AI_BOUNDED_INFERENCE_PROMPT } from '../../../core/ai/ai-source-inference.ts';
+import { AI_SOURCE_DIFFICULTY_PROMPT } from '../../../core/ai/ai-source-difficulty.ts';
+import { AI_SOURCE_UNITS_PROMPT, parseAiSourceUnits, type AiSourceUnit } from '../../../core/ai/ai-source-units.ts';
+import { AI_PLAIN_TEXT_ONLY_GUIDANCE } from '../../../core/ai/ai-formatting-guidance.ts';
 import { MAX_CARDS, MAX_CARD_TEXT_LENGTH } from './card-model.ts';
 import { MAX_NAME_LENGTH } from './tree-model.ts';
 

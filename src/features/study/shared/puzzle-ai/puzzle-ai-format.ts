@@ -1,14 +1,14 @@
-import { parseAiImportJson } from '../../../../core/ai-json.ts';
-import { assertAiTarget } from '../../../../core/ai-app-identity.ts';
-import { aiFileOutputInstructions } from '../../../../core/ai-file-output.ts';
-import { categoryScopedPrompt, type AiCardScope } from '../../../../core/ai-study-categories.ts';
+import { parseAiImportJson } from '../../../../core/ai/ai-json.ts';
+import { assertAiTarget } from '../../../../core/ai/ai-app-identity.ts';
+import { aiFileOutputInstructions } from '../../../../core/ai/ai-file-output.ts';
+import { categoryScopedPrompt, type AiCardScope } from '../../../../core/ai/ai-study-categories.ts';
 import { isRecord } from '../../../../core/validation.ts';
-import { parseAiSubjectCoverage, type AiSubjectCoverage } from '../../../../core/ai-subject-coverage.ts';
-import { aiCoverageInstructions, type AiCoverageLevel } from '../../../../core/ai-coverage.ts';
-import { AI_BOUNDED_INFERENCE_PROMPT } from '../../../../core/ai-source-inference.ts';
-import { AI_SOURCE_DIFFICULTY_PROMPT } from '../../../../core/ai-source-difficulty.ts';
-import { AI_SOURCE_UNITS_PROMPT, parseAiSourceUnits, type AiSourceUnit } from '../../../../core/ai-source-units.ts';
-import { AI_PLAIN_TEXT_ONLY_GUIDANCE } from '../../../../core/ai-formatting-guidance.ts';
+import { parseAiSubjectCoverage, type AiSubjectCoverage } from '../../../../core/ai/ai-subject-coverage.ts';
+import { aiCoverageInstructions, type AiCoverageLevel } from '../../../../core/ai/ai-coverage.ts';
+import { AI_BOUNDED_INFERENCE_PROMPT } from '../../../../core/ai/ai-source-inference.ts';
+import { AI_SOURCE_DIFFICULTY_PROMPT } from '../../../../core/ai/ai-source-difficulty.ts';
+import { AI_SOURCE_UNITS_PROMPT, parseAiSourceUnits, type AiSourceUnit } from '../../../../core/ai/ai-source-units.ts';
+import { AI_PLAIN_TEXT_ONLY_GUIDANCE } from '../../../../core/ai/ai-formatting-guidance.ts';
 import {
   MAX_HINT_LENGTH, MAX_WORD_LENGTH, DEFAULT_LAYOUT_MIN_WORDS, DEFAULT_LAYOUT_MAX_WORDS, MIN_WORDS,
   validatePuzzle as validateWordSearch, type Difficulty, type GridSize, type Puzzle as WordSearchPuzzle, type StudyMode,

@@ -1,4 +1,4 @@
-import { archiveTime, validateLibrarySettings, type DatedLibraryRecord, type LibrarySettings } from '../../../core/dated-library.ts';
+import { archiveTime, validateLibrarySettings, type DatedLibraryRecord, type LibrarySettings } from '../../../core/library/dated-library.ts';
 import { createId, isValidId } from '../../../core/ids.ts';
 import { isRecord } from '../../../core/validation.ts';
 import { TASK_CATEGORIES, createImmediateRound, validateImmediateRound, validateRound, validateTaskLists, type GridRound, type TaskLists, type TaskCategory } from './task-model.ts';

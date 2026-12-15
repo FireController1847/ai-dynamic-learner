@@ -1,4 +1,4 @@
-import { parseFillBlankTemplate, maskFillBlankAnswers } from '../../../../core/fill-blank.ts';
+import { parseFillBlankTemplate, maskFillBlankAnswers } from '../../../../core/study/fill-blank.ts';
 import type { CheckItem } from '../library-model.ts';
 import { MAX_NAME_LENGTH } from '../library-model.ts';
 import { MAX_TEXT, questionReady, validateQuestions, type Question } from '../question-model.ts';

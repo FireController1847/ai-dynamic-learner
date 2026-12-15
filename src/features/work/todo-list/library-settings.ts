@@ -1,8 +1,8 @@
 import { defineComponent, h, ref, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
-import { useDialog } from '../../../components/use-dialog.ts';
-import type { LibrarySettings } from '../../../core/dated-library.ts';
-import { DatedLibrarySettingsFields } from '../../../components/dated-library-settings-fields.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
+import type { LibrarySettings } from '../../../core/library/dated-library.ts';
+import { DatedLibrarySettingsFields } from '../../../components/library/dated-library-settings-fields.ts';
 import { DISPLAY_FIELDS, defaultTodoDisplay, todoDisplayStyles, validateTodoDisplay, type TodoDisplay } from './display-options.ts';
 
 const TABS = ['library', 'display'] as const;

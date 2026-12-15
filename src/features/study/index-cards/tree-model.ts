@@ -4,7 +4,7 @@ import {
   type AnswerStrictness,
 } from '../../../../packages/@dynamic-learner/answer-matching/src/index.ts';
 import { isRecord } from '../../../core/validation.ts';
-import { createTreeOperations, type TreeGroupOption, type TreeItemLocation, type TreeMovePosition } from '../../../core/tree.ts';
+import { createTreeOperations, type TreeGroupOption, type TreeItemLocation, type TreeMovePosition } from '../../../core/library/tree.ts';
 import type { Card } from './card-model.ts';
 import type { DisplayOptions } from './display-options.ts';
 import { DEFAULT_SET_MODE, isSetMode, type SetModeId } from './set-modes.ts';

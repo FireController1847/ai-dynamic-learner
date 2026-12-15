@@ -1,7 +1,7 @@
 import { isValidId } from '../../../core/ids.ts';
 import { isRecord } from '../../../core/validation.ts';
 import type { MapTopic } from './library-model.ts';
-import { resolveEmbed, type ToolEmbed } from '../../tool-embeds/index.ts';
+import { resolveEmbed, type ToolEmbed } from '../../tools/embeds/index.ts';
 import { validTeachingContent, type ParameterizedTeachingContent } from './parameterized-teaching.ts';
 
 /**

@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, ref, shallowRef, useId, type VNode, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 
 import { discoveryCategories, type DiscoveryEntry } from './catalog.ts';
 

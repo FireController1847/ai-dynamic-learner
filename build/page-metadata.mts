@@ -1,7 +1,7 @@
 import { featureDefinitions, homeFolderDefinitions, homeFolderPath, canonicalFeatureRoute } from '../src/features/feature-definitions.ts';
 import type { SiteConfig } from './site-config.mts';
 import { appConfig } from '../src/app/app-config.ts';
-import { absoluteUrl, pageMetadata, pageMetaTags } from '../src/app/page-metadata.ts';
+import { absoluteUrl, pageMetadata, pageMetaTags } from '../src/app/shell/page-metadata.ts';
 
 const htmlEntities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (value: unknown) => String(value).replace(/[&<>"']/g, character => htmlEntities[character] ?? character);

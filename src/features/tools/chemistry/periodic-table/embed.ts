@@ -1,5 +1,5 @@
 import { defineComponent, h, ref, type PropType } from 'vue';
-import { defineTool } from '../../../tool-embeds/api.ts';
+import { defineTool } from '../../embeds/api.ts';
 import { elements, type ElementSymbol } from './elements.ts';
 import { answerRules, defaults, fieldKeys, fields, parseConfig, type TableConfig } from './embed-model.ts';
 import { PeriodicTable } from './periodic-table.ts';

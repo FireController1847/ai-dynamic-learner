@@ -1,8 +1,8 @@
 import { defineComponent, h, ref, type PropType } from 'vue';
 import type { SimpleGuideImport } from './ai-import.ts';
-import { AiSourceUnitCoverage } from '../../../components/ai-source-unit-coverage.ts';
-import { AiMissingConfidence } from '../../../components/ai-missing-confidence.ts';
-import { aiFullFileCorrectionInstructions } from '../../../core/ai-file-output.ts';
+import { AiSourceUnitCoverage } from '../../../components/ai/ai-source-unit-coverage.ts';
+import { AiMissingConfidence } from '../../../components/ai/ai-missing-confidence.ts';
+import { aiFullFileCorrectionInstructions } from '../../../core/ai/ai-file-output.ts';
 
 const METRICS = [
   ['examConfidence','Exam confidence','Likely relevance to exam topics; no actual exam prediction is verified.'],

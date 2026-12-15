@@ -1,7 +1,7 @@
 import { computed, defineComponent, h, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
 import { createId } from '../../../core/ids.ts';
-import { PopupDialog } from '../../../components/popup-dialog.ts';
+import { PopupDialog } from '../../../components/dialogs/popup-dialog.ts';
 import { GridConstruction } from './grid-construction.ts';
 import { TaskCheckIn } from './task-check-in.ts';
 import { MAX_ROUND_HISTORY, type TaskSet, type CheckInMode } from './library-model.ts';

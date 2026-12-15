@@ -1,5 +1,5 @@
 import { Fragment, h, render, type VNodeChild } from 'vue';
-import { MarkdownContent } from '../../../../components/markdown-content.ts';
+import { MarkdownContent } from '../../../../components/markdown/markdown-content.ts';
 import type { PublicationQuestion, PublicationView } from './publication-model.ts';
 import type { PublicationRenderer } from './paged-runtime.ts';
 import { studyAnswerKey, studyHeading, studyRenderer } from './study-renderer.ts';

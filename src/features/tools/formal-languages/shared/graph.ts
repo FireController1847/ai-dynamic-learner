@@ -1,4 +1,4 @@
-import { useViewer, type ViewerAction } from '../../../../components/use-viewer.ts';
+import { useViewer, type ViewerAction } from '../../../../components/viewer/use-viewer.ts';
 import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, useId, type PropType } from 'vue';
 import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point, type Transition } from './graph-model.ts';
 import { available, snap } from './graph-editing.ts';

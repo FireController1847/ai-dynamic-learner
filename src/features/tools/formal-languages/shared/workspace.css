@@ -1,4 +1,4 @@
-@import '../../../../styles/viewer-header.css';
+@import '../../../../styles/viewer/viewer-header.css';
 @import './trace.css';
 /* Match the reference editor's workspace structure using DL's design tokens.
    Measure the available app width, not the browser width (the DL drawer can

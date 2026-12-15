@@ -1,4 +1,4 @@
-import { aiFileOutputInstructions } from '../../../core/ai-file-output.ts';
+import { aiFileOutputInstructions } from '../../../core/ai/ai-file-output.ts';
 
 /** Keep Guide's filenames and output wording stable while sharing the contract. */
 export function guideAiFileOutputInstructions(mode: 'map' | 'list'): string {

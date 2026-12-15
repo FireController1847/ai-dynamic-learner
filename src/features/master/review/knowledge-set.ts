@@ -1,7 +1,7 @@
 import type { CheckItem } from './library-model.ts';
 import { MAX_NAME_LENGTH } from './library-model.ts';
 import type { CheckModeId } from './check-types.ts';
-import { requestLeave } from '../../../core/leave-guards.ts';
+import { requestLeave } from '../../../core/browser/leave-guards.ts';
 import { validateSetOptions, type SetOptions } from './set-options.ts';
 import { validateQuestions, questionsForSave, type Question } from './question-model.ts';
 import { CheckBuilder } from './check-builder.ts';

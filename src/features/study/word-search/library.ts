@@ -1,11 +1,11 @@
 export interface WordSearchLibraryHandle { createGroup(): void; reveal(id: string): void; focusToggle(): void; focusNewWordSearch(): void; }
 import type { VNode } from 'vue';
 import type { LibraryItem, MovePosition } from './library-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { hasCompletedBoard } from './game-model.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryHomeButton, libraryRootTarget } from '../../../components/library-home.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { libraryHomeButton, libraryRootTarget } from '../../../components/library/library-home.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import {
   canMove, countItems, countWordSearches, createGroup, deleteItem, findItem, firstEntry,
   MAX_DEPTH, MAX_ITEMS, MAX_NAME_LENGTH, moveItem,

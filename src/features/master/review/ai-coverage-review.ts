@@ -1,5 +1,5 @@
 import { defineComponent, h, ref, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import type { ReviewAiSubjectCoverage } from './ai-import-format.ts';
 
 /** Human confirmation of the AI's self-reported subject-to-question mapping. */

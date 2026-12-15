@@ -1,5 +1,5 @@
 import { defineComponent, h, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import type { AnswerDefinition, GenerationRules, VariableDefinition } from '../../../core/parameterized/template.ts';
 import type { Scalar } from '../../../core/parameterized/expression.ts';
 import { registeredSolvers } from '../../../core/parameterized/solvers.ts';

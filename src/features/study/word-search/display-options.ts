@@ -1,6 +1,6 @@
 import { isRecord } from '../../../core/validation.ts';
-import { choiceStyle } from '../../../core/display-fields.ts';
-import type { DisplayField } from '../../../core/display-fields.ts';
+import { choiceStyle } from '../../../core/browser/display-fields.ts';
+import type { DisplayField } from '../../../core/browser/display-fields.ts';
 
 export interface DisplayOptions { font: 'mono' | 'sans' | 'serif'; weight: 'regular' | 'medium' | 'semibold' | 'bold'; textSize: number; cellSize: number; fit: 'screen' | 'preferred'; highlight: 'blue' | 'green' | 'purple'; motion: 'smooth' | 'none'; }
 // Canonical appearance contract; independent of Vue and browser APIs.

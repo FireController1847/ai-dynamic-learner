@@ -3,7 +3,7 @@ import { isRecord } from '../../../core/validation.ts';
 import { validateGenerationRules } from '../../../core/parameterized/template.ts';
 import { resolveAiParameters } from '../review/ai-parameterized-format.ts';
 import type { SolverPackage } from '../../../core/parameterized/solver-package.ts';
-import { resolveEmbed } from '../../tool-embeds/index.ts';
+import { resolveEmbed } from '../../tools/embeds/index.ts';
 import { validateTeachingLesson, type TeachingBlock, type TeachingLesson, type TeachingChoice } from './teaching-blocks.ts';
 
 /** AI interchange intentionally uses no persisted IDs; only local index references. */

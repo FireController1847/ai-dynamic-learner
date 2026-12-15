@@ -1,6 +1,6 @@
 import { defineComponent, h, ref, type PropType } from 'vue';
-import { useDialog } from '../../../components/use-dialog.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { DOCUMENT_TYPES, type DocumentTypeId } from './document-types.ts';
 import { GraphPaper } from './graph-paper.ts';
 import { defaultGraphView } from './graph-model.ts';

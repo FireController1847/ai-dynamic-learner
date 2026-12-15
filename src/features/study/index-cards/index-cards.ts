@@ -1,5 +1,5 @@
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
-import { useStatisticsVisits } from '../../../components/statistics-context.ts';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
+import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import type { DirectoryTreeHandle } from './directory-tree.ts';
 import type { LibraryItem, SetTarget } from './tree-model.ts';
 import type { SetModeId } from './set-modes.ts';
@@ -7,7 +7,7 @@ interface CreationTarget extends SetTarget { destination: string }
 interface CardSetHandle { focusCardListToggle(): void }
 import { addTutorialActionListener, type TutorialRequest } from '../../../../packages/tips/src/index.ts';
 import { resolvedIndexCardSettings, type IndexCards as FeatureModel } from './tree-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { DirectoryTree } from './directory-tree.ts';
 import { SetBuilder } from './set-builder.ts';
 import { type IndexCardsAiImportValue } from './ai-import.ts';
@@ -21,13 +21,13 @@ import { DisplaySettings } from './display-settings.ts';
 import { displayForMode, displayStyles, resolvedDisplayOptions } from './display-options.ts';
 import type { AnswerStrictness } from './fill-blank-model.ts';
 import { Icon } from '../../../components/icon.ts';
-import { LibraryEmptyState } from '../../../components/library-empty-state.ts';
-import { useLibrarySelection } from '../../../components/use-library-selection.ts';
-import { libraryHome, focusLibraryDetail } from '../../../components/library-home.ts';
-import { usePersistedPanelResize } from '../../../components/use-persisted-panel-resize.ts';
+import { LibraryEmptyState } from '../../../components/library/library-empty-state.ts';
+import { useLibrarySelection } from '../../../components/library/use-library-selection.ts';
+import { libraryHome, focusLibraryDetail } from '../../../components/library/library-home.ts';
+import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { canMove, countCards, createItem, deleteItem, findItem, groupOptions, insertSet, moveItem } from './tree-model.ts';
 import { createCard, MAX_CARDS } from './card-model.ts';
-import { clearPreference, readNumberPreference, writeNumberPreference } from '../../../core/ui-preferences.ts';
+import { clearPreference, readNumberPreference, writeNumberPreference } from '../../../core/browser/ui-preferences.ts';
 
 import { defineComponent, type PropType, computed, h, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref, Transition, watch } from 'vue';
 
@@ -52,7 +52,7 @@ export const IndexCards = defineComponent({
       initialRecent: () => props.model.lastSelectedSetId ?? null,
       onHome: () => { if (libraryOverlay.value) libraryCollapsed.value = true; },
     });
-    // Keep this breakpoint aligned with styles/mobile.css.
+    // Keep this breakpoint aligned with styles/foundation/mobile.css.
     const overlayQuery = window.matchMedia('(max-width: 700px), (max-width: 1100px) and (pointer: coarse)');
     const libraryOverlay = ref(overlayQuery.matches);
     const libraryCollapsed = ref(overlayQuery.matches);

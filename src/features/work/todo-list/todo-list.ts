@@ -1,12 +1,12 @@
-import { useStatisticsVisits } from '../../../components/statistics-context.ts';
+import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { computed, defineComponent, h, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch, type PropType } from 'vue';
 import { defaultTodoDisplay, type TodoDisplay } from './display-options.ts';
 import { TodoTaskEditor } from './task-editor.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import { Icon } from '../../../components/icon.ts';
-import { LibraryEmptyState } from '../../../components/library-empty-state.ts';
-import { useAutomaticLibrarySelection } from '../../../components/use-library-selection.ts';
-import { usePersistedPanelResize } from '../../../components/use-persisted-panel-resize.ts';
+import { LibraryEmptyState } from '../../../components/library/library-empty-state.ts';
+import { useAutomaticLibrarySelection } from '../../../components/library/use-library-selection.ts';
+import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { TodoLibrary, type TodoLibraryHandle } from './library.ts';
 import { TodoLibrarySettings } from './library-settings.ts';
 import { TodoCloneDialog } from './clone-dialog.ts';

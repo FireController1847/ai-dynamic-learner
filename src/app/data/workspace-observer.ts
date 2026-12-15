@@ -1,5 +1,5 @@
 import { nextTick, toRaw, watch, watchEffect, type Ref, type WatchStopHandle } from 'vue';
-import type { Workspace } from '../workspace-format.ts';
+import type { Workspace } from '../workspace/workspace-format.ts';
 import { workspaceRows } from './workspace-mapping.ts';
 import { cloudChangeEquals } from './cloud-preferences.ts';
 import { WorkspaceDataApi } from './data-api.ts';

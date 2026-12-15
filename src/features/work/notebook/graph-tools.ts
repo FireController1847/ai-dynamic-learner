@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, nextTick, ref, type PropType } from 'vue';
 import { createId } from '../../../core/ids.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
 import type { GraphTool } from './graph-interaction.ts';
 import { GRAPH_COLORS, GRAPH_DIVISIONS, MAX_GRAPH_CENTER,

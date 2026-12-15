@@ -8,10 +8,10 @@ export interface KnowledgeCheckLibraryHandle {
 }
 import type { VNode } from 'vue';
 import type { LibraryItem, MovePosition } from './library-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryDiscoveryButton, libraryHomeButton, libraryRootTarget } from '../../../components/library-home.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { libraryDiscoveryButton, libraryHomeButton, libraryRootTarget } from '../../../components/library/library-home.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import {
   canMove, countChecks, countItems, createGroup, deleteItem, findItem, firstEntry,
   MAX_DEPTH, MAX_ITEMS, MAX_NAME_LENGTH, moveItem,

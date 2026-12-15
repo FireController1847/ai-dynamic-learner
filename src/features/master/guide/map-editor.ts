@@ -1,6 +1,6 @@
 import { computed, defineComponent, h, onBeforeUnmount, ref, type PropType } from 'vue';
 import { createId } from '../../../core/ids.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import {
   connectedTopicIds, connectTopics, connectionWouldCreateCycle, mapStudyProblem, removeConnection,
   removeTopicGraphData, setStartTopic, topicById,

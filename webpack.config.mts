@@ -38,7 +38,7 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
     context: root,
     entry: {
       app: './src/app/app.ts',
-      landing: './src/app/landing-bootstrap.ts',
+      landing: './src/app/landing/landing-bootstrap.ts',
     },
     target: ['web', 'es2022'],
     output: {

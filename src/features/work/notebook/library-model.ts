@@ -1,5 +1,5 @@
 import { isRecord } from '../../../core/validation.ts';
-import { createTreeOperations, type TreeGroupOption, type TreeItemLocation, type TreeMovePosition } from '../../../core/tree.ts';
+import { createTreeOperations, type TreeGroupOption, type TreeItemLocation, type TreeMovePosition } from '../../../core/library/tree.ts';
 import type { NotebookDocument, DocumentTypeId } from './document-types.ts';
 import { validateNotebookDisplay, type NotebookDisplay } from './display-options.ts';
 export interface Group { id: string; kind: 'group'; name: string; children: LibraryItem[] }

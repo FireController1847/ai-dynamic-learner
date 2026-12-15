@@ -1,4 +1,4 @@
-export { AiRecoveryHelp as ReviewAiRecoveryHelp } from '../../../components/ai-recovery-help.ts';
+export { AiRecoveryHelp as ReviewAiRecoveryHelp } from '../../../components/ai/ai-recovery-help.ts';
 import { parseReviewAiImport, parseReviewQuestionsImport, type ReviewAiImport, type ReviewAiPreferences } from './ai-import-format.ts';
 import { recoverReviewResponse, repairReviewPrompt, type ReviewResponseRecovery } from './ai-response-recovery.ts';
 import { questionDisplayPrompt, validateQuestions, type Question } from './question-model.ts';

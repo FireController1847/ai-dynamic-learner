@@ -1,4 +1,4 @@
-import { useStatistics } from '../../../components/statistics-context.ts';
+import { useStatistics } from '../../../components/statistics/statistics-context.ts';
 import type { ConfiguredWordSearch, BoardRotation } from './library-model.ts';
 import type { DisplayOptions } from './display-options.ts';
 import type { PuzzleGridHandle, SelectionAttempt, WordCelebration } from './puzzle-grid.ts';
@@ -7,7 +7,7 @@ import { boardScore, hasCompletedBoard, isFinishedGame, lineCells, matchSelectio
 import { generatePuzzle } from './puzzle-generator.ts';
 import { PuzzleGrid } from './puzzle-grid.ts';
 import { Icon } from '../../../components/icon.ts';
-import { EntryStatistics } from '../../../components/entry-statistics.ts';
+import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { defaultDisplayOptions, displayStyles } from './display-options.ts';
 
 import { defineComponent, type PropType, computed, h, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';

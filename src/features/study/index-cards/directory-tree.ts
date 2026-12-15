@@ -1,11 +1,11 @@
 export interface DirectoryTreeHandle { createGroup(): void; reveal(id: string): void; focusToggle(): void; focusNewSet(): void; focusAiImport(): void; beginRename(id: string): void; }
 import type { VNode } from 'vue';
 import type { LibraryItem, MovePosition } from './tree-model.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryHomeButton, libraryRootTarget } from '../../../components/library-home.ts';
+import { libraryHomeButton, libraryRootTarget } from '../../../components/library/library-home.ts';
 import { SetModeIcon } from './set-mode-icon.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import { canMove, countItems, createItem, deleteItem, findItem, firstEntry, MAX_DEPTH, MAX_ITEMS, MAX_NAME_LENGTH, moveItem } from './tree-model.ts';
 
 import { defineComponent, type PropType, h, nextTick, onDeactivated, ref } from 'vue';

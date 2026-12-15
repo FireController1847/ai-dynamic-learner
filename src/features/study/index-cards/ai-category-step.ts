@@ -1,7 +1,7 @@
 import { defineComponent, h, ref, Transition, type PropType } from 'vue';
-import { AiCategoryPicker } from '../../../components/ai-category-picker.ts';
-import { AiCreationScope } from '../../../components/ai-creation-scope.ts';
-import type { AiCardCategories, AiCardScope } from '../../../core/ai-study-categories.ts';
+import { AiCategoryPicker } from '../../../components/ai/ai-category-picker.ts';
+import { AiCreationScope } from '../../../components/ai/ai-creation-scope.ts';
+import type { AiCardCategories, AiCardScope } from '../../../core/ai/ai-study-categories.ts';
 import { IndexCardsAiImport, type IndexCardsAiImportValue } from './ai-import.ts';
 import { getSetMode, type SetModeId } from './set-modes.ts';
 

@@ -1,5 +1,5 @@
 import { defineComponent, h, ref, type PropType } from 'vue';
-import { DatedLibrary, datedLibraryEmits, datedLibraryProps, type DatedLibraryHandle } from '../../../components/dated-library.ts';
+import { DatedLibrary, datedLibraryEmits, datedLibraryProps, type DatedLibraryHandle } from '../../../components/library/dated-library.ts';
 import { MAX_LISTS, MAX_NAME_LENGTH, type TodoListRecord } from './library-model.ts';
 import { isTodoListComplete } from './task-model.ts';
 

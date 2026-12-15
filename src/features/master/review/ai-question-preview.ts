@@ -1,6 +1,6 @@
 import { h } from 'vue';
-import { MarkdownContent } from '../../../components/markdown-content.ts';
-import { parseFillBlankTemplate } from '../../../core/fill-blank.ts';
+import { MarkdownContent } from '../../../components/markdown/markdown-content.ts';
+import { parseFillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import { questionTypeLabel } from './ai-question-mix.ts';
 import { questionDisplayPrompt, type Question } from './question-model.ts';
 

@@ -4,7 +4,7 @@ A tool provides a configurable view, optional authoring controls and optional an
 
 ## Host contract
 
-Import `embeddedTools` and `resolveEmbed` from `src/features/tool-embeds/index.ts` in the feature layer. Use the registry to list tools and call the chosen definition's `create()` to get a fresh document. Resolve a document from `unknown` before use. Unknown tools, unsupported versions and invalid configurations throw. Preserve unsupported content and report it to the author rather than replacing it with defaults.
+Import `embeddedTools` and `resolveEmbed` from `src/features/tools/embeds/index.ts` in the feature layer. Use the registry to list tools and call the chosen definition's `create()` to get a fresh document. Resolve a document from `unknown` before use. Unknown tools, unsupported versions and invalid configurations throw. Preserve unsupported content and report it to the author rather than replacing it with defaults.
 
 - Store only the resolved `document` with the host's block or question. It contains a tool ID, a version for that tool's configuration, and the validated configuration. Give each host item its own ID and Vue key.
 - Render `resolved.author?.(replaceDocument)` in an editor. Resolve the replacement after each edit. Discard responses for removed or changed slots before using the new configuration.
@@ -73,4 +73,4 @@ Ion slots have stable IDs such as `ion:SO₄²⁻:formula`, ordered by the ion c
 
 ## Adding another tool
 
-Implement `defineTool` in the owning feature and register it in `tool-embeds/index.ts`. Import shared types and helpers from `tool-embeds/api.ts` to avoid a circular registry import. Validate and copy configuration from unknown values, provide fresh defaults and render using Vue. Omit answer rules for illustration-only tools. Keep standalone navigation, storage and session code out of the embed.
+Implement `defineTool` in the owning feature and register it in `tools/embeds/index.ts`. Import shared types and helpers from `tools/embeds/api.ts` to avoid a circular registry import. Validate and copy configuration from unknown values, provide fresh defaults and render using Vue. Omit answer rules for illustration-only tools. Keep standalone navigation, storage and session code out of the embed.

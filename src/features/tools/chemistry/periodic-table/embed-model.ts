@@ -1,5 +1,5 @@
 import { isRecord } from '../../../../core/validation.ts';
-import { exactRecord, type AnswerRule } from '../../../tool-embeds/api.ts';
+import { exactRecord, type AnswerRule } from '../../embeds/api.ts';
 import { elements, type ElementSymbol } from './elements.ts';
 import { modes, positions, symbols, type Mode } from './properties.ts';
 import { ionAnswerRules, parseIonRows, type IonRows } from './ion-assessment.ts';

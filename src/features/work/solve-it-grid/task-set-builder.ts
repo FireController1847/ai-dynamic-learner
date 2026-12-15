@@ -1,9 +1,9 @@
 import { computed, defineComponent, h, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, Transition, TransitionGroup, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
-import { PopupDialog } from '../../../components/popup-dialog.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { PopupDialog } from '../../../components/dialogs/popup-dialog.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { createId } from '../../../core/ids.ts';
-import { registerLeaveGuard } from '../../../core/leave-guards.ts';
+import { registerLeaveGuard } from '../../../core/browser/leave-guards.ts';
 import { MAX_NAME_LENGTH, type TaskSet } from './library-model.ts';
 import { balanceScore, categoryValues, listCounts, MAX_TASK_TEXT_LENGTH, REPEAT_OPTIONS, TASK_CATEGORIES, type GridTask, type TaskCategory, type TaskLists } from './task-model.ts';
 

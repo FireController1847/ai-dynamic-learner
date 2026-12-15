@@ -1,5 +1,5 @@
 import type { ReviewOrder } from './review-setup.ts';
-import { useDialog } from '../../../components/use-dialog.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
 
 import { defineComponent, type PropType, h, ref } from 'vue';
 

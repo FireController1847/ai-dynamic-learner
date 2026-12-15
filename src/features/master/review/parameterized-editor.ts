@@ -1,9 +1,9 @@
 import { computed, defineComponent, h, ref, watch, onBeforeUnmount, type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { newVariantSeed } from '../../../core/parameterized/random.ts';
 import type { SolverPackage } from '../../../core/parameterized/solver-package.ts';
 import { SolverEditor } from './solver-editor.ts';
-import { MarkdownContent } from '../../../components/markdown-content.ts';
+import { MarkdownContent } from '../../../components/markdown/markdown-content.ts';
 import type { Question } from './question-model.ts';
 import { materializeQuestionAsync, parameterizedProblem, validateParameterization, type Parameterization } from './parameterized-model.ts';
 import { ParameterizedAnswers, ParameterizedVariables } from './parameterized-fields.ts';

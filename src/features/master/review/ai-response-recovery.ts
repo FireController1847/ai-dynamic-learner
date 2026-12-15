@@ -1,8 +1,8 @@
-import { MAX_AI_IMPORT_LENGTH, parseAiImportJson } from '../../../core/ai-json.ts';
-import { assertAiTarget } from '../../../core/ai-app-identity.ts';
-import { recoverAiSourceUnits } from '../../../core/ai-source-units.ts';
-import { recoverAiConfidenceValues } from '../../../core/ai-confidence-repair.ts';
-import { readAiResponse, type AiResponseIssue } from '../../../core/ai-response-recovery.ts';
+import { MAX_AI_IMPORT_LENGTH, parseAiImportJson } from '../../../core/ai/ai-json.ts';
+import { assertAiTarget } from '../../../core/ai/ai-app-identity.ts';
+import { recoverAiSourceUnits } from '../../../core/ai/ai-source-units.ts';
+import { recoverAiConfidenceValues } from '../../../core/ai/ai-confidence-repair.ts';
+import { readAiResponse, type AiResponseIssue } from '../../../core/ai/ai-response-recovery.ts';
 import { isRecord } from '../../../core/validation.ts';
 import { parseAiSolvers } from './ai-parameterized-format.ts';
 import { parseReviewAiImport, REVIEW_AI_FORMAT, type ReviewAiImport, type ReviewAiPreferences } from './ai-import-format.ts';

@@ -1,7 +1,7 @@
-import { aiCoverageInstructions } from '../../../core/ai-coverage.ts';
-import { AI_SOURCE_UNITS_PROMPT } from '../../../core/ai-source-units.ts';
-import { AI_BOUNDED_INFERENCE_PROMPT } from '../../../core/ai-source-inference.ts';
-import { AI_SOURCE_DIFFICULTY_PROMPT } from '../../../core/ai-source-difficulty.ts';
+import { aiCoverageInstructions } from '../../../core/ai/ai-coverage.ts';
+import { AI_SOURCE_UNITS_PROMPT } from '../../../core/ai/ai-source-units.ts';
+import { AI_BOUNDED_INFERENCE_PROMPT } from '../../../core/ai/ai-source-inference.ts';
+import { AI_SOURCE_DIFFICULTY_PROMPT } from '../../../core/ai/ai-source-difficulty.ts';
 import { DEFAULT_TEACHING_WEIGHTS, TEACHING_TYPES } from './ai-teaching-mix.ts';
 import { guideAiFileOutputInstructions } from './ai-file-output.ts';
 import { GUIDE_CONFIDENCE_PROMPT, GUIDE_CONFIDENCE_EXAMPLE } from './ai-confidence.ts';

@@ -1,6 +1,6 @@
 import { h, type VNode, type VNodeChild } from 'vue';
-import { renderMarkdown } from '../../../components/markdown-renderer.ts';
-import { renderLatexAttribute } from '../../../components/latex-module.ts';
+import { renderMarkdown } from '../../../components/markdown/markdown-renderer.ts';
+import { renderLatexAttribute } from '../../../components/markdown/latex-module.ts';
 
 /**
  * Short teaching labels keep their literal characters (including Markdown

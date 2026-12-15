@@ -1,4 +1,4 @@
-import { useDialog } from '../../../components/use-dialog.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
 import { computed, defineComponent, h, ref, type PropType } from 'vue';
 import type {
   BlanklessFillCard,

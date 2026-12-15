@@ -1,4 +1,4 @@
-import { useDialog } from '../../../components/use-dialog.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
 
 import { defineComponent, h } from 'vue';
 

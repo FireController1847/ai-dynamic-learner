@@ -4,9 +4,9 @@ import {
   type AnswerStrictness,
 } from './fill-blank-model.ts';
 import type { SetModeId } from './set-modes.ts';
-import { inputValue } from '../../../core/dom.ts';
-import { AnswerStrictnessField } from '../../../components/answer-strictness-field.ts';
-import { useDialog } from '../../../components/use-dialog.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { AnswerStrictnessField } from '../../../components/study/answer-strictness-field.ts';
+import { useDialog } from '../../../components/dialogs/use-dialog.ts';
 import {
   DISPLAY_FIELDS, defaultCardDisplayOptions, displayForMode, displayStyles, resolvedDisplayOptions,
   validateDisplayOptions,

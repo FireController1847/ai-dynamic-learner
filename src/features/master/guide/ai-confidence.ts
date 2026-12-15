@@ -1,4 +1,4 @@
-import { parseAiConfidenceValues, MAX_AI_CONFIDENCE_TOPIC_LENGTH, type AiConfidenceValues } from '../../../core/ai-confidence-repair.ts';
+import { parseAiConfidenceValues, MAX_AI_CONFIDENCE_TOPIC_LENGTH, type AiConfidenceValues } from '../../../core/ai/ai-confidence-repair.ts';
 export type GuideAiConfidence = AiConfidenceValues;
 /** Estimates are authored by the external AI, not calculated from the uploaded source. */
 export const GUIDE_CONFIDENCE_PROMPT = `COVERAGE AND CONFIDENCE (required in new Guide JSON, following Review's estimates):

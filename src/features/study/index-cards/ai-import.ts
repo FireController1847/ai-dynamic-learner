@@ -1,18 +1,18 @@
 import { computed, defineComponent, h, onMounted, ref, type PropType } from 'vue';
-import { useAiRecovery } from '../../../components/use-ai-recovery.ts';
+import { useAiRecovery } from '../../../components/ai/use-ai-recovery.ts';
 import { MAX_CARDS } from './card-model.ts';
-import { AiPromptExchange } from '../../../components/ai-prompt-exchange.ts';
-import { AiCoverageAcceptance } from '../../../components/ai-coverage-acceptance.ts';
-import { AiSourceUnitCoverage } from '../../../components/ai-source-unit-coverage.ts';
-import { AiCoverageSelect } from '../../../components/ai-coverage-select.ts';
-import { AiPromptStyleSelect } from '../../../components/ai-prompt-style-select.ts';
-import { AiOptionsHeader } from '../../../components/ai-options-header.ts';
-import { DEFAULT_AI_PROMPT_VARIANT, simpleAiPrompt, type AiPromptVariant } from '../../../core/ai-prompt-variants.ts';
-import { inputValue } from '../../../core/dom.ts';
-import { maskFillBlankAnswers, parseFillBlankTemplate } from '../../../core/fill-blank.ts';
+import { AiPromptExchange } from '../../../components/ai/ai-prompt-exchange.ts';
+import { AiCoverageAcceptance } from '../../../components/ai/ai-coverage-acceptance.ts';
+import { AiSourceUnitCoverage } from '../../../components/ai/ai-source-unit-coverage.ts';
+import { AiCoverageSelect } from '../../../components/ai/ai-coverage-select.ts';
+import { AiPromptStyleSelect } from '../../../components/ai/ai-prompt-style-select.ts';
+import { AiOptionsHeader } from '../../../components/ai/ai-options-header.ts';
+import { DEFAULT_AI_PROMPT_VARIANT, simpleAiPrompt, type AiPromptVariant } from '../../../core/ai/ai-prompt-variants.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
+import { maskFillBlankAnswers, parseFillBlankTemplate } from '../../../core/study/fill-blank.ts';
 import { fillBlankAiPrompt, parseFillBlankAiImport, FILL_BLANK_IMPORT_FORMAT, type AiBlankStyle, type FillBlankCardsImport } from './fill-blank-ai-format.ts';
 import { getSetMode, type SetModeId } from './set-modes.ts';
-import { categoryScopedPrompt, type AiCardScope } from '../../../core/ai-study-categories.ts';
+import { categoryScopedPrompt, type AiCardScope } from '../../../core/ai/ai-study-categories.ts';
 import {
   answerIsLong, flashCardsAiPrompt, FLASH_CARDS_IMPORT_FORMAT, MAX_AI_IMPORT_LENGTH, parseFlashCardsAiImport,
   type AiCardCoverage, type FlashCardsImport,

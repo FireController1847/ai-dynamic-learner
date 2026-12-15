@@ -2,10 +2,10 @@ export interface GuideLibraryHandle { createGroup(): void; reveal(id:string):voi
 import type { VNode } from 'vue';
 import type { MovePosition } from './library-model.ts';
 import { defineComponent,h,nextTick,onDeactivated,ref,type PropType } from 'vue';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryDiscoveryButton, libraryHomeButton, libraryRootTarget } from '../../../components/library-home.ts';
-import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
+import { libraryDiscoveryButton, libraryHomeButton, libraryRootTarget } from '../../../components/library/library-home.ts';
+import { DeleteConfirmation } from '../../../components/dialogs/delete-confirmation.ts';
 import { GuideTypeIcon } from './guide-type-icon.ts';
 import { canMove,countGuides,countItems,createGroup,deleteItem,findItem,firstEntry,guideIsEmpty,mapAdventureCompleted,MAX_DEPTH,MAX_ITEMS,MAX_NAME_LENGTH,moveItem,type LibraryItem } from './library-model.ts';
 export const GuideLibrary=defineComponent({

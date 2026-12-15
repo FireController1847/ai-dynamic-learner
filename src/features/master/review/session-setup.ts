@@ -1,11 +1,11 @@
 import type { AnswerStrictness } from '../../../../packages/@dynamic-learner/answer-matching/src/index.ts';
 import { defineComponent, h, ref, type PropType } from 'vue';
-import { AnswerStrictnessField } from '../../../components/answer-strictness-field.ts';
+import { AnswerStrictnessField } from '../../../components/study/answer-strictness-field.ts';
 import type { CheckItem } from './library-model.ts';
 import type { CheckModeId } from './check-types.ts';
 import { QUESTION_ORDER_LABELS, settingsForMode, type SessionSettings } from './session-settings.ts';
 import type { QuestionOrder, QuestionPresentation } from './set-options.ts';
-import { inputValue } from '../../../core/dom.ts';
+import { inputValue } from '../../../core/browser/dom.ts';
 
 type QuizSetupChoice = 'default' | 'customize';
 

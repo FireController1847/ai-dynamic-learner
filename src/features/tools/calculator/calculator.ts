@@ -1,6 +1,6 @@
-import { useStatistics, useStatisticsVisits } from '../../../components/statistics-context.ts';
+import { useStatistics, useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { Icon } from '../../../components/icon.ts';
-import { clearPreference, readNumberPreference, writeNumberPreference } from '../../../core/ui-preferences.ts';
+import { clearPreference, readNumberPreference, writeNumberPreference } from '../../../core/browser/ui-preferences.ts';
 import {
   parseMathPrint, tokenizeMathPrintText, type MathPrintNode,
 } from './calculator-entry.ts';

@@ -1,5 +1,5 @@
-import { useStudySession } from '../../../components/use-study-session.ts';
-import { useStatistics } from '../../../components/statistics-context.ts';
+import { useStudySession } from '../../../components/study/use-study-session.ts';
+import { useStatistics } from '../../../components/statistics/statistics-context.ts';
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, Teleport, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
 import { GuideTypeIcon } from './guide-type-icon.ts';
