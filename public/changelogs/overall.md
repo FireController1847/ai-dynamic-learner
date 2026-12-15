@@ -1,3 +1,14 @@
+## v1.5.2
+
+<small data-utc="2026-12-15T23:00:38Z">2026-12-15 at 23:00 UTC</small>
+
+- **Mobile:** The Home and app folder lists have a compact footer that scrolls with the app cards instead of taking up permanent screen space.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b73fd1ef4d6cc952a4b8e4719ce4949274394b5a">b73fd1e</a> — Compact the mobile home footer in Dynamic Learner v1.5.2</li></ol>
+</details>
+
 ## v1.5.1
 
 <small data-utc="2026-12-15T22:35:11Z">2026-12-15 at 22:35 UTC</small>
