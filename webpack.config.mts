@@ -44,6 +44,7 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
     output: {
       path: fileURLToPath(new URL('dist/', import.meta.url)),
       filename: 'assets/[name].[contenthash:8].js',
+      chunkFilename: 'assets/[name].[contenthash:8].js',
       assetModuleFilename: 'assets/[name].[contenthash:8][ext]',
       publicPath: site.basePath,
       clean: true,
@@ -81,7 +82,7 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         // production only displays providers configured on the Worker.
         __DYNLEARN_AUTH_DEV_PREVIEW__: !production,
       }),
-      new MiniCssExtractPlugin({ filename: 'assets/[name].[contenthash:8].css' }),
+      new MiniCssExtractPlugin({ filename: 'assets/[name].[contenthash:8].css', chunkFilename: 'assets/[name].[contenthash:8].css' }),
       ...site.routes.map((route) => {
         const canonical = canonicalFeatureRoute(route);
         const filename = `${route.slice(1)}index.html`;
@@ -137,7 +138,30 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
     ],
     optimization: {
       minimizer: ['...', new CssMinimizerPlugin()],
-      splitChunks: { chunks: 'all' },
+      // Keep stable vendor code separate without forcing asynchronous libraries
+      // into entrypoints that do not use them. Separate runtimes isolate landing.
+      moduleIds: production ? 'deterministic' : 'named',
+      chunkIds: production ? 'deterministic' : 'named',
+      realContentHash: production,
+      runtimeChunk: { name: entry => 'runtime-' + entry.name },
+      splitChunks: {
+        chunks: 'all',
+        cacheGroups: {
+          defaultVendors: false,
+          vue: {
+            test: /[\\/]node_modules[\\/](vue|@vue)[\\/]/,
+            name: 'vendor-vue', priority: 40, enforce: true, reuseExistingChunk: true,
+          },
+          katex: {
+            test: /[\\/]node_modules[\\/]katex[\\/]/,
+            name: 'vendor-katex', priority: 30, enforce: true, reuseExistingChunk: true,
+          },
+          markdown: {
+            test: /[\\/]node_modules[\\/](marked|dompurify)[\\/]/,
+            name: 'vendor-markdown', priority: 30, enforce: true, reuseExistingChunk: true,
+          },
+        },
+      },
     },
     devServer: {
       host: process.env.HOST ?? '127.0.0.1',
