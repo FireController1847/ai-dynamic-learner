@@ -1,3 +1,15 @@
+## v1.4.6
+
+<small data-utc="2026-12-15T21:37:19Z">2026-12-15 at 21:37 UTC</small>
+
+- **Welcome:** Render the complete landing page as native HTML with inline styles, without waiting for Vue or JavaScript to mount the page. Preserve the interactive background, theme, and responsive layout.
+- **Performance:** Reduce the landing page's JavaScript to optional enhancements and redirect unambiguous first visits before initializing the workspace.
+
+<details>
+<summary>View 3 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/4d2ae142c3e4706df5dfda8ed2dbf51582ea7941">4d2ae14</a> — Render the landing page as native HTML with progressive enhancement in v1.4.6</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c9b949cb668a7d896a023e5f4e66fe20df826d88">c9b949c</a> — Inline landing styles and enforce the native document boundary in build diagnostics</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2a19defdf2a9db316c5b5e644ce372d52acd32c3">2a19def</a> — Redirect unambiguous first visits before the workspace initializes</li></ol>
+</details>
+
 ## v1.4.5
 
 <small data-utc="2026-12-15T21:26:17Z">2026-12-15 at 21:26 UTC</small>
