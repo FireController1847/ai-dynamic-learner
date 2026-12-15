@@ -1,3 +1,14 @@
+## v1.4.9
+
+<small data-utc="2026-12-15T22:19:11Z">2026-12-15 at 22:19 UTC</small>
+
+- **Cloud sync:** Display a compact notice about synchronization limits and local backups. The notice changes into the existing red safety alert during synchronization, then returns to its normal warning state.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/5ff5e1878aeccc78d34410bb154c167768b54c8b">5ff5e18</a> — Show cloud sync limits and transition to the active sync warning in v1.4.9</li></ol>
+</details>
+
 ## v1.4.8
 
 <small data-utc="2026-12-15T21:52:23Z">2026-12-15 at 21:52 UTC</small>
