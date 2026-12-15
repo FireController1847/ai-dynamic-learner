@@ -207,7 +207,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'knowledge-check', label: 'Review', icon: 'checklist',
     group: 'master',
-    version: '1.56.1',
+    version: '1.56.2',
     image: 'assets/app-icons/webp/knowledge-check.webp',
     description: 'Make knowledge sets to study, quiz yourself, or take a test.',
     metadata: {
