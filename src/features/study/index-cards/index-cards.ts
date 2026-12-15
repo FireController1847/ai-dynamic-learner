@@ -1,3 +1,5 @@
+import '../../../styles/library/index.css';
+import '../../../styles/ai/prompt-exchange.css';
 import './index-cards.css';
 import './ai/import.css';
 import './card-set.css';
@@ -5,6 +7,7 @@ import './fill-blank.css';
 import './card-list.css';
 import './review-setup.css';
 import './display-settings.css';
+import './mobile.css';
 import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import type { DirectoryTreeHandle } from './directory-tree.ts';

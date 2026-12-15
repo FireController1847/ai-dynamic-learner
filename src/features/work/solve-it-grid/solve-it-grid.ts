@@ -1,3 +1,4 @@
+import '../../../styles/library/index.css';
 import './solve-it-grid.css';
 import './task-set-builder.css';
 import './task-grid.css';

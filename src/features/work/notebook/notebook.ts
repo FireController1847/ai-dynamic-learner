@@ -1,3 +1,4 @@
+import '../../../styles/library/index.css';
 import './notebook.css';
 import './markdown-editor.css';
 import './lined-editor.css';

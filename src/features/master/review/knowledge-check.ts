@@ -1,3 +1,5 @@
+import '../../../styles/library/index.css';
+import '../../../styles/ai/prompt-exchange.css';
 import './knowledge-check.css';
 import './ai/creation.css';
 import './knowledge-set.css';

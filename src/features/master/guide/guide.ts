@@ -1,3 +1,5 @@
+import '../../../styles/library/index.css';
+import '../../../styles/ai/prompt-exchange.css';
 import './guide.css';
 import './teaching-lesson.css';
 import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';

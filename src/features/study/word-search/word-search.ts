@@ -1,3 +1,5 @@
+import '../../../styles/library/index.css';
+import '../../../styles/ai/prompt-exchange.css';
 import './word-search.css';
 import './puzzle-form.css';
 import './puzzle-game.css';

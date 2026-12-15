@@ -3,11 +3,6 @@
 @import './foundation/base.css';
 @import './dialogs/delete-confirmation.css';
 @import './dialogs/popup-dialog.css';
-@import './library/library-empty-state.css';
-@import './library/library.css';
-@import './library/library-home.css';
-@import './library/dated-library.css';
-@import './ai/prompt-exchange.css';
 @import './library/statistics.css';
 @import './shell/shell.css';
 @import './workspace/backup-reminders.css';
