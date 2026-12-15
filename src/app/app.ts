@@ -465,7 +465,7 @@ const App = defineComponent({
         onClosed: restoreFocus,
       }, {
         status: () => compactHeader.value ? renderSyncStatus(true) : null,
-        footer: () => h(WorkspaceTools, { workspace }),
+        footer: () => h(WorkspaceTools, { workspace, canReset: cloudSync.canReload }),
       }),
       overflowOpen.value && compactHeader.value ? h(HeaderOverflow, { onClose: () => { void closeOverflow(); } }, {
         default: renderHeaderActions,
@@ -486,8 +486,8 @@ const App = defineComponent({
               ? 'Workspace recovery — read-only' : 'Compatibility mode — newer data preserved'),
             ...workspace.compatibility.value.issues.map(issue => h('p', issue)),
             h('p', workspace.compatibility.value.readOnly
-              ? 'Use a compatible build to edit this workspace. You can download a full raw rescue from Workspace.'
-              : 'Supported apps remain editable. Unsupported records are protected. Download a raw rescue before restoring or clearing data.'),
+              ? 'Use a compatible build to edit this workspace, or download a raw rescue and reset local workspace data from the navigation drawer.'
+              : 'Supported apps remain editable. Unsupported records are protected. Download a raw rescue before resetting local workspace data.'),
             h('p', { class: 'workspace-compatibility-clarification' },
               'Hiding this notice never bypasses workspace validation, read-only recovery, or backup restrictions.'),
           ]),

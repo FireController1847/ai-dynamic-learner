@@ -305,7 +305,7 @@ export const ProfilePage = defineComponent({
               h('strong', synchronizing ? 'Synchronization in progress' : 'Cloud synchronization limits'),
               h('span', synchronizing
                 ? 'Do not navigate away, refresh this page, or close your browser until synchronization finishes.'
-                : 'Cloud sync has limits on workspace size and how often you can synchronize. Keep regular local backups of your work.'),
+                : 'Cloud sync has size and frequency limits. Keep local backups.'),
             ]),
           ]),
           h('section', { class: 'profile-identities profile-cloud-sync', 'aria-label': 'Cloud synchronization' }, [

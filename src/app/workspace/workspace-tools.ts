@@ -15,11 +15,14 @@ import {
   countItems as countCrosswordItems,
 } from '../../features/study/crossword/library-model.ts';
 
-import { defineComponent, type PropType, h, nextTick, ref, shallowRef } from 'vue';
+import { defineComponent, type PropType, h, nextTick, ref, shallowRef, computed } from 'vue';
 
 export const WorkspaceTools = defineComponent({
   name: 'WorkspaceTools',
-  props: { workspace: { type: Object as PropType<WorkspaceController>, required: true } },
+  props: {
+    workspace: { type: Object as PropType<WorkspaceController>, required: true },
+    canReset: { type: Function as PropType<() => boolean>, required: true },
+  },
   setup(props) {
     const fileInput = ref<HTMLInputElement | null>(null);
     const backupReview = ref<HTMLElement | null>(null);
@@ -29,6 +32,8 @@ export const WorkspaceTools = defineComponent({
     const message = ref('');
     const error = ref('');
     const clearStep = ref<0 | 1 | 2>(0);
+    const resetMode = ref(false);
+    const incompatible = computed(() => props.workspace.compatibility.value !== null && props.workspace.compatibility.value.mode !== 'normal');
 
     async function upload(event: Event) {
       if (!(event.target instanceof HTMLInputElement)) return;
@@ -96,13 +101,23 @@ export const WorkspaceTools = defineComponent({
     }
 
     async function clearWorkspace() {
-      if (busy.value) return;
+      if (busy.value || props.workspace.resetting.value) return;
+      const reset = resetMode.value;
       clearStep.value = 0;
+      if (reset && (!incompatible.value || !props.canReset())) {
+        error.value = 'Wait for account or synchronization activity to finish, then reopen the reset confirmation.';
+        return;
+      }
+      if (reset && !requestLeave()) {
+        error.value = 'The current activity prevented resetting the workspace.';
+        return;
+      }
       busy.value = true;
       pending.value = null;
       error.value = '';
       message.value = '';
       try {
+        if (reset) { await props.workspace.resetCompatibilityWorkspace(); return; }
         await props.workspace.clearWorkspace();
         message.value = 'Workspace data cleared. You can start fresh or upload a previously downloaded backup.';
       } catch (problem) {
@@ -115,18 +130,18 @@ export const WorkspaceTools = defineComponent({
     return () => h('section', { class: 'workspace-tools', 'aria-label': 'Workspace data and backups' }, [
       h('h2', { class: 'workspace-tools-heading' }, 'Workspace'),
       h('div', { class: 'workspace-actions' }, [
-        h('button', { type: 'button', class: 'quiet-button', disabled: downloading.value, onClick: () => { void download(); } }, [
+        h('button', { type: 'button', class: 'quiet-button', disabled: downloading.value || props.workspace.resetting.value, onClick: () => { void download(); } }, [
           h(Icon, { name: 'download' }), downloading.value ? 'Preparing backup…'
             : props.workspace.compatibility.value && props.workspace.compatibility.value.mode !== 'normal'
               ? 'Download raw rescue' : 'Download backup',
         ]),
         h('button', {
-          type: 'button', class: 'quiet-button', disabled: downloading.value,
+          type: 'button', class: 'quiet-button', disabled: downloading.value || props.workspace.resetting.value,
           onClick: () => { void downloadRaw(); },
         }, [h(Icon, { name: 'archive' }), 'Raw IndexedDB rescue']),
         h('button', {
           type: 'button', class: 'quiet-button',
-          disabled: busy.value || (props.workspace.compatibility.value !== null &&
+          disabled: busy.value || props.workspace.resetting.value || (props.workspace.compatibility.value !== null &&
             props.workspace.compatibility.value.mode !== 'normal'),
           onClick: () => fileInput.value?.click(),
         }, [h(Icon, { name: 'upload' }), busy.value ? 'Reading backup…'
@@ -151,16 +166,15 @@ export const WorkspaceTools = defineComponent({
       ]) : null,
       props.workspace.compatibility.value && props.workspace.compatibility.value.mode !== 'normal'
         ? h('p', { class: 'backup-preferences-help' },
-          'Compatibility mode: regular backup restore and workspace clearing are disabled. Raw rescue includes unsupported saved data and is not importable with Upload backup.') : null,
+          'Compatibility mode: normal backup restore is unavailable. Download a raw rescue to preserve unsupported data, or reset all local workspace storage to start fresh.') : null,
       h('div', { class: 'workspace-danger-actions' }, [
         h('button', {
           type: 'button', class: 'quiet-button delete-button',
-          disabled: busy.value || downloading.value ||
-            (props.workspace.compatibility.value !== null &&
-              props.workspace.compatibility.value.mode !== 'normal') ||
-            (!props.workspace.ready.value && !props.workspace.storageProblem.value),
-          onClick: () => { error.value = ''; message.value = ''; clearStep.value = 1; },
-        }, [h(Icon, { name: 'trash' }), busy.value ? 'Clearing workspace…' : 'Clear workspace data']),
+          disabled: busy.value || downloading.value || props.workspace.resetting.value ||
+            (incompatible.value ? !props.workspace.ready.value : (!props.workspace.ready.value && !props.workspace.storageProblem.value)),
+          onClick: () => { error.value = ''; message.value = ''; resetMode.value = incompatible.value; clearStep.value = 1; },
+        }, [h(Icon, { name: 'trash' }), props.workspace.resetting.value ? 'Resetting workspace…'
+          : incompatible.value ? 'Reset workspace data' : busy.value ? 'Clearing workspace…' : 'Clear workspace data']),
       ]),
       h('details', { class: 'backup-preferences' }, [
         h('summary', 'Backup status and reminders'),
@@ -195,11 +209,15 @@ export const WorkspaceTools = defineComponent({
       clearStep.value ? h(DeleteConfirmation, {
         key: clearStep.value,
         itemName: 'Dynamic Learner workspace',
-        title: clearStep.value === 1 ? 'Clear workspace data?' : 'Are you sure?',
-        detail: clearStep.value === 1
+        title: clearStep.value === 1 ? (resetMode.value ? 'Reset workspace data?' : 'Clear workspace data?') : 'Are you sure?',
+        detail: resetMode.value
+          ? (clearStep.value === 1
+            ? 'This deletes all local workspace data in this browser, including every local identity, recovery generation and unsupported record, then reloads with a fresh database. Cloud data and downloaded backups are not deleted. Download a raw rescue first if you need to preserve your work.'
+            : 'All local workspaces and identities in this browser will be permanently erased. This cannot be undone. Close other Dynamic Learner tabs before continuing.')
+          : clearStep.value === 1
           ? 'This removes the selected identity’s notebooks, tasks, cards, puzzles, guides, Review questions, and statistics from this browser. Other local identities are not affected.'
           : 'This deletes the selected identity’s workspace and its recovery generations. Other identities and their work remain intact. Only a previously downloaded backup can restore the deleted data.',
-        confirmLabel: clearStep.value === 1 ? 'Continue' : 'Yes, clear everything',
+        confirmLabel: clearStep.value === 1 ? 'Continue' : resetMode.value ? 'Yes, reset all local workspace data' : 'Yes, clear everything',
         onCancel: () => { clearStep.value = 0; },
         onConfirm: () => {
           if (clearStep.value === 1) clearStep.value = 2;

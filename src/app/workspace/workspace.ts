@@ -28,6 +28,7 @@ function errorMessage(error: unknown): string {
 export function useWorkspace() {
   const state = ref<Workspace>(emptyWorkspace());
   const ready = ref(false);
+  const resetting = ref(false);
   const compatibility = ref<WorkspaceCompatibility | null>(null);
   const storageProblem = ref('');
   const needsReconcile = ref(false);
@@ -289,6 +290,36 @@ export function useWorkspace() {
    * Stop editors before the guarded transaction so delayed saves cannot
    * repopulate the new workspace. UI preferences are left alone.
    */
+  async function resetCompatibilityWorkspace(): Promise<void> {
+    if (disposed || refreshing || resetting.value || !ready.value ||
+        !compatibility.value || compatibility.value.mode === 'normal') {
+      throw new Error('The incompatible workspace is not available to reset. Reload and try again.');
+    }
+    resetting.value = true;
+    ready.value = false;
+    const previousObserver = observer;
+    observer = null;
+    previousObserver?.stop();
+    unsubscribeRemote?.();
+    unsubscribeRemote = null;
+    if (remoteRefreshTimer !== undefined) clearTimeout(remoteRefreshTimer);
+    try {
+      await nextTick();
+      await previousObserver?.settle();
+      storageProblem.value = 'Resetting local workspace storage…';
+      await api.resetCompatibilityDatabase(() => {
+        storageProblem.value = 'Reset is waiting for other Dynamic Learner tabs to close. Close them and keep this tab open.';
+      });
+      // Reopen a newly created database using this build's supported schema.
+      // A new workspace ID also prevents reuse of an old cloud sync link.
+      window.location.reload();
+    } catch (error) {
+      storageProblem.value = 'The workspace reset could not finish: ' + errorMessage(error) + ' Reload before retrying.';
+      resetting.value = false;
+      throw error;
+    }
+  }
+
   async function clearWorkspace(): Promise<void> {
     if (compatibility.value?.mode !== 'normal' && compatibility.value !== null) {
       throw new Error('Clearing data is disabled while this build cannot interpret the complete workspace.');
@@ -668,7 +699,7 @@ export function useWorkspace() {
     window.removeEventListener('pagehide', flushOnHide);
   });
 
-  return { state, ready, revision, committedRevision, cloudContentSequence, cloudSnapshot, flushForReload, useCloudWorkspace, compatibility, storageProblem, needsReconcile,
-    readBackup, replaceWorkspace, clearWorkspace, downloadBackup, downloadRawRescue,
+  return { state, ready, resetting, revision, committedRevision, cloudContentSequence, cloudSnapshot, flushForReload, useCloudWorkspace, compatibility, storageProblem, needsReconcile,
+    readBackup, replaceWorkspace, clearWorkspace, resetCompatibilityWorkspace, downloadBackup, downloadRawRescue,
     downloadLocalDraft, reloadSavedWorkspace, overwriteSavedWorkspace, backup };
 }

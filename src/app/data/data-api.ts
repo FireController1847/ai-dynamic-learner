@@ -3,7 +3,7 @@ import { emptyWorkspace, parseWorkspace, validateWorkspaceValue } from '../works
 import { createId, isValidId } from '../../core/ids.ts';
 import { selectedIdentity, type IdentityDirectory } from '../../core/data/local-identities.ts';
 import {
-  IndexedDataStore, DataApiError, dataPrimaryKey, DATABASE_VERSION, exportRawIndexedDb, type DataChange, type DataCommit,
+  IndexedDataStore, DataApiError, dataPrimaryKey, DATABASE_VERSION, exportRawIndexedDb, deleteWorkspaceDatabase, type DataChange, type DataCommit,
   type DataOperation, type DataStoreName, type IndexedRow,
 } from '../../core/data/indexeddb.ts';
 import { hydrateWorkspace, workspaceRows, WORKSPACE_RECORD_STORES } from './workspace-mapping.ts';
@@ -605,6 +605,31 @@ export class WorkspaceDataApi {
     const next = createId();
     await this.store.clearAndActivate(next, previous, workspaceRows(next, parsed), expectedCommitSequence);
     this.workspaceId = next;
+  }
+
+  /** A separate, explicitly confirmed recovery action. The physical schema
+   * can be newer than this build, so do not attempt to rewrite unknown stores. */
+  async resetCompatibilityDatabase(onBlocked: () => void): Promise<void> {
+    if (!this.compatibility || this.compatibility.mode === 'normal') {
+      throw new DataApiError('validation', 'A database reset is only available in compatibility or recovery mode.');
+    }
+    const expectedWorkspaceId = this.active();
+    if (await this.store.activeWorkspaceId() !== expectedWorkspaceId) {
+      throw new DataApiError('conflict', 'Another tab changed the active workspace. Reload before resetting.');
+    }
+    // The legacy import must not repopulate the fresh database.
+    // Fail before deleting IndexedDB if access to the migration key is denied.
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    this.close();
+    try {
+      await deleteWorkspaceDatabase(onBlocked);
+    } catch (error) {
+      try {
+        if (legacy !== null && localStorage.getItem(LEGACY_KEY) === null) localStorage.setItem(LEGACY_KEY, legacy);
+      } catch { /* Preserve the original database deletion error. */ }
+      throw error;
+    }
   }
 
   async clearWorkspace(): Promise<void> {

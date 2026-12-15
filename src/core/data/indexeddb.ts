@@ -239,6 +239,17 @@ export async function exportRawIndexedDb(): Promise<Awaited<ReturnType<typeof ca
   finally { database.close(); }
 }
 
+/** Explicit destructive recovery only. Deletion cannot be cancelled once
+ * requested, so a blocked request stays pending until other tabs close. */
+export function deleteWorkspaceDatabase(onBlocked: () => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(DATABASE_NAME);
+    request.onblocked = onBlocked;
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error ?? new Error('The local workspace database could not be reset.'));
+  });
+}
+
 /** A low-level provider; no app feature may access an IDBTransaction directly. */
 export class IndexedDataStore {
   private database: IDBDatabase | null = null;
