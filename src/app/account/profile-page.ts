@@ -201,14 +201,14 @@ export const ProfilePage = defineComponent({
       }
       const values = editing.value && draft.value ? draft.value : profile;
       const avatar = values.avatarDataUrl;
-      return h('section', { class: 'profile-card', 'aria-label': 'Account profile' }, [
+      return h('section', { class: 'profile-card', 'aria-label': 'Profile' }, [
         h('div', { class: 'profile-card-heading' }, [
           h('div', { class: 'profile-avatar', 'aria-hidden': 'true' },
             avatar ? h('img', { class: 'profile-avatar-image', src: avatar, alt: '' }) : initials(values.displayName)),
           h('div', { class: 'profile-identity' }, [
             h('h3', profile.displayName),
             h('div', { class: 'profile-identity-caption' }, [
-              h('p', 'Account profile'),
+              h('p', 'Profile'),
               editing.value ? h('button', {
                 type: 'button', class: 'profile-privacy-info',
                 title: 'Profile visibility', 'aria-label': 'Profile visibility',
@@ -274,13 +274,26 @@ export const ProfilePage = defineComponent({
               }, accountProfile.state.value === 'saving' ? 'Saving…' : 'Save profile'),
               h('button', { type: 'button', class: 'quiet-button', onClick: cancelEdit }, 'Cancel'),
             ]),
-          ]) : h('div', { class: 'profile-details' }, [
-            profileField('Account email', props.session.state.value.status === 'authenticated'
-              ? props.session.state.value.account.email ?? '' : ''),
-            profileField('About', profile.about),
-          ]),
+          ]) : h('p', { class: ['profile-about', { 'is-empty': !profile.about.trim() }] },
+            profile.about.trim() ? profile.about : 'No bio yet.'),
         accountProfile.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
           accountProfile.notice.value) : null,
+      ]);
+    }
+
+    function accountCard() {
+      const current = props.session.state.value;
+      if (current.status !== 'authenticated') return null;
+      const { email, providerId } = current.account;
+      const method = providerId === 'email' ? 'Email and password'
+        : providerId === 'google' ? 'Google'
+        : providerId === 'microsoft' ? 'Microsoft' : 'Unknown';
+      return h('section', { class: 'profile-identities profile-account-details', 'aria-label': 'Account' }, [
+        h('h3', 'Account'),
+        h('div', { class: 'profile-account-fields' }, [
+          profileField('Account email', email ?? ''),
+          profileField('Sign-in method', method),
+        ]),
       ]);
     }
 
@@ -303,6 +316,7 @@ export const ProfilePage = defineComponent({
             }, 'Sign out'),
           ]),
           profileCard(),
+          accountCard(),
           h('div', {
             class: ['profile-sync-warning', { 'is-syncing': synchronizing, 'needs-attention': needsAttention }],
             role: synchronizing || needsAttention ? 'alert' : 'status', 'aria-atomic': 'true',

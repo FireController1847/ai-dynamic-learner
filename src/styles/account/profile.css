@@ -40,7 +40,11 @@
 .profile-privacy-info:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
 .profile-privacy-details { margin: 12px 0 0; line-height: 1.5; }
 .profile-edit-button { flex-shrink: 0; }
-.profile-details { display: grid; gap: 18px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color); }
+.profile-about { margin: 16px 0 0; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-about.is-empty { color: var(--text-secondary); font-size: 13px; }
+.profile-account-details > h3 { margin: 0; font-size: 16px; }
+.profile-account-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }
+.profile-account-fields .profile-detail-label { font-size: 13px; color: var(--text-secondary); }
 .profile-detail { display: grid; gap: 6px; min-width: 0; }
 .profile-detail-label, .profile-field label { font-weight: 600; }
 .profile-detail p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
