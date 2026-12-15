@@ -20,7 +20,7 @@ function localPath() {
   return canonical;
 }
 
-export function useNavigation(onNavigate: () => void) {
+export function useNavigation(onNavigate: () => void, openLandingDocument: (href: string) => Promise<void>) {
   const currentPath = ref(localPath());
   let position = 0;
   let currentHref = window.location.href;
@@ -65,6 +65,10 @@ export function useNavigation(onNavigate: () => void) {
     const canonical = canonicalFeatureRoute(path);
     const href = pageHref(canonical);
     if (currentPath.value !== canonical && !requestLeave()) return;
+    if (canonical === '/landing/') {
+      void openLandingDocument(href);
+      return;
+    }
     if (window.location.pathname !== href || window.location.search || window.location.hash) {
       position += 1;
       writePosition(false, href);
@@ -80,6 +84,12 @@ export function useNavigation(onNavigate: () => void) {
   function replaceRoute(path: string) {
     const canonical = canonicalFeatureRoute(path);
     if (currentPath.value !== canonical && !requestLeave()) return;
+    // The initial welcome redirect has no editor to preserve. Replace the
+    // hub document rather than mounting the public page in the workspace.
+    if (canonical === '/landing/') {
+      window.location.replace(pageHref(canonical));
+      return;
+    }
     writePosition(true, pageHref(canonical));
     syncLocation();
   }

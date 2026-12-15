@@ -150,3 +150,5 @@
   .landing-motif { cursor: default; }
   .landing-motif-artwork.is-reacting { animation: none; }
 }
+
+.landing-motion-toggle[hidden] { display: none; }

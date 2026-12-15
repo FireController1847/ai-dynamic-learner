@@ -62,8 +62,8 @@ export function useLandingEntry(
       return;
     }
     if (state.status === 'checking') return;
-    pending.value = false;
     if (!hasExplored(state)) replaceRoute('/landing/');
+    else pending.value = false;
   }, { immediate: true });
 
   return { pending, recordExploration };

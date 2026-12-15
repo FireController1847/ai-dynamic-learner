@@ -37,7 +37,6 @@ const HomePage = lazyComponent(() => import(/* webpackChunkName: "page-home" */ 
 const TipsExperience = lazyComponent(() => import(/* webpackChunkName: "page-tips" */ './tips/tips-experience.ts').then(module => module.TipsExperience));
 const GlobalStatistics = lazyComponent(() => import(/* webpackChunkName: "page-global-statistics" */ '../components/statistics/global-statistics.ts').then(module => module.GlobalStatistics));
 const WorkspaceTools = lazyComponent(() => import(/* webpackChunkName: "page-workspace-tools" */ './workspace/workspace-tools.ts').then(module => module.WorkspaceTools));
-const LandingPage = lazyComponent(() => import(/* webpackChunkName: "page-landing-page" */ './landing/landing-page.ts').then(module => module.LandingPage));
 const ChangelogPage = lazyComponent(() => import(/* webpackChunkName: "page-changelog-page" */ './shell/changelog-page.ts').then(module => module.ChangelogPage));
 const ProfilePage = lazyComponent(() => import(/* webpackChunkName: "page-profile-page" */ './account/profile-page.ts').then(module => module.ProfilePage));
 
@@ -213,15 +212,22 @@ const App = defineComponent({
     const themeMenu = ref<ThemeMenuHandle | null>(null);
     const main = ref<HTMLElement | null>(null);
     let focusContentOnClose = false;
-    const { currentPath, navigate, replaceRoute } = useNavigation(onNavigate);
+    async function openLandingDocument(href: string) {
+      if (!cloudSync.canReload()) {
+        window.alert('Wait for the current account or synchronization operation to finish.');
+        return;
+      }
+      try {
+        await workspace.flushForReload();
+        if (!cloudSync.canReload()) throw new Error('Synchronization started. Open the landing page after it finishes.');
+        window.location.assign(href);
+      } catch (error) {
+        window.alert(error instanceof Error ? error.message : 'The workspace could not be saved safely.');
+      }
+    }
+    const { currentPath, navigate, replaceRoute } = useNavigation(onNavigate, openLandingDocument);
     const landing = useLandingEntry(currentPath, accountSession.state, replaceRoute);
     watch(currentPath, applyRouteMetadata, { immediate: true });
-    function explore(event: MouseEvent) {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
-          event.ctrlKey || event.shiftKey || event.altKey) return;
-      navigate(event, '/');
-      if (currentPath.value === '/') landing.recordExploration();
-    }
     const activeFolder = computed(() => homeFolderDefinitions.find(folder => homeFolderPath(folder.id) === currentPath.value));
     const isHome = computed(() => currentPath.value === '/' || activeFolder.value !== undefined);
     watch(currentPath, path => {
@@ -269,9 +275,7 @@ const App = defineComponent({
       (focusContentOnClose ? main.value : menuButton.value)?.focus();
     }
 
-    return () => currentPath.value === '/landing/'
-      ? h(LandingPage, { onExplore: explore, onNavigate: navigate })
-      : landing.pending.value
+    return () => landing.pending.value
         ? null
         : h('div', {
       class: 'app-shell',
