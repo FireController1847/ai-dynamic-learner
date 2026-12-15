@@ -2,13 +2,13 @@
 
 <small data-utc="2026-12-15T21:52:23Z">2026-12-15 at 21:52 UTC</small>
 
-- **Mobile:** Keep crowded navigation headers usable on small screens, reduce hub card spacing, and preserve scrolling in short viewports.
+- **Mobile:** Keep mobile navigation on one row with a separate actions menu and synchronization status below the drawer branding. Reduce hub card spacing and preserve scrolling in short viewports.
 - **Accessibility:** Improve touch target sizes, text-entry sizing, software keyboard handling, and graph controls without disabling browser zoom.
 - **Layout:** Respect mobile safe areas in the landing page and dialogs, refine narrow profile layouts, and keep the startup wordmark responsive.
 
 <details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/dffac48ffa1a57ec8e24a3eae9bf435296e8a02f">dffac48</a> — Refine mobile workspace layouts, keyboard sizing and touch controls in v1.4.8</li></ol>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/dffac48ffa1a57ec8e24a3eae9bf435296e8a02f">dffac48</a> — Refine mobile workspace layouts, keyboard sizing and touch controls in v1.4.8</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/38d27a4d80e466f5c47051c669eb679ff60f842d">38d27a4</a> — Keep mobile navigation single-row with a separate actions menu and drawer sync status</li></ol>
 </details>
 
 ## v1.4.7
