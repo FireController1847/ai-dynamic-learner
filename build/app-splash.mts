@@ -8,14 +8,21 @@ export function appSplashStyles(): string {
       display: grid; place-items: center; background: #fff; color: #222;
       color-scheme: light; font: 14px/1.5 system-ui, sans-serif;
     }
-    #app-splash-logo { width: 112px; height: 112px; object-fit: contain; }
-    :root[data-app-starting] #app-splash-logo {
+    #app-splash-brand {
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(10px, 2.5vw, 18px); max-width: calc(100vw - 32px);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(20px, 5.5vw, 36px); font-weight: 600;
+      line-height: 1.2; letter-spacing: -.025em; white-space: nowrap;
+    }
+    #app-splash-logo { width: clamp(56px, 16vw, 96px); height: auto; aspect-ratio: 1; object-fit: contain; flex: none; }
+    :root[data-app-starting] #app-splash-brand {
       animation: dl-splash-scale 300ms cubic-bezier(.2,.65,.3,1) both;
     }
     #app-splash-recovery { position: absolute; top: calc(50% + 76px); inset-inline: 16px; text-align: center; }
     #app-splash-recovery button { font: inherit; padding: 6px 14px; cursor: pointer; }
     @keyframes dl-splash-scale { from { transform: scale(.9); } to { transform: scale(1); } }
-    @media (prefers-reduced-motion: reduce) { #app-splash-logo { animation: none !important; } }
+    @media (prefers-reduced-motion: reduce) { #app-splash-brand { animation: none !important; } }
   </style><script>(function () {
     var root = document.documentElement;
     if (root.hasAttribute('data-landing-redirect')) return;
@@ -33,7 +40,10 @@ export function appSplashStyles(): string {
 
 export function appSplashMarkup(): string {
   return `<div id="app-splash" role="status" aria-label="Opening Dynamic Learner">
-    <img id="app-splash-logo" width="112" height="112" alt="" aria-hidden="true" fetchpriority="high">
+    <div id="app-splash-brand" aria-hidden="true">
+      <img id="app-splash-logo" width="96" height="96" alt="" fetchpriority="high">
+      <span>Dynamic Learner</span>
+    </div>
     <div id="app-splash-recovery" hidden>
       <p>Dynamic Learner is taking longer than expected to open.</p>
       <button type="button" id="app-splash-retry">Reload</button>
