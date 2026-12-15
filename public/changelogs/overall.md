@@ -3,13 +3,13 @@
 <small data-utc="2026-12-15T22:35:11Z">2026-12-15 at 22:35 UTC</small>
 
 - **Profile:** Remove contact email and phone fields, explain future Community Discovery visibility and account email privacy through a small info icon while editing.
-- **Profile:** Separate personal profile content from account email and sign-in method.
+- **Profile:** Separate personal profile content from account email and sign-in method, and hide empty bios.
 - **Profile:** Place the workspace backup button beside its description, matching the delete actions.
 - **Privacy:** Remove obsolete stored contact details and use a neutral default display name instead of deriving it from the account email.
 
 <details>
-<summary>View 3 commits</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/34f79a3e0d84e17f59972b2dbd43d6eb5b3155f9">34f79a3</a> — Minimize private profile data and clarify visibility in v1.5.1</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/4181bd4740e731666e8fd1c560f5095b6d40d57a">4181bd4</a> — Refine pending v1.5.1 Profile privacy and backup layout</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/670ba72f5166fd78e959ba0eaa39aa22040f3ede">670ba72</a> — Separate personal profile from account access details</li></ol>
+<summary>View 4 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/34f79a3e0d84e17f59972b2dbd43d6eb5b3155f9">34f79a3</a> — Minimize private profile data and clarify visibility in v1.5.1</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/4181bd4740e731666e8fd1c560f5095b6d40d57a">4181bd4</a> — Refine pending v1.5.1 Profile privacy and backup layout</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/670ba72f5166fd78e959ba0eaa39aa22040f3ede">670ba72</a> — Separate personal profile from account access details</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/e55931714fff6225a2c41b562567b426d98f0efd">e559317</a> — Hide empty profile bios</li></ol>
 </details>
 
 ## v1.5.0
