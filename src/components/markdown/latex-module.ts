@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css';
 import { renderToString } from 'katex';
 import type { TokenizerExtension } from 'marked';
 

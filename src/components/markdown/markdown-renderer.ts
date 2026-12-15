@@ -1,3 +1,4 @@
+import '../../styles/markdown/markdown-content.css';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 

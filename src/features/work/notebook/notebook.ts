@@ -1,3 +1,8 @@
+import './notebook.css';
+import './markdown-editor.css';
+import './lined-editor.css';
+import './graph-editor.css';
+import './display-settings.css';
 import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import type { DocumentTarget } from './library-model.ts';

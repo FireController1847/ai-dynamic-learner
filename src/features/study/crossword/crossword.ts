@@ -1,3 +1,7 @@
+import './crossword.css';
+import './puzzle-form.css';
+import './puzzle-game.css';
+import './display-settings.css';
 import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { hasPuzzle } from './library-model.ts';

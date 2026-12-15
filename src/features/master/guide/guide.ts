@@ -1,3 +1,5 @@
+import './guide.css';
+import './teaching-lesson.css';
 import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { computed,defineComponent,h,nextTick,onBeforeUnmount,onDeactivated,ref,type PropType } from 'vue';

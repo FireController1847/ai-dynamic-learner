@@ -1,3 +1,9 @@
+import './knowledge-check.css';
+import './ai/creation.css';
+import './knowledge-set.css';
+import './import-knowledge-set.css';
+import './publishing/publication-setup.css';
+import './review-motion.css';
 import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import type { KnowledgeCheck as FeatureModel, CheckTarget, LibraryItem } from './library-model.ts';

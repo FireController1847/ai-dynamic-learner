@@ -1,3 +1,4 @@
+import './discovery.css';
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, ref, shallowRef, useId, type VNode, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
 import { inputValue } from '../../../core/browser/dom.ts';

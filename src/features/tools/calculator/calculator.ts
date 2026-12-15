@@ -1,3 +1,4 @@
+import './calculator.css';
 import { useStatistics, useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
 import { Icon } from '../../../components/icon.ts';
 import { clearPreference, readNumberPreference, writeNumberPreference } from '../../../core/browser/ui-preferences.ts';

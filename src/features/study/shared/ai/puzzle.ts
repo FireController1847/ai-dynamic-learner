@@ -1,3 +1,4 @@
+import './puzzle.css';
 import { computed, defineComponent, h, ref, Transition, type PropType } from 'vue';
 import { AiCategoryPicker } from '../../../../components/ai/category-picker.ts';
 import { AiCreationScope } from '../../../../components/ai/creation-scope.ts';
