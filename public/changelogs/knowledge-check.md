@@ -1,3 +1,14 @@
+## v1.56.2
+
+<small data-utc="2026-12-15T22:25:21Z">2026-12-15 at 22:25 UTC</small>
+
+- **Discovery:** Expand Getting started with Dynamic Learner from six to eighteen questions that reinforce the four stops of Guide’s introductory map: navigation, Discovery, flash-card practice, and Review modes.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/38ed1d03034aa30350f5a026d8d6e1f0142a501d">38ed1d0</a> — Align Review v1.56.2 introductory questions with the four-stop Guide tour</li></ol>
+</details>
+
 ## v1.56.1
 
 <small data-utc="2026-12-15T20:49:11Z">2026-12-15 at 20:49 UTC</small>
