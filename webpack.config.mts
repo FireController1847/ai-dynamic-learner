@@ -128,7 +128,7 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         // social image URLs and dimensions explicitly; the UI uses 256px variants.
         { from: 'src/assets', to: 'assets', globOptions: { ignore: ['**/app-icons/*.png', '**/*.icns'] } },
         ...[...new Set(featureDefinitions.map(feature => feature.metadata?.socialImage?.path)
-          .filter((path): path is string => Boolean(path && /^assets\\/app-icons\\/[^/]+\\.png$/.test(path))))]
+          .filter((path): path is string => Boolean(path?.startsWith('assets/app-icons/') && path.endsWith('.png') && path.split('/').length === 3))) ]
           .map(path => ({ from: 'src/' + path, to: path, toType: 'file' as const })),
         { from: 'public/changelogs', to: 'changelogs' },
         { from: 'LICENSE', to: 'LICENSE', toType: 'file' },
@@ -164,6 +164,26 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
           markdown: {
             test: /[\\/]node_modules[\\/](marked|dompurify)[\\/]/,
             name: 'vendor-markdown', priority: 30, enforce: true, reuseExistingChunk: true,
+          },
+          workspaceData: {
+            test: /[\\/]src[\\/](app[\\/](data|sync|workspace)|core[\\/]data)[\\/]/,
+            name: 'workspace-data', chunks: 'initial', priority: 25, enforce: true, reuseExistingChunk: true,
+          },
+          featureModels: {
+            test: /[\\/]src[\\/]features[\\/](tools|work|study|master)[\\/]/,
+            name: 'feature-models', chunks: 'initial', priority: 24, enforce: true, reuseExistingChunk: true,
+          },
+          sharedLibrary: {
+            test: /[\\/]src[\\/](components[\\/]library|core[\\/]library)[\\/]/,
+            name: 'shared-library', chunks: 'async', priority: 15, minChunks: 2, minSize: 12000, reuseExistingChunk: true,
+          },
+          sharedGraph: {
+            test: /[\\/]src[\\/](features[\\/]tools[\\/]formal-languages[\\/]shared|components[\\/]graph-paper)[\\/]/,
+            name: 'shared-graphs', chunks: 'async', priority: 15, minChunks: 2, minSize: 12000, reuseExistingChunk: true,
+          },
+          sharedAi: {
+            test: /[\\/]src[\\/](core[\\/]ai|components[\\/]ai)[\\/]/,
+            name: 'shared-ai', chunks: 'async', priority: 15, minChunks: 2, minSize: 12000, reuseExistingChunk: true,
           },
         },
       },
