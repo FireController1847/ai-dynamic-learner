@@ -1,3 +1,4 @@
+import { landingGuestKey, landingAccountPrefix } from '../src/app/landing/landing-preferences.ts';
 import { appConfig } from '../src/app/app-config.ts';
 import { featureDefinitions, featureGroups, homeFolderDefinitions, homeFolderPath } from '../src/features/feature-definitions.ts';
 
@@ -114,4 +115,23 @@ export function landingMarkup(basePath: string) {
       <footer class="landing-footer"><span>${escape(appConfig.name)}</span><a href="${escape(appConfig.repositoryUrl)}">GitHub</a><a href="${href('/changelog/')}">Changelog</a></footer>
     </div>
   </div>`;
+}
+
+/** If neither possible visitor type has explored, authentication cannot change
+ * the welcome decision. Redirect before the hub's deferred Vue scripts run.
+ * Ambiguous cases still use the existing account-aware policy. */
+export function earlyLandingRedirect() {
+  return `<script>(function () {
+    if (location.search || location.hash) return;
+    try {
+      if (sessionStorage.getItem(${JSON.stringify(landingGuestKey)}) === '1') return;
+      var now = new Date();
+      var month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+      for (var index = 0; index < localStorage.length; index++) {
+        var key = localStorage.key(index);
+        if (key && key.startsWith(${JSON.stringify(landingAccountPrefix)}) && localStorage.getItem(key) === month) return;
+      }
+      location.replace(new URL('landing/', document.baseURI).href);
+    } catch (error) { /* The workspace resolves the policy when storage is unavailable. */ }
+  })();</script>`;
 }

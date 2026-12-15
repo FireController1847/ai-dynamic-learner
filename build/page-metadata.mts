@@ -1,5 +1,5 @@
 import { canonicalFeatureRoute } from '../src/features/feature-definitions.ts';
-import { landingMarkup } from './landing-page.mts';
+import { landingMarkup, earlyLandingRedirect } from './landing-page.mts';
 import type { SiteConfig } from './site-config.mts';
 import { appConfig } from '../src/app/app-config.ts';
 import { absoluteUrl, pageMetadata, pageMetaTags } from '../src/app/shell/page-metadata.ts';
@@ -34,6 +34,7 @@ export function pageTemplateData(route: string, { basePath, baseUrl }: Pick<Site
     structuredData: `<script type="application/ld+json" data-dl-route-meta>${escapeJson(metadata.structuredData)}</script>`,
     initialContent: initialContent(route, basePath),
     isLanding: route === appConfig.landing.path,
+    earlyLandingRedirect: route === '/' ? earlyLandingRedirect() : '',
   };
 }
 

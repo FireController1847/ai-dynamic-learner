@@ -1,16 +1,10 @@
 import { ref, watch, type Ref } from 'vue';
 import type { AccountSessionState } from '../account/auth-session.ts';
 
-const preferenceKey = 'dynamic-learner.ui.landing.v1';
-const guestKey = preferenceKey + '.guest';
-
-function currentMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-}
+import { landingGuestKey as guestKey, landingAccountPrefix, landingMonth as currentMonth } from './landing-preferences.ts';
 
 function accountKey(id: string): string {
-  return preferenceKey + '.account.' + encodeURIComponent(id);
+  return landingAccountPrefix + encodeURIComponent(id);
 }
 
 function hasExplored(state: AccountSessionState): boolean {
