@@ -48,12 +48,15 @@ async function build(outputPath) {
     })).sort((a, b) => a.name.localeCompare(b.name));
     // The public landing document must be useful even with scripts disabled.
     const landingHtml = await readFile(resolve(compilation.outputOptions.path, 'landing/index.html'), 'utf8');
-    if (!landingHtml.includes('id="landing-heading"') || !landingHtml.includes('data-landing-motif="book"') ||
-        !landingHtml.includes('.landing-hero') || /<div[^>]+id=["']app["']/i.test(landingHtml) ||
-        /<link[^>]+rel=["']stylesheet["']/i.test(landingHtml) ||
-        /(?:vendor-vue|runtime-app|workspace-data|feature-models)\.[0-9a-f]{8}\.js/i.test(landingHtml)) {
-      throw new Error('Landing page must be a complete, self-styled native document without workspace dependencies.');
-    }
+    // HtmlWebpackPlugin can omit quotes around safe HTML attribute values.
+    const violations = [];
+    if (!/<h1\b[^>]*\bid=(?:"landing-heading"|'landing-heading'|landing-heading)(?=[\s>])/i.test(landingHtml)) violations.push('missing heading');
+    if (!/\bdata-landing-motif=(?:"book"|'book'|book)(?=[\s>])/i.test(landingHtml)) violations.push('missing static illustrations');
+    if (!landingHtml.includes('.landing-hero')) violations.push('missing inline landing CSS');
+    if (/<div\b[^>]*\bid=(?:"app"|'app'|app)(?=[\s>])/i.test(landingHtml)) violations.push('Vue mount point present');
+    if (/<link\b[^>]*\brel=(?:"stylesheet"|'stylesheet'|stylesheet)(?=[\s>])/i.test(landingHtml)) violations.push('external stylesheet present');
+    if (/(?:vendor-vue|runtime-app|workspace-data|feature-models)\.[0-9a-f]{8}\.js/i.test(landingHtml)) violations.push('workspace dependencies present');
+    if (violations.length) throw new Error('Invalid native landing document: ' + violations.join('; '));
     const graph = stats.toJson({ all: false, ids: true, chunks: true, chunkModules: true,
       nestedModules: true, modules: true, reasons: true, entrypoints: true,
       assets: true, assetsSpace: Infinity, modulesSpace: Infinity, chunkModulesSpace: Infinity,
