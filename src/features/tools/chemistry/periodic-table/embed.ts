@@ -1,5 +1,5 @@
-import { defineComponent, h, ref, type PropType } from 'vue';
-import { defineTool } from '../../embeds/api.ts';
+import { defineComponent, h, ref, type PropType, type VNode } from 'vue';
+import { defineTool } from '../../../../core/embeds/api.ts';
 import { elements, type ElementSymbol } from './elements.ts';
 import { answerRules, defaults, fieldKeys, fields, parseConfig, type TableConfig } from './embed-model.ts';
 import { PeriodicTable } from './periodic-table.ts';
@@ -102,7 +102,7 @@ const Editor = defineComponent({
   },
 });
 
-export const periodicTableTool = defineTool<TableConfig>({
+export const periodicTableTool = defineTool<TableConfig, VNode>({
   id: 'periodic-table', version: 1, label: 'Periodic Table',
   parse: parseConfig, defaults, answers: answerRules,
   author: (config, replace) => h(Editor, { config, onReplace: replace }),

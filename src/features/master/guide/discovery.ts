@@ -1,7 +1,7 @@
 import { h } from 'vue';
 import { createDiscovery } from '../discovery/discovery.ts';
 import { systemPresets } from './discovery-catalog.ts';
-import type { SimpleGuideImportSection } from './ai-import.ts';
+import type { SimpleGuideImportSection } from './ai/import.ts';
 
 function sectionPreview(section: SimpleGuideImportSection) {
   return [

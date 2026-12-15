@@ -1,6 +1,6 @@
 import { createId } from '../../../core/ids.ts';
 import type { TeachingBlock, TeachingChoice } from './teaching-blocks.ts';
-import { embeddedTools } from '../../tools/embeds/index.ts';
+import { embeddedTools } from '../../embed-registry.ts';
 import { defaultTeachingContent } from './parameterized-teaching.ts';
 
 export type TeachingBlockKind = TeachingBlock['kind'];

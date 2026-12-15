@@ -5,8 +5,8 @@ import type { IndexCards as IndexCardsModel } from '../../study/index-cards/tree
 import type { KnowledgeCheckLibraryHandle } from './library.ts';
 import { requestLeave } from '../../../core/browser/leave-guards.ts';
 import { defaultSetOptions, validateSetOptions, type SetOptions } from './set-options.ts';
-import { ReviewAiCreation } from './ai-creation.ts';
-import type { ReviewAiImport } from './ai-import-format.ts';
+import { ReviewAiCreation } from './ai/creation.ts';
+import type { ReviewAiImport } from './ai/import-format.ts';
 import { questionsForSave } from './question-model.ts';
 import { inputValue } from '../../../core/browser/dom.ts';
 import { useLibrarySelection } from '../../../components/library/use-library-selection.ts';

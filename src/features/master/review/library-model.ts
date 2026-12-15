@@ -1,5 +1,5 @@
 import { validateSetOptions, type SetOptions } from './set-options.ts';
-import { validateSavedSourceUnits, type AiSourceUnit } from '../../../core/ai/ai-source-units.ts';
+import { validateSavedSourceUnits, type AiSourceUnit } from '../../../core/ai/source-units.ts';
 import { isRecord } from '../../../core/validation.ts';
 import { createId, isValidId } from '../../../core/ids.ts';
 import { createTreeOperations, type TreeMovePosition } from '../../../core/library/tree.ts';

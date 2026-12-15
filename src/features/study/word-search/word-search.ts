@@ -16,8 +16,8 @@ import { libraryHome, focusLibraryDetail } from '../../../components/library/lib
 import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { WordSearchLibrary } from './library.ts';
 import { PuzzleForm, PuzzleSummary } from './puzzle-form.ts';
-import { PuzzleAiCreation } from '../shared/puzzle-ai/puzzle-ai.ts';
-import type { PuzzleAiResult } from '../shared/puzzle-ai/puzzle-ai-format.ts';
+import { PuzzleAiCreation } from '../shared/ai/puzzle.ts';
+import type { PuzzleAiResult } from '../shared/ai/puzzle-format.ts';
 import { PuzzleGame } from './puzzle-game.ts';
 import { DisplaySettings } from './display-settings.ts';
 import { resolvedDisplayOptions } from './display-options.ts';

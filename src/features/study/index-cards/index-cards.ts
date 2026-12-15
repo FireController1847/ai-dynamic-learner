@@ -10,10 +10,10 @@ import { resolvedIndexCardSettings, type IndexCards as FeatureModel } from './tr
 import { inputValue } from '../../../core/browser/dom.ts';
 import { DirectoryTree } from './directory-tree.ts';
 import { SetBuilder } from './set-builder.ts';
-import { type IndexCardsAiImportValue } from './ai-import.ts';
-import { IndexCardsAiCreation } from './ai-category-step.ts';
-import { FLASH_CARDS_IMPORT_FORMAT, parseFlashCardsAiImport } from './ai-import-format.ts';
-import { FILL_BLANK_IMPORT_FORMAT, parseFillBlankAiImport } from './fill-blank-ai-format.ts';
+import { type IndexCardsAiImportValue } from './ai/import.ts';
+import { IndexCardsAiCreation } from './ai/category-step.ts';
+import { FLASH_CARDS_IMPORT_FORMAT, parseFlashCardsAiImport } from './ai/import-format.ts';
+import { FILL_BLANK_IMPORT_FORMAT, parseFillBlankAiImport } from './ai/fill-blank-format.ts';
 import { getSetMode } from './set-modes.ts';
 import { CardSet } from './card-set.ts';
 import { FillBlankSet } from './fill-blank-set.ts';

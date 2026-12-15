@@ -1,5 +1,5 @@
 import { defineComponent, h, ref, type PropType } from 'vue';
-import type { EmbedHost } from '../../embeds/api.ts';
+import type { EmbedHost } from '../../../../core/embeds/api.ts';
 import { allIons, monatomicIons, polyatomicIons } from './ions.ts';
 import { ionFieldKeys, ionFields, ionRule, ionValue, selectedIons, type IonField, type IonRows } from './ion-assessment.ts';
 

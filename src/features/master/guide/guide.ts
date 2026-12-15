@@ -8,7 +8,7 @@ import { LibraryEmptyState } from '../../../components/library/library-empty-sta
 import { useLibrarySelection } from '../../../components/library/use-library-selection.ts';
 import { libraryHome, focusLibraryDetail } from '../../../components/library/library-home.ts';
 import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
-import { GuideAiImportWorkspace,type SimpleMapGuideImport,type SimpleGuideImport } from './ai-import.ts';
+import { GuideAiImportWorkspace,type SimpleMapGuideImport,type SimpleGuideImport } from './ai/import.ts';
 import { GuideDiscovery } from './discovery.ts';
 import type { GuidePreset } from './discovery-catalog.ts';
 import { GuideLibrary,type GuideLibraryHandle } from './library.ts';
@@ -16,7 +16,7 @@ import { canMove,createSection,findItem,groupOptions,insertGuide,moveItem,type G
 import { GuideModePicker } from './mode-picker.ts';
 import { GuideListEditor } from './list-editor.ts';
 import { GuideMapEditor } from './map-editor.ts';
-import { layoutSpacedAiMap, GUIDE_AI_MAX_SPACED_TOPICS } from './ai-map-layout.ts';
+import { layoutSpacedAiMap, GUIDE_AI_MAX_SPACED_TOPICS } from './ai/map-layout.ts';
 import { layoutMapTopics } from './map-graph.ts';
 import { GuideMapStudy } from './map-study.ts';
 import { createTeachingBlocksDemo } from './teaching-debug.ts';

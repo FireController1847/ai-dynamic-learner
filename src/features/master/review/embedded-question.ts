@@ -1,4 +1,4 @@
-import { resolveEmbed } from '../../tools/embeds/index.ts';
+import { resolveEmbed } from '../../embed-registry.ts';
 import type { Question, QuestionResponse } from './question-model.ts';
 
 // Review stores multi-part responses in order. Each tool version defines that

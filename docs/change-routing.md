@@ -15,9 +15,9 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Tips content | `src/app/tips/tips-content.ts` and feature-specific Tips adapters |
 | Tips engine/UI | `packages/tips/` |
 | Shared buttons/dialogs | `src/styles/foundation/base.css`, `src/components/dialogs/use-dialog.ts`, `popup-dialog.ts` |
-| Shared guided AI handoff, source illustration, visual scope selection, import, and animation | `src/components/ai/ai-prompt-exchange.ts`, `src/components/ai/ai-source-intro.ts`, `src/components/ai/ai-scope-choices.ts`, `src/styles/ai/ai-prompt-exchange.css` |
-| Shared AI response recovery, partial imports, and guided correction | `src/core/ai/ai-response-recovery.ts`, `src/components/ai/use-ai-recovery.ts`, `src/components/ai/ai-recovery-help.ts`; feature-specific validators and adapters |
-| Shared AI category selection, saved lists, and discovery | `src/components/ai/ai-category-picker.ts`, `src/core/ai/ai-study-categories.ts`, `ai-category-history.ts`, `ai-json.ts` |
+| Shared guided AI handoff, source illustration, visual scope selection, import, and animation | `src/components/ai/prompt-exchange.ts`, `src/components/ai/source-intro.ts`, `src/components/ai/scope-choices.ts`, `src/styles/ai/prompt-exchange.css` |
+| Shared AI response recovery, partial imports, and guided correction | `src/core/ai/response-recovery.ts`, `src/components/ai/use-recovery.ts`, `src/components/ai/recovery-help.ts`; feature-specific validators and adapters |
+| Shared AI category selection, saved lists, and discovery | `src/components/ai/category-picker.ts`, `src/core/ai/study-categories.ts`, `ai/category-history.ts`, `ai/json.ts` |
 | Shared GFM rendering / typography | `src/components/markdown/markdown-renderer.ts`, `markdown-content.ts`, `src/styles/markdown/markdown-content.css`; Notebook keeps its heading/outline adapter |
 | Answer strictness control | `src/components/study/answer-strictness-field.ts` |
 | Delete confirmation | `src/components/dialogs/delete-confirmation.ts`, `src/styles/dialogs/delete-confirmation.css` |
@@ -45,7 +45,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Formal languages / shared graph | `src/features/tools/formal-languages/shared/` (state placement, graph canvas, routing, styles) |
 | Formal languages / Finite Automata | `src/features/tools/formal-languages/finite-automata/` (DFA model, algorithms and editor); `src/features/singleton-models.ts` (singleton registry) |
 | Formal languages / Regular Expression | `src/features/tools/formal-languages/regular-expression/` (singleton model, parser, membership engine and UI) |
-| Embedded tool contracts and registry | `src/features/tools/embeds/api.ts`, `src/features/tools/embeds/index.ts`, [host integration](tool-embeds.md) |
+| Embedded tool contracts and registry | `src/core/embeds/api.ts`, `src/features/embed-registry.ts`, [host integration](tool-embeds.md) |
 | Periodic Table embedding | `src/features/tools/chemistry/periodic-table/embed.ts`, `embed-model.ts`, `embed-view.ts`, `embed.css` |
 | Chemistry / Periodic Table | `src/features/tools/chemistry/periodic-table/` |
 | Calculator | `src/features/tools/calculator/` |
@@ -62,13 +62,13 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Flash Cards | `card-set.ts`, `card-paper.ts`, `card-model.ts` |
 | Fill in the Blanks | `fill-blank-set.ts`, `fill-blank-paper.ts`, `fill-blank-editor.ts`, `fill-blank-model.ts` |
 | Index Cards review | `review-setup.ts`, `review-result.ts`, `card-set.ts`, `fill-blank-set.ts` |
-| Index Cards AI category flow | `ai-category-step.ts` plus the shared AI category picker/history |
+| Index Cards AI category flow | `ai/category-step.ts` plus the shared AI category picker/history |
 | Index Cards list / panel sizing | `card-list.ts`, `card-list.css`, `index-cards.ts`, `index-cards.css` |
 | Index Cards settings | `display-options.ts`, `display-settings.ts`, `tree-model.ts`, `display-settings.css` |
-| Index Cards AI/JSON card creation | `ai-import.ts`, `ai-import-format.ts`, `fill-blank-ai-format.ts`, `ai-import.css`, `set-builder.ts`, `index-cards.ts`, `directory-tree.ts` |
+| Index Cards AI/JSON card creation | `ai/import.ts`, `ai/import-format.ts`, `ai/fill-blank-format.ts`, `ai/import.css`, `set-builder.ts`, `index-cards.ts`, `directory-tree.ts` |
 | Word Search library/setup | `src/features/study/word-search/word-search.ts`, `library.ts`, `library-model.ts`, `puzzle-form.ts` |
 | Word Search generation/play | `puzzle-generator.ts`, `game-model.ts`, `puzzle-game.ts`, `puzzle-grid.ts` |
-| Word Search / Crossword category AI | `src/features/study/shared/puzzle-ai/puzzle-ai.ts`, `puzzle-ai-format.ts`, `puzzle-ai.css`, plus their respective library toolbars |
+| Word Search / Crossword category AI | `src/features/study/shared/ai/puzzle.ts`, `ai/puzzle-format.ts`, `ai/puzzle.css`, plus their respective library toolbars |
 | Word Search appearance | `display-options.ts`, `display-settings.ts`, `grid-sizing.ts`, `word-outline.ts` |
 | Crossword library/setup | `src/features/study/crossword/crossword.ts`, `library.ts`, `library-model.ts`, `puzzle-form.ts` |
 | Crossword generation/play | `puzzle-generator.ts`, `puzzle-model.ts`, `game-model.ts`, `puzzle-game.ts`, `puzzle-grid.ts` |
@@ -76,11 +76,11 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Guide and Review Discovery | `src/features/master/discovery/` for categories, browsing, previews and add feedback. Each app owns its `discovery-catalog.ts`, `discovery-presets/`, preview content in `discovery.ts`, and library insertion. |
 | Guide library/modes | `src/features/master/guide/guide.ts`, `library.ts`, `library-model.ts`, `mode-picker.ts` |
 | Guide List | `list-editor.ts` |
-| Guide AI/JSON import | `ai-import.ts`, `ai-review.ts`, `ai-confidence.ts`, `guide.ts`, `library.ts` |
+| Guide AI/JSON import | `ai/import.ts`, `ai/review.ts`, `ai/confidence.ts`, `guide.ts`, `library.ts` |
 | Guide Map | `map-editor.ts`, `map-graph.ts`, `map-study.ts`, `map-presentation.ts`, `map-background.ts`, `guide.css` |
 | Review library/model | `src/features/master/review/knowledge-check.ts`, `library.ts`, `library-model.ts` |
 | Review authoring | `check-builder.ts`, `question-model.ts`, `fill-blank-editor.ts`, `set-options*.ts` |
-| Review solver uploads / AI algorithms | `src/core/parameterized/solver-package.ts`, `solver-sandbox.ts`, `variant-validation.ts`; `src/features/master/review/solver-editor.ts`, `ai-parameterized-format.ts`, `ai-import-format.ts`, `parameterized-session.ts` |
+| Review solver uploads / AI algorithms | `src/core/parameterized/solver-package.ts`, `solver-sandbox.ts`, `variant-validation.ts`; `src/features/master/review/solver-editor.ts`, `ai/parameterized-format.ts`, `ai/import-format.ts`, `parameterized-session.ts` |
 | Review parameterized questions | `src/core/parameterized/` (expressions, RNG, solvers, rules, instances, numeric matching); `parameterized-model.ts`, `parameterized-editor.ts`, `parameterized-fields.ts`, `parameterized-session.ts`, `session-state.ts`; see `docs/parameterized-questions.md` |
 | Review Embedded Tool questions | `embedded-question.ts`, `embedded-question-view.ts`, `question-model.ts`, `attempt-history.ts`, `knowledge-session.ts`; see `docs/tool-embeds.md` |
 | Review Dropdown matching | `dropdown-model.ts`, `dropdown-editor.ts`, `question-model.ts`, `knowledge-session.ts`, `session-settings.ts` |
@@ -89,7 +89,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Review Study/Quiz/Test | `assessment-scoring.ts`, `knowledge-set.ts`, `session-setup.ts`, `session-settings.ts`, `session-intro.ts`, `session-state.ts`, `knowledge-session.ts`, `review-motion.ts`, `review-motion.css` |
 | Review publishing modes / Study sheets / Paged.js | `src/features/master/review/publishing/` (`publication-model.ts`, `prepare-publication.ts`, `publication-job.ts`, `paged-runtime.ts`, `publication-viewport.ts`, `publication-setup.ts`, `publication-settings-dialog.ts`, `publication-heading.ts`, `publication-dropdown.ts`, `study-renderer.ts`, `study-sheet.css`); see `docs/review-publishing.md` |
 | Review imports | `import-knowledge-set.ts`, `index-cards-import-picker.ts`, `fill-blank-import-resolution.ts`, `import-index-cards.ts` |
-| Review AI creation / question mix | `ai-creation.ts`, `ai-creation.css`, `ai-import-format.ts`, `ai-question-mix.ts`, `knowledge-check.ts`, `library.ts` |
+| Review AI creation / question mix | `ai/creation.ts`, `ai/creation.css`, `ai/import-format.ts`, `ai/question-mix.ts`, `knowledge-check.ts`, `library.ts` |
 | Responsive/touch overrides | `src/styles/foundation/mobile.css` plus the owning feature stylesheet |
 
 Review session question-bank visual: `src/features/master/review/session-question-coverage.ts` (used by session intro, Study recap, and Quiz/Test results).

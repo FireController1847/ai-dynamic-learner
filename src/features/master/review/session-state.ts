@@ -1,5 +1,5 @@
 import { canCheckResponse, gradeAssessment } from './assessment-scoring.ts';
-import { resolveEmbed } from '../../tools/embeds/index.ts';
+import { resolveEmbed } from '../../embed-registry.ts';
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';
 import { completedReviewAttempt, reviewedQuestions, type ReviewAttempt } from './attempt-history.ts';
 import { completedStudySession } from './last-study-session.ts';

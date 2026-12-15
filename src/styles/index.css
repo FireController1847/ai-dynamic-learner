@@ -7,7 +7,7 @@
 @import './library/library.css';
 @import './library/library-home.css';
 @import './library/dated-library.css';
-@import './ai/ai-prompt-exchange.css';
+@import './ai/prompt-exchange.css';
 @import './library/statistics.css';
 @import 'katex/dist/katex.min.css';
 @import './markdown/markdown-content.css';
@@ -49,13 +49,13 @@
 @import '../features/work/solve-it-grid/immediate-setup.css';
 @import '../features/work/solve-it-grid/task-check-in.css';
 @import '../features/study/index-cards/index-cards.css';
-@import '../features/study/index-cards/ai-import.css';
+@import '../features/study/index-cards/ai/import.css';
 @import '../features/study/index-cards/card-set.css';
 @import '../features/study/index-cards/fill-blank.css';
 @import '../features/study/index-cards/card-list.css';
 @import '../features/study/index-cards/review-setup.css';
 @import '../features/study/index-cards/display-settings.css';
-@import '../features/study/shared/puzzle-ai/puzzle-ai.css';
+@import '../features/study/shared/ai/puzzle.css';
 @import '../features/study/word-search/word-search.css';
 @import '../features/study/word-search/puzzle-form.css';
 @import '../features/study/word-search/puzzle-game.css';
@@ -68,7 +68,7 @@
 @import '../features/master/guide/teaching-lesson.css';
 @import '../features/master/review/knowledge-check.css';
 @import '../features/master/discovery/discovery.css';
-@import '../features/master/review/ai-creation.css';
+@import '../features/master/review/ai/creation.css';
 @import '../features/master/review/knowledge-set.css';
 @import '../features/master/review/import-knowledge-set.css';
 @import '../features/master/review/publishing/publication-setup.css';

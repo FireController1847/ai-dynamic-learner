@@ -1,5 +1,5 @@
 import { createDiscovery } from '../discovery/discovery.ts';
-import { reviewAiQuestionPreview } from './ai-question-preview.ts';
+import { reviewAiQuestionPreview } from './ai/question-preview.ts';
 import { systemPresets } from './discovery-catalog.ts';
 
 export const ReviewDiscovery = createDiscovery({
