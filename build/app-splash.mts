@@ -26,8 +26,12 @@ export function appSplashStyles(): string {
   </style><script>(function () {
     var root = document.documentElement;
     if (root.hasAttribute('data-landing-redirect')) return;
+    // Explicit Explore links always replay the splash, including in an
+    // existing session. The workspace removes this query when it initializes.
+    var explicitExplore = location.pathname === new URL('.', document.baseURI).pathname &&
+      location.search === '?explore=1' && !location.hash;
     try {
-      if (sessionStorage.getItem('dynamic-learner.ui.app-started.v1') === '1') return;
+      if (!explicitExplore && sessionStorage.getItem('dynamic-learner.ui.app-started.v1') === '1') return;
     } catch (error) { /* Storage is optional; still show the splash. */ }
     root.setAttribute('data-app-starting', '');
     var preload = document.createElement('link');
