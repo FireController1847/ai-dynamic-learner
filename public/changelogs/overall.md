@@ -1,3 +1,17 @@
+## v1.4.5
+
+<small data-utc="2026-12-15T21:26:17Z">2026-12-15 at 21:26 UTC</small>
+
+- **Performance:** Download each learning app and its styles when opened instead of loading every app with the workspace. Load optional pages, publishing tools, and Discovery content only when needed.
+- **Caching:** Keep third-party libraries, shared capabilities, workspace services, and individual apps independently cacheable across updates.
+- **Assets:** Use optimized app icons and publish only the original artwork needed for social previews.
+- **Reliability:** Recover from unavailable or outdated app chunks with a save-and-reload action that respects local storage and synchronization safeguards.
+
+<details>
+<summary>View 13 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/149a87f31bd572ebbced96a1d14fc3685519f44d">149a87f</a> — Load application views on demand through the typed feature registry</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2c738af0ca8d31110b98edd8dbec628483176c6a">2c738af</a> — Extract feature-owned styles and load rendering CSS with its consumers</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/d5d6d352047968d14f8c58c6c7913524963ae5d9">d5d6d35</a> — Isolate Webpack runtimes and content-hashed third-party chunks</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/c75b539f3388548c5fa16e51eb0d2e0a4eeaa583">c75b539</a> — Separate embedded tool validation and scoring from graphical views</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/a325dee3a7e77d7742d9ac67ffaa4fa92a7ef9bf">a325dee</a> — Defer secondary pages, workspace tools, Discovery and publication views</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/58797eed06360e75f972c23755c2a20801fda50d">58797ee</a> — Split Discovery metadata from individually loaded educational presets</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/443cb70141432d2cfc6da49c7eebda1cf308d6d0">443cb70</a> — Publish optimized application artwork and retain required social images</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/fabd0dfad6a4c3a989960649e1bc1125c8b9acd0">fabd0df</a> — Fix asset filtering and isolate persistent workspace and shared capability chunks</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/f5af7b93e57a6332076b58d800f767424ea2beb5">f5af7b9</a> — Report production bundle sizes and verify cross-release cache isolation</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/031080715e4cf19197ee20c21aecdd522b0a5e06">0310807</a> — Keep shared library and responsive styles in the library feature layer</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ddc66f3f80732cd69f563ba587169046dfbad2d6">ddc66f3</a> — Recover from obsolete asynchronous chunks without discarding workspace edits</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/553a3ba7750292c3a8582ad9c813931328a0af88">553a3ba</a> — Move remaining optional shell views and styles behind their consumers</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/ea3ee9df39535275ac09d622ce164fa97d87aacf">ea3ee9d</a> — Release Dynamic Learner v1.4.5 with modular application loading</li></ol>
+</details>
+
 ## v1.4.4
 
 <small data-utc="2026-12-15T20:48:40Z">2026-12-15 at 20:48 UTC</small>
