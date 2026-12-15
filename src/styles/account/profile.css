@@ -29,9 +29,10 @@
 .profile-identity { flex: 1 1 160px; min-width: 0; display: grid; gap: 4px; }
 .profile-identity h3 { margin: 0; font-size: 20px; line-height: 26px; }
 .profile-identity p { margin: 0; color: var(--text-secondary); font-size: 13px; }
-.profile-identity-caption { display: flex; align-items: center; gap: 4px; }
+.profile-identity-caption { display: flex; align-items: center; gap: 4px; height: 18px; }
+.profile-identity-caption p { line-height: 18px; }
 .profile-privacy-info {
-  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px;
   padding: 0; border: 0; border-radius: 50%; background: transparent;
   color: var(--text-secondary); cursor: pointer;
 }
