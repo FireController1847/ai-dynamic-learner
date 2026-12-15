@@ -1,13 +1,13 @@
 ## v1.5.1
 
-<small data-utc="2026-12-15T22:36:00Z">2026-12-15 at 22:36 UTC</small>
+<small data-utc="2026-12-15T22:35:11Z">2026-12-15 at 22:35 UTC</small>
 
 - **Profile:** Remove contact email and phone fields, clarify which profile information will become public with Community Discovery, and keep the account email private.
 - **Privacy:** Remove obsolete stored contact details and use a neutral default display name instead of deriving it from the account email.
 
 <details>
-<summary>View commits</summary>
-Commit link will be added after publication.
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/34f79a3e0d84e17f59972b2dbd43d6eb5b3155f9">34f79a3</a> — Minimize private profile data and clarify visibility in v1.5.1</li></ol>
 </details>
 
 ## v1.5.0
