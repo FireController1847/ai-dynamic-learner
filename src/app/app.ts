@@ -7,6 +7,7 @@ import { features } from '../features/feature-registry.ts';
 import { homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
 import { NavigationDrawer } from './shell/navigation-drawer.ts';
 import { pageHref, useNavigation } from './shell/navigation.ts';
+import { useStartupSplash } from './shell/startup-splash.ts';
 import { useWorkspace } from './workspace/workspace.ts';
 import { STATISTICS_APPS } from '../core/library/statistics.ts';
 import { provideStatistics } from '../components/statistics/statistics-context.ts';
@@ -250,6 +251,9 @@ const App = defineComponent({
     const accountChecking = computed(() => accountSession.state.value.status === 'checking');
     const guestAccount = computed(() => !accountChecking.value && accountSession.state.value.status !== 'authenticated');
     const isStandalonePage = computed(() => isChangelog.value || isProfile.value);
+    useStartupSplash(main,
+      () => !landing.pending.value && (isStandalonePage.value || workspace.ready.value || Boolean(workspace.storageProblem.value)),
+      () => isStandalonePage.value || !workspace.ready.value || isHome.value || Boolean(activeFeature.value));
     const tipsFeature = computed(() => {
       if (!TIPS_ENABLED) return null;
       const feature = activeFeature.value ?? (currentPath.value === '/' ? homeTipsFeature : null);

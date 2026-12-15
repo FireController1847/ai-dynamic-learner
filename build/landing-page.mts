@@ -131,6 +131,7 @@ export function earlyLandingRedirect() {
         var key = localStorage.key(index);
         if (key && key.startsWith(${JSON.stringify(landingAccountPrefix)}) && localStorage.getItem(key) === month) return;
       }
+      document.documentElement.setAttribute('data-landing-redirect', '');
       location.replace(new URL('landing/', document.baseURI).href);
     } catch (error) { /* The workspace resolves the policy when storage is unavailable. */ }
   })();</script>`;

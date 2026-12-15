@@ -8,6 +8,7 @@
     <%= htmlWebpackPlugin.options.page.structuredData %>
     <base href="<%= htmlWebpackPlugin.options.page.basePath %>">
     <%= htmlWebpackPlugin.options.page.earlyLandingRedirect %>
+    <%= htmlWebpackPlugin.options.page.splashStyles %>
     <link rel="icon" href="assets/dynamic-learner.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
     <link rel="icon" type="image/png" href="assets/app-icons/png/dynamic-learner.png" sizes="256x256">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
@@ -33,7 +34,7 @@
     </script>
   </head>
   <body>
-    <% if (!htmlWebpackPlugin.options.page.isLanding) { %><div id="app"></div><% } %>
+    <% if (!htmlWebpackPlugin.options.page.isLanding) { %><div id="app"></div><%= htmlWebpackPlugin.options.page.splashMarkup %><% } %>
     <%= htmlWebpackPlugin.options.page.initialContent %>
   </body>
 </html>

@@ -7,6 +7,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | App identity / metadata | `src/app/app-config.ts`, `build/page-metadata.mts`, `src/html/index.html` |
 | Feature registration, labels, routes, groups, versions | `src/features/feature-definitions.ts`, `feature-registry.ts` |
 | Public landing page / startup | `build/landing-page.mts`, `src/app/landing/landing-bootstrap.ts`, `src/app/landing/landing-backdrop.ts`, `src/styles/landing/landing.css`, `src/app/landing/landing-entry.ts`, `src/html/index.html`, `webpack.config.mts` |
+| App startup splash | `build/app-splash.mts`, `src/app/shell/startup-splash.ts`, `src/html/index.html` |
 | Home cards/search | `src/app/shell/home-page.ts`, `src/styles/shell/home.css` |
 | Read-only Changelog page / Markdown release notes | `src/app/shell/changelog-page.ts`, `src/styles/shell/changelog.css`, `public/changelogs/README.md`; sidebar link in `src/app/shell/navigation-drawer.ts` |
 | App artwork / visible icons | `src/app/shell/app-icon.ts`, `src/assets/app-icons/`, `src/styles/foundation/base.css` |

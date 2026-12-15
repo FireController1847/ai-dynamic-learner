@@ -56,7 +56,11 @@ async function build(outputPath) {
     if (/<div\b[^>]*\bid=(?:"app"|'app'|app)(?=[\s>])/i.test(landingHtml)) violations.push('Vue mount point present');
     if (/<link\b[^>]*\brel=(?:"stylesheet"|'stylesheet'|stylesheet)(?=[\s>])/i.test(landingHtml)) violations.push('external stylesheet present');
     if (/(?:vendor-vue|runtime-app|workspace-data|feature-models)\.[0-9a-f]{8}\.js/i.test(landingHtml)) violations.push('workspace dependencies present');
+    if (landingHtml.includes('data-app-starting') || landingHtml.includes('app-splash-logo')) violations.push('app startup splash present');
     if (violations.length) throw new Error('Invalid native landing document: ' + violations.join('; '));
+    const hubHtml = await readFile(resolve(compilation.outputOptions.path, 'index.html'), 'utf8');
+    if (!hubHtml.includes('app-splash-logo') || !hubHtml.includes('dl-splash-scale') ||
+        !hubHtml.includes('dynamic-learner:startup-ready')) throw new Error('Workspace startup splash is missing.');
     const graph = stats.toJson({ all: false, ids: true, chunks: true, chunkModules: true,
       nestedModules: true, modules: true, reasons: true, entrypoints: true,
       assets: true, assetsSpace: Infinity, modulesSpace: Infinity, chunkModulesSpace: Infinity,
