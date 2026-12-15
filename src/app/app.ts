@@ -30,9 +30,10 @@ import { Icon } from '../components/icon.ts';
 import { AppIcon } from './shell/app-icon.ts';
 import { deliverDueCheckInNotifications } from '../features/work/solve-it-grid/check-in-notifications.ts';
 
-import { defineComponent, type PropType, computed, createApp, h, KeepAlive, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { defineComponent, type PropType, computed, createApp, h, KeepAlive, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 
-import { lazyComponent } from '../components/lazy-component.ts';
+import { lazyComponent, reloadWorkspaceKey } from '../components/lazy-component.ts';
+import { requestLeave } from '../core/browser/leave-guards.ts';
 
 const GlobalStatistics = lazyComponent(() => import(/* webpackChunkName: "page-global-statistics" */ '../components/statistics/global-statistics.ts').then(module => module.GlobalStatistics));
 const WorkspaceTools = lazyComponent(() => import(/* webpackChunkName: "page-workspace-tools" */ './workspace/workspace-tools.ts').then(module => module.WorkspaceTools));
@@ -67,6 +68,13 @@ const App = defineComponent({
     onBeforeUnmount(unsubscribeStudy);
     const cloudSync = useCloudSync(accountSession, workspace, () =>
       safePullRoute && !studyActive && document.visibilityState === 'visible');
+    provide(reloadWorkspaceKey, async () => {
+      if (!cloudSync.canReload()) throw new Error('Wait for the current account or synchronization operation to finish.');
+      if (!requestLeave()) return;
+      await workspace.flushForReload();
+      if (!cloudSync.canReload()) throw new Error('Synchronization started. Reload after it finishes.');
+      window.location.reload();
+    });
     // Reminder delivery lives in the app shell, not in the grid view, so
     // navigating to another Dynamic Learner app does not stop notifications.
     function checkDueReminders() {

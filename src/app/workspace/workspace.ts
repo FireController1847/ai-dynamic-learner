@@ -468,6 +468,22 @@ export function useWorkspace() {
   /** Cloud sync reads the same validated, durable snapshot as a manual backup.
    * Never expose an unsaved Vue draft or a partial compatibility projection.
    */
+  // A chunk recovery may only reload after the current local observer has drained.
+  async function flushForReload(): Promise<void> {
+    const current = observer;
+    if (!ready.value || disposed || refreshing || needsReconcile.value || storageProblem.value ||
+        compatibility.value?.mode !== 'normal' || !current) {
+      throw new Error('The workspace is not ready to reload safely. Resolve the storage warning or download a recovery copy first.');
+    }
+    await nextTick();
+    await current.flush();
+    await current.settle();
+    if (observer !== current || current.hasPendingChanges() || current.hasFailed() ||
+        needsReconcile.value || storageProblem.value || !ready.value || refreshing || disposed) {
+      throw new Error('Recent edits could not be confirmed saved. Download a recovery copy before reloading.');
+    }
+  }
+
   async function cloudSnapshot(): Promise<{ json: string; workspaceId: string; authoredRevision: number; commitSequence: number }> {
     if (!ready.value || disposed || refreshing || needsReconcile.value ||
       compatibility.value?.mode !== 'normal') {
@@ -652,7 +668,7 @@ export function useWorkspace() {
     window.removeEventListener('pagehide', flushOnHide);
   });
 
-  return { state, ready, revision, committedRevision, cloudContentSequence, cloudSnapshot, useCloudWorkspace, compatibility, storageProblem, needsReconcile,
+  return { state, ready, revision, committedRevision, cloudContentSequence, cloudSnapshot, flushForReload, useCloudWorkspace, compatibility, storageProblem, needsReconcile,
     readBackup, replaceWorkspace, clearWorkspace, downloadBackup, downloadRawRescue,
     downloadLocalDraft, reloadSavedWorkspace, overwriteSavedWorkspace, backup };
 }

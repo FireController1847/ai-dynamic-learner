@@ -1071,8 +1071,13 @@ export function useCloudSync(session: AccountSessionController, workspace: Works
     document.removeEventListener('visibilitychange', checkSoon);
     if (cooldownTimer !== undefined) clearInterval(cooldownTimer);
   });
+  function canReload(): boolean {
+    return !running && !lockPending && !settingsBusy.value && !session.busy.value &&
+      !['loading', 'checking', 'syncing'].includes(status.value);
+  }
+
   return {
-    status, message, lastSyncedAt, handoffRequired, cooldownSeconds, online, checkSoon, resumeDeferred,
+    status, message, lastSyncedAt, handoffRequired, cooldownSeconds, online, checkSoon, resumeDeferred, canReload,
     automaticEnabled, settingsAvailable, settingsBusy, settingsError, setAutomatic,
     sync, downloadLocal, keepLocalWorkspace, useCloudWorkspace, eraseAccountData,
   };

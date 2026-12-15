@@ -1,6 +1,7 @@
 import './discovery.css';
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, useId, type VNode, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
+import { contentLoadMessage } from '../../../components/lazy-component.ts';
 import { inputValue } from '../../../core/browser/dom.ts';
 
 import { discoveryCategories, type DiscoveryEntry, type DiscoveryCatalogEntry } from './catalog.ts';
@@ -80,7 +81,7 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
           props.addPreset(preset);
           message.value = '';
         } catch (error) {
-          if (generation === lifecycle) message.value = error instanceof Error ? error.message : String(error);
+          if (generation === lifecycle) message.value = contentLoadMessage(error);
           return;
         } finally {
           if (generation === lifecycle) pending.value.delete(entry.id);
@@ -102,7 +103,7 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
           preview.value = { entry, content: catalog.preview(preset) };
           void nextTick(() => previewHeading.value?.focus({ preventScroll: true }));
         } catch (error) {
-          if (request === previewRequest) message.value = error instanceof Error ? error.message : String(error);
+          if (request === previewRequest) message.value = contentLoadMessage(error);
         }
       }
       function closePreview() {
