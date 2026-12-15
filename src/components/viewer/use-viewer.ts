@@ -102,6 +102,87 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
     return { moved };
   }
 
+  // Track touch contacts independently of a single-pointer drag. Once a pinch
+  // starts, consume the entire contact sequence, including the last finger up.
+  const touches = new Map<number, Point>();
+  let pinching = false;
+  let suppressTouchClick = false;
+  let pinch: { ids: [number, number]; distance: number; anchor: Point; zoom: number } | null = null;
+
+  function pinchGeometry(ids: [number, number]) {
+    const a = touches.get(ids[0]), b = touches.get(ids[1]);
+    const rect = canvas.value?.getBoundingClientRect();
+    if (!a || !b || !rect) return null;
+    return {
+      offset: { x: (a.x + b.x) / 2 - rect.left - rect.width / 2,
+        y: (a.y + b.y) / 2 - rect.top - rect.height / 2 },
+      distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+    };
+  }
+
+  function rebasePinch() {
+    const [a, b] = touches.keys();
+    if (a === undefined || b === undefined) { pinch = null; return; }
+    const ids: [number, number] = [a, b];
+    const geometry = pinchGeometry(ids);
+    if (!geometry) { pinch = null; return; }
+    const { offset, distance } = geometry;
+    pinch = { ids, distance, zoom: zoom.value, anchor: {
+      x: center.value.x + offset.x * 100 / zoom.value,
+      y: center.value.y + offset.y * 100 / zoom.value,
+    } };
+  }
+
+  function touchStart(event: PointerEvent, cancelItemDrag?: () => void): boolean {
+    if (event.pointerType !== 'touch') {
+      if (!touches.size) suppressTouchClick = false;
+      return false;
+    }
+    if (!touches.size) suppressTouchClick = false;
+    touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (touches.size < 2 && !pinching) return false;
+    if (!pinching) {
+      pinching = suppressTouchClick = true;
+      cancelItemDrag?.();
+      endDrag();
+    }
+    // Capture all contacts on the canvas, including contacts that began on a
+    // tile or edge. A capture transfer is not the end of a touch sequence.
+    for (const id of touches.keys()) canvas.value?.setPointerCapture(id);
+    if (!pinch) rebasePinch();
+    return true;
+  }
+
+  function touchMove(event: PointerEvent): boolean {
+    if (event.pointerType !== 'touch' || !touches.has(event.pointerId)) return false;
+    touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (!pinching) return false;
+    const geometry = pinch && pinchGeometry(pinch.ids);
+    if (pinch && geometry) {
+      changeZoom(pinch.zoom * geometry.distance / pinch.distance);
+      center.value = {
+        x: pinch.anchor.x - geometry.offset.x * 100 / zoom.value,
+        y: pinch.anchor.y - geometry.offset.y * 100 / zoom.value,
+      };
+    }
+    return true;
+  }
+
+  function touchEnd(event: PointerEvent): boolean {
+    if (event.pointerType !== 'touch' || !touches.delete(event.pointerId)) return false;
+    const consumed = pinching;
+    if (pinch?.ids.includes(event.pointerId)) rebasePinch();
+    if (!touches.size) { pinching = false; pinch = null; }
+    return consumed;
+  }
+
+  function suppressGestureClick(event: MouseEvent): boolean {
+    if (!suppressTouchClick || (event.detail === 0 && !(event instanceof PointerEvent && event.pointerType === 'touch'))) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  }
+
   // Trackpads send many small pixel deltas, including momentum after the gesture.
   let wheelDistance = 0;
   let lastWheel = -Infinity;
@@ -111,7 +192,7 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
     event.preventDefault();
     const pixelMode = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL;
     const delta = event.deltaY;
-    if (drag || !delta || Math.abs(event.deltaX) > Math.abs(delta)) return;
+    if (drag || pinching || !delta || Math.abs(event.deltaX) > Math.abs(delta)) return;
 
     if (pixelMode) {
       const now = performance.now();
@@ -128,6 +209,7 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
   function reset() {
     wheelDistance = 0;
     endDrag();
+    touches.clear(); pinch = null; pinching = suppressTouchClick = false;
     expanded.value = false;
     closeMenu(false);
   }
@@ -151,8 +233,8 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
         button('Fit', fit), button('Center', recenter),
         button('−', () => changeZoom(zoom.value - 25), { 'aria-label': 'Zoom out' }),
         h('label', { class: 'viewer-zoom' }, [
-          h('span', zoom.value + '%'),
-          h('input', { type: 'range', min: 25, max: 300, step: 25, value: zoom.value, 'aria-label': title + ' zoom',
+          h('span', Math.round(zoom.value) + '%'),
+          h('input', { type: 'range', min: 25, max: 300, step: 1, value: Math.round(zoom.value), 'aria-label': title + ' zoom',
             onInput: (event: Event) => changeZoom(Number((event.target as HTMLInputElement).value)) }),
         ]),
         button('+', () => changeZoom(zoom.value + 25), { 'aria-label': 'Zoom in' }),
@@ -175,5 +257,5 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
   }
 
   return { center, zoom, viewport, expanded, dragging, beginDrag, moveDrag, endDrag, wheel,
-    openMenu, viewActions, frame, button };
+    touchStart, touchMove, touchEnd, suppressGestureClick, openMenu, viewActions, frame, button };
 }

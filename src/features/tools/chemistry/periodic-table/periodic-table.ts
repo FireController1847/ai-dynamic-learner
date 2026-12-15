@@ -124,7 +124,7 @@ export const PeriodicTable = defineComponent({
     const viewer = useViewer('Periodic Table', canvas, { x: 0, y: 0 }, positionTable);
     const { center, zoom } = viewer;
     const coloring = useColoring();
-    const settingsOpen = ref(true);
+    const settingsOpen = ref(!window.matchMedia('(max-width: 830px)').matches);
     const settingsId = useId();
     const settingsToggle = ref<HTMLButtonElement | null>(null);
     const toggleSettings = () => { settingsOpen.value = !settingsOpen.value; };
@@ -138,15 +138,16 @@ export const PeriodicTable = defineComponent({
           y: center.value.y + (tile.top + tile.height / 2 - area.top - area.height / 2) * 100 / zoom.value,
         };
       });
-    });
+    }, () => viewer.viewport.value.width <= 680);
     let suppressClick = false;
+    onMounted(() => { if (!embed && !settingsOpen.value) positionTable(true); });
 
     // The canvas stays fixed behind the details panel. Only explicit positioning
     // actions and focus navigation need to account for the covered edge.
     function visibleArea() {
       const bounds = canvas.value?.getBoundingClientRect();
       const panel = explorer.panelElement.value?.getBoundingClientRect();
-      if (!bounds || !panel || explorer.expanded.value || coloring.active.value) return bounds;
+      if (!bounds || !panel || explorer.expanded.value || explorer.mobileDetail.value || coloring.active.value) return bounds;
       if (panel.width >= bounds.width) {
         return new DOMRect(bounds.left, panel.top <= bounds.top ? panel.bottom : bounds.top,
           bounds.width, bounds.height - panel.height);
@@ -161,7 +162,7 @@ export const PeriodicTable = defineComponent({
       if (!bounds || !area || !sheet.value) return;
       if (fitZoom) {
         const scale = Math.min(area.width / sheet.value.offsetWidth, area.height / sheet.value.offsetHeight);
-        zoom.value = Math.max(25, Math.min(100, Math.floor(scale * 4) * 25));
+        zoom.value = Math.max(25, Math.min(100, Math.floor(scale * 100)));
       }
       center.value = {
         x: (bounds.left + bounds.width / 2 - area.left - area.width / 2) * 100 / zoom.value,
@@ -226,6 +227,7 @@ export const PeriodicTable = defineComponent({
     }
 
     function pointerDown(event: PointerEvent) {
+      if (viewer.touchStart(event)) return;
       if (event.button !== 0 || !event.isPrimary || !canvas.value) return;
       suppressClick = false;
       if (event.target instanceof HTMLInputElement) return;
@@ -240,19 +242,24 @@ export const PeriodicTable = defineComponent({
 
     function renderCanvas() {
       return h('div', {
-        ref: canvas, inert: !embed && !coloring.active.value && explorer.expanded.value, role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
+        ref: canvas, inert: !embed && !coloring.active.value && (explorer.expanded.value || explorer.mobileDetail.value), role: 'group', tabindex: 0, 'aria-label': 'Periodic table viewer',
         class: ['viewer-canvas', 'periodic-table', !embed && coloring.active.value && 'pt-coloring', viewer.dragging.value && 'viewer-dragging'],
         ...(navigation ? {
           onWheel: wheel, onKeydown: keydown, onFocusin: revealFocus,
           onContextmenu: (event: MouseEvent) => {
             if (event.target instanceof HTMLInputElement) return;
+            if (viewer.suppressGestureClick(event)) return;
             event.preventDefault();
             if (event.target instanceof Element) openMenu(event.target, event.clientX, event.clientY);
           },
           onPointerdown: pointerDown,
-          onPointermove: (event: PointerEvent) => viewer.moveDrag(event),
-          onPointerup: endPointer, onPointercancel: endPointer, onLostpointercapture: endPointer,
+          onPointermove: (event: PointerEvent) => { if (!viewer.touchMove(event)) viewer.moveDrag(event); },
+          onPointerup: (event: PointerEvent) => { if (!viewer.touchEnd(event)) endPointer(event); },
+          onPointercancel: (event: PointerEvent) => { if (!viewer.touchEnd(event)) endPointer(event); },
+          onLostpointercapture: endPointer,
+          onDblclickCapture: viewer.suppressGestureClick,
           onClickCapture: (event: MouseEvent) => {
+            if (viewer.suppressGestureClick(event)) return;
             if (suppressClick && event.detail > 0) {
               event.preventDefault();
               event.stopPropagation();
@@ -311,7 +318,7 @@ export const PeriodicTable = defineComponent({
         }, { default: () => embed ? embed.panel() : coloring.active.value ? null : explorer.panel() })]);
       if (embed && !navigation) return h('div', { class: 'pt-static' }, [...actions, workspace]);
       const frame = viewer.frame(embed ? title(embed.mode.value) : coloring.active.value ? 'Coloring mode' : '118 elements', actions, workspace,
-        embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Scroll to zoom')]
+        embed ? [h('span', { class: 'viewer-summary' }, 'Drag to pan · Pinch or scroll to zoom')]
           : coloring.active.value ? coloring.footer() : explorer.footer());
       if (embed) return frame;
 

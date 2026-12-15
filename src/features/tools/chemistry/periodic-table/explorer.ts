@@ -1,4 +1,4 @@
-import { computed, h, nextTick, ref, Transition, type VNode } from 'vue';
+import { computed, h, nextTick, ref, Transition, watch, type VNode } from 'vue';
 import { elements, type ElementSymbol } from './elements.ts';
 import { axisNote, explanation, isMetric, label, makeScale, metrics, missingColor, modes, positions, symbols, title, type Mode } from './properties.ts';
 import { properties } from './reference.ts';
@@ -18,7 +18,7 @@ function button(text: string, run: () => void, pressed?: boolean) {
   return h('button', { type: 'button', class: 'quiet-button', 'aria-pressed': pressed, onClick: run }, text);
 }
 
-export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
+export function useExplorer(reveal: (symbol: ElementSymbol) => void, narrow: () => boolean) {
   const mode = ref<Mode>('family');
   const ionLabels = ref(false);
   const group = ref(0), period = ref(0), category = ref(''), groupingId = ref('');
@@ -39,6 +39,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     choose(s);
     if (opening) {
       await nextTick();
+      if (mobileDetail.value) return;
       const panel = panelElement.value?.getBoundingClientRect();
       // Keep information on the right (bottom on narrow viewers). Reveal the
       // selected tile instead of moving the panel over to the settings side.
@@ -60,6 +61,20 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   }
 
   const compare = ref(false), showKey = ref(false);
+  const mobileDetail = computed(() => narrow() && selected.value.length > 0 && !compare.value);
+  watch(mobileDetail, active => {
+    if (active) void nextTick(() => {
+      panelElement.value?.scrollTo(0, 0);
+      panelElement.value?.querySelector<HTMLButtonElement>('.pt-close')?.focus({ preventScroll: true });
+    });
+  });
+
+  function closePanel() {
+    // Keep active filters independent of the panel's presentation.
+    expanded.value = false;
+    selected.value = [];
+    compare.value = showKey.value = showIonReference.value = false;
+  }
   const scale = computed(() => makeScale(mode.value));
   const query = computed(() => search.value.toLowerCase().trim().replaceAll(' ', ''));
   const matches = computed(() => symbols.filter(s => {
@@ -185,34 +200,32 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
   function panel() {
     if (!showKey.value && !selected.value.length && !compare.value && !ionReferenceVisible.value) return null;
     return h('aside', {
-      ref: panelElement, class: ['pt-panel', compare.value && 'pt-compare', expanded.value && 'pt-wide'],
+      ref: panelElement, class: ['pt-panel', compare.value && 'pt-compare', expanded.value && 'pt-wide', mobileDetail.value && 'pt-mobile-detail'],
       'aria-label': 'Table information',
       onKeydown: (event: KeyboardEvent) => {
-        if (event.key === 'Escape' && expanded.value) { event.stopPropagation(); expanded.value = false; }
+        if (event.key !== 'Escape') return;
+        if (mobileDetail.value) { event.stopPropagation(); closePanel(); }
+        else if (expanded.value) { event.stopPropagation(); expanded.value = false; }
       },
     }, [
       h('div', { class: 'pt-heading' }, [
         h('strong', compare.value ? 'Compare elements' : selected.value.length ? 'Element details' : ionReferenceVisible.value ? 'Ion reference' : 'Legend'),
-        selected.value.length ? h('button', {
+        selected.value.length && (!mobileDetail.value || expanded.value) ? h('button', {
           type: 'button', class: 'quiet-button pt-detail-toggle', 'aria-expanded': expanded.value,
           'aria-label': expanded.value ? 'Restore details' : 'Expand details',
           title: expanded.value ? 'Restore details' : 'Expand details',
           onClick: () => { expanded.value = !expanded.value; panelElement.value?.scrollTo(0, 0); },
         }, [h(Icon, { name: expanded.value ? 'close-fullscreen' : 'open-in-full' })]) : null,
-        button('Close', () => {
-          // The panel owns presentation and selection, not the active filters.
-          expanded.value = false;
-          selected.value = [];
-          compare.value = showKey.value = showIonReference.value = false;
-        }),
+        h('button', { type: 'button', class: 'quiet-button pt-close', onClick: closePanel },
+          mobileDetail.value ? 'Back to table' : 'Close'),
       ]),
-      revealSection(() => showKey.value && !expanded.value ? h('div', [
+      revealSection(() => showKey.value && !expanded.value && !mobileDetail.value ? h('div', [
         note.value ? h('p', note.value) : null,
         legend(),
       ]) : null),
       revealSection(() => selected.value.length || compare.value ? h('div', { class: 'pt-detail-body' },
         details(selected.value, compare.value, s => choose(s))) : null),
-      revealSection(() => ionReferenceVisible.value && grouping.value && !expanded.value ? groupingReference(grouping.value) : null),
+      revealSection(() => ionReferenceVisible.value && grouping.value && !expanded.value && !mobileDetail.value ? groupingReference(grouping.value) : null),
     ]);
   }
 
@@ -231,7 +244,7 @@ export function useExplorer(reveal: (symbol: ElementSymbol) => void) {
     mode: mode.value, ionLabels: ionLabels.value, group: group.value, period: period.value, selected: selected.value,
     matches: new Set(matches.value), color: scale.value.color,
   }));
-  return { display, controls, referenceControl, panel, panelElement, footer, click, axis, expand, expanded };
+  return { display, controls, referenceControl, panel, panelElement, footer, click, axis, expand, expanded, mobileDetail };
 }
 
 export type Display = ReturnType<typeof useExplorer>['display']['value'];

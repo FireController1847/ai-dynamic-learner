@@ -435,3 +435,55 @@
   .pt-page .fl-workspace.fl-no-right:not(.fl-no-left) { grid-template-rows: minmax(0, 1fr) minmax(0, .55fr); }
   .pt-page .fl-left { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Keep the table usable on phones, and give a single element its own reading
+   surface instead of squeezing the atom and facts into a short overlay. */
+@container pt (max-width: 680px) {
+  .pt-explorer .pt-panel:not(.pt-wide) {
+    inset: 40% 0 0;
+    width: 100%;
+    padding-inline: 12px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--page-background);
+  }
+  .pt-explorer .pt-panel .quiet-button { min-height: 40px; }
+  .pt-explorer .pt-panel .pt-heading { padding-block: 10px; }
+  .pt-explorer .pt-mobile-detail .pt-models { font-size: 18px; }
+  .pt-explorer .pt-mobile-detail .pt-atom { width: min(100%, 240px); }
+  .pt-explorer .pt-panel .pt-facts { font-size: 13px; }
+  .pt-explorer .pt-panel .pt-facts :is(th, td) { padding-block: 8px; }
+  .pt-explorer .pt-panel .pt-ion-badges span { font-size: 12px; }
+  .pt-explorer .pt-panel .pt-ion-table { table-layout: fixed; }
+  .pt-explorer .pt-panel .pt-ion-table :is(th, td) { white-space: normal; }
+}
+@container (max-width: 560px) {
+  .pt-page .fl-workspace.fl-no-right:not(.fl-no-left) {
+    grid-template-rows: minmax(0, 1fr) minmax(0, .35fr);
+  }
+  .pt-page .pt-settings :is(select, input, .quiet-button) { min-height: 40px; font-size: 14px; }
+}
+
+.pt-explorer .pt-panel.pt-mobile-detail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 0;
+  padding-inline: clamp(12px, 4cqi, 24px);
+  font-size: 14px;
+  background: var(--page-background);
+}
+.pt-page .viewer-frame:has(.pt-mobile-detail:not(.pt-panel-motion-leave-active)) {
+  grid-template-rows: minmax(0, 1fr);
+}
+.pt-page .viewer-frame:has(.pt-mobile-detail:not(.pt-panel-motion-leave-active)) > :is(.fl-header, .viewer-toolbar, .fl-footer) {
+  display: none;
+}
+@container (max-width: 680px) {
+  .pt-page .fl-workspace:has(.pt-mobile-detail:not(.pt-panel-motion-leave-active)) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "center";
+  }
+  .pt-page .fl-workspace:has(.pt-mobile-detail:not(.pt-panel-motion-leave-active)) > .pt-settings {
+    display: none;
+  }
+}

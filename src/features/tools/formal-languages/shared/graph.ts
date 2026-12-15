@@ -73,6 +73,7 @@ export const AutomataGraph = defineComponent({
       return from && to ? { kind: 'edge', from, to } : null;
     }
     function contextMenu(event: MouseEvent) {
+      if (viewer.suppressGestureClick(event)) return;
       event.preventDefault();
       const element = event.target instanceof Element ? event.target : null;
       const target = targetAt(element);
@@ -132,6 +133,7 @@ export const AutomataGraph = defineComponent({
       return { x: p.x, y: p.y };
     }
     function pointerDown(event: PointerEvent) {
+      if (viewer.touchStart(event, resetInteraction)) return;
       if (event.button !== 0 || !event.isPrimary) return;
       const target = event.target instanceof Element ? event.target : null;
       const edge = target?.closest('[data-edge-from]');
@@ -144,6 +146,7 @@ export const AutomataGraph = defineComponent({
       viewer.beginDrag(event, canvas, Math.hypot(matrix.a, matrix.b));
     }
     function pointerMove(event: PointerEvent) {
+      if (viewer.touchMove(event)) return;
       const d = drag;
       viewer.moveDrag(event, d?.state ? (dx, dy) => {
         if (!d.state || !d.original || props.tool !== 'select') return;
@@ -202,8 +205,9 @@ export const AutomataGraph = defineComponent({
           if (rect) openMenu({ kind: 'background', point: center.value }, rect.left + rect.width / 2, rect.top + rect.height / 2, svg.value);
         },
         onPointerdown: pointerDown, onPointermove: pointerMove,
-        onPointerup: (event: PointerEvent) => endPointer(event),
-        onPointercancel: (event: PointerEvent) => endPointer(event, true),
+        onPointerup: (event: PointerEvent) => { if (!viewer.touchEnd(event)) endPointer(event); },
+        onPointercancel: (event: PointerEvent) => { if (!viewer.touchEnd(event)) endPointer(event, true); },
+        onClickCapture: viewer.suppressGestureClick, onDblclickCapture: viewer.suppressGestureClick,
         onLostpointercapture: (event: PointerEvent) => endPointer(event, true),
         onWheel: (event: WheelEvent) => viewer.wheel(event, world(event)),
       }, [

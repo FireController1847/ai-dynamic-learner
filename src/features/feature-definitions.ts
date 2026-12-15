@@ -58,13 +58,13 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   },
   {
     id: 'finite-automata', label: 'Finite Automata', icon: 'finite-automata',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.2.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.3.0',
     image: 'assets/app-icons/webp/finite-automata.webp',
     description: 'Draw deterministic finite automata, inspect transitions, and trace words through states.',
   },
   {
     id: 'transition-graph', label: 'Transition Graph', icon: 'transition-graph',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.2.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.3.0',
     image: 'assets/app-icons/webp/transition-graph.webp',
     description: 'Draw nondeterministic word-labeled graphs and explore accepting paths.',
   },
@@ -76,25 +76,25 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   },
   {
     id: 'pushdown-automata', label: 'Pushdown Automata', icon: 'pushdown-automata',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.0',
     image: 'assets/app-icons/webp/pushdown-automata.webp',
     description: 'Build deterministic, nondeterministic and two-stack pushdown machines and explore their execution.',
   },
   {
     id: 'post-machine', label: 'Post Machine', icon: 'post-machine',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.0',
     image: 'assets/app-icons/webp/post-machine.webp',
     description: 'Build FIFO-store instruction machines and step through their execution.',
   },
   {
     id: 'turing-machine', label: 'Turing Machine', icon: 'turing-machine',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.1.1',
+    group: 'tools', homeFolder: 'formal-languages', version: '1.2.0',
     image: 'assets/app-icons/webp/turing-machine.webp',
     description: 'Explore deterministic Turing machines with a writable tape, explicit halts and execution traces.',
   },
   {
     id: 'periodic-table', label: 'Periodic Table', icon: 'periodic-table',
-    group: 'tools', homeFolder: 'chemistry', version: '1.2.5',
+    group: 'tools', homeFolder: 'chemistry', version: '1.3.0',
     image: 'assets/app-icons/webp/periodic-table.webp',
     description: 'Explore periodic trends, inspect electron shells, and compare elements.',
   },
@@ -190,7 +190,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'guide', label: 'Guide', icon: 'document',
     group: 'master',
-    version: '2.23.1',
+    version: '2.24.0',
     image: 'assets/app-icons/webp/guide.webp',
     description: 'Teach and explore ideas through interactive map lessons, Teaching Blocks, or simple lists.',
     metadata: {
@@ -207,7 +207,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'knowledge-check', label: 'Review', icon: 'checklist',
     group: 'master',
-    version: '1.56.2',
+    version: '1.57.0',
     image: 'assets/app-icons/webp/knowledge-check.webp',
     description: 'Make knowledge sets to study, quiz yourself, or take a test.',
     metadata: {

@@ -37,10 +37,12 @@
   .viewer-frame-expanded { inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
     max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 }
-@media (max-width: 420px) and (pointer: coarse) {
+@media (max-width: 560px) and (pointer: coarse) {
   /* The adjacent +/- and reset buttons retain all zoom operations. */
   .viewer-toolbar { gap: 4px; padding-inline: 4px; }
+  .viewer-toolbar .quiet-button { min-width: 34px; }
   .viewer-zoom input { display: none; }
   .viewer-zoom span { min-width: 34px; }
   .viewer-expand { margin-left: auto; }
 }
+
