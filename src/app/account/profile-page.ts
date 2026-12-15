@@ -281,6 +281,7 @@ export const ProfilePage = defineComponent({
       const authenticated = props.session.state.value.status === 'authenticated';
       const sync = props.cloudSync;
       const synchronizing = ['checking', 'syncing'].includes(sync.status.value);
+      const needsAttention = sync.status.value === 'error';
       if (!authenticated) {
         return h('section', { class: 'profile-page profile-page--sign-in', 'aria-label': 'Account access' }, [
           h(AccountAccessPanel, { session: props.session }),
@@ -296,16 +297,16 @@ export const ProfilePage = defineComponent({
           ]),
           profileCard(),
           h('div', {
-            class: ['profile-sync-warning', { 'is-syncing': synchronizing }],
-            role: synchronizing ? 'alert' : 'status', 'aria-atomic': 'true',
+            class: ['profile-sync-warning', { 'is-syncing': synchronizing, 'needs-attention': needsAttention }],
+            role: synchronizing || needsAttention ? 'alert' : 'status', 'aria-atomic': 'true',
           }, [
             h(Icon, { name: synchronizing ? 'refresh-cw' : 'cloud-alert',
               class: synchronizing ? 'profile-cloud-sync-spinner' : '' }),
             h('div', { class: 'profile-sync-warning-copy' }, [
-              h('strong', synchronizing ? 'Synchronization in progress' : 'Cloud synchronization limits'),
+              h('strong', synchronizing ? 'Synchronization in progress' : needsAttention ? 'Synchronization needs attention' : 'Cloud synchronization limits'),
               h('span', synchronizing
                 ? 'Do not navigate away, refresh this page, or close your browser until synchronization finishes.'
-                : 'Cloud sync has size and frequency limits. Keep local backups.'),
+                : needsAttention ? sync.message.value : 'Cloud sync has size and frequency limits. Keep local backups.'),
             ]),
           ]),
           h('section', { class: 'profile-identities profile-cloud-sync', 'aria-label': 'Cloud synchronization' }, [
@@ -328,18 +329,18 @@ export const ProfilePage = defineComponent({
                 h('span', sync.cooldownSeconds.value > 0 ? 'Sync (' + sync.cooldownSeconds.value + 's)' : 'Sync now'),
               ]),
             ]),
-            h('p', { role: 'status' }, sync.online.value ? sync.message.value :
+            h('p', { role: 'status' }, sync.online.value ? (needsAttention ? 'Local work remains on this device.' : sync.message.value) :
               'Offline. Changes remain saved on this device. Automatic synchronization resumes when enabled and online.'),
             sync.settingsAvailable.value ? h('div', { class: 'profile-sync-preference' }, [
               h('div', { class: 'profile-sync-preference-copy' }, [
                 h('label', { for: 'profile-auto-sync', class: 'profile-field-title' }, 'Automatic synchronization'),
                 h('span', { id: 'profile-auto-sync-help', class: 'profile-field-hint' },
-                  'Automatically sync changes across your devices. This setting applies to your account.'),
+                  sync.automaticRequiresSync.value ? 'Synchronize a new workspace manually before enabling automatic sync.' : 'Automatically sync changes across your devices. This setting applies to your account.'),
               ]),
               h('label', { class: 'profile-sync-toggle' }, [
                 h('input', { id: 'profile-auto-sync', type: 'checkbox', role: 'switch',
                   'aria-describedby': 'profile-auto-sync-help', checked: sync.automaticEnabled.value,
-                  disabled: props.session.busy.value || sync.settingsBusy.value || !sync.online.value || (!sync.automaticEnabled.value && ['checking','syncing','loading'].includes(sync.status.value)),
+                  disabled: props.session.busy.value || sync.settingsBusy.value || sync.automaticRequiresSync.value || !sync.online.value || (!sync.automaticEnabled.value && ['checking','syncing','loading'].includes(sync.status.value)),
                   onChange: (event: Event) => {
                     if (event.target instanceof HTMLInputElement) {
                       const enabled = event.target.checked;

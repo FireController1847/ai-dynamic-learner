@@ -99,7 +99,7 @@ export function useCloudProfile(session: AccountSessionController) {
       if (!validResponse(result)) throw new Error('The saved account profile is invalid.');
       profile.value = result.profile;
       revision.value = result.revision;
-      notice.value = 'Profile saved and available on your other devices.';
+      notice.value = 'Profile saved.';
       state.value = 'ready';
     } catch (cause) {
       if (current === generation && id === accountId()) {

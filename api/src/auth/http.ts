@@ -59,14 +59,32 @@ export function requireOrigin(request: Request, env: RuntimeEnv): void {
   // Origin validation protects credentialed cookie endpoints against cross-site form CSRF.
   if (!allowOrigin(request, env)) throw new ApiError(403, 'Origin not allowed.');
 }
-export async function readJson(request: Request, maxLength = 8192): Promise<Record<string, unknown>> {
+export async function readJson(request: Request, maxLength = 8192, onBytes?: (bytes: number) => Promise<void>): Promise<Record<string, unknown>> {
   if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) {
     throw new ApiError(415, 'JSON body required.');
   }
   const len = Number(request.headers.get('Content-Length') ?? 0);
   if (len > maxLength) throw new ApiError(413, 'Request too large.');
-  const raw = await request.text();
-  if (raw.length > maxLength) throw new ApiError(413, 'Request too large.');
+  const reader = request.body?.getReader();
+  const decoder = new TextDecoder();
+  let raw = '';
+  let bytes = 0;
+  if (reader) {
+    try {
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        bytes += chunk.value.byteLength;
+        if (bytes > maxLength) {
+          await reader.cancel();
+          throw new ApiError(413, 'Request too large. Reduce the size of the uploaded data.');
+        }
+        raw += decoder.decode(chunk.value, { stream: true });
+      }
+      raw += decoder.decode();
+    } finally { reader.releaseLock(); }
+  }
+  if (onBytes) await onBytes(bytes);
   try {
     const value: unknown = JSON.parse(raw);
     if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>;

@@ -1,9 +1,9 @@
-import { db, now, rateLimit } from './auth/db';
+import { db, now } from './auth/db';
+import { chargeUpload, MAX_RECORD_BYTES, quotaError, syncRate } from './sync-quotas';
 import { ApiError, readJson, respond } from './auth/http';
 import { syncAccountId } from './sync';
 import type { RuntimeEnv } from './auth/types';
 
-const MAX_RECORD_BYTES = 1_500_000; // leave room for SQLite row/key overhead
 const MAX_REQUEST = 2_000_000;
 const MAX_BATCH = 40; // bounded D1 batch and Worker subrequests
 const MAX_STAGE = 100_000;
@@ -20,7 +20,7 @@ const KEY_FIELDS: Record<string, readonly string[]> = {
   solveItTaskSets: ['id'], solveItTasks: ['setId','id'],
   statisticsMeta: [], statisticsApps: ['app'], statisticsEntries: ['app','id'],
 };
-type Head = { revision: number; digest: string; last_batch: string; updated_at: number; legacy_revision: number; legacy_digest: string | null; migration_digest: string | null; deleted: number };
+type Head = { revision: number; digest: string; last_batch: string; updated_at: number; legacy_revision: number; legacy_digest: string | null; migration_digest: string | null; deleted: number; min_revision: number };
 type Row = { record_key: string; collection: string; revision: number; digest: string | null; data: string | null; data_bytes: number };
 type Change = { key: string; collection: string; digest: string | null; data: string | null; bytes: number };
 type Batch = { expected: number; digest: string; id: string; count: number; automatic: boolean; legacyDigest: string | null };
@@ -63,7 +63,7 @@ async function changes(value: unknown): Promise<Change[]> {
       throw new ApiError(400,'Invalid record data.');
     }
     const bytes = new TextEncoder().encode(row.data);
-    if (bytes.length > MAX_RECORD_BYTES) throw new ApiError(413,'A record exceeds the cloud record size limit.');
+    if (bytes.length > MAX_RECORD_BYTES) throw new ApiError(413,collection==='notebookDocuments' ? 'A Notebook document exceeds the 1.5 MiB cloud limit. Back it up and split or reduce it before syncing.' : 'A workspace record exceeds the 1.5 MiB cloud limit. Back it up and reduce its size before syncing.');
     let data: Record<string,unknown>;
     try { data = object(JSON.parse(row.data)); } catch { throw new ApiError(400,'Invalid record JSON.'); }
     if (Object.hasOwn(data,'workspaceId') || fields.some((field,i) => data[field] !== parts[i+1]) ||
@@ -90,7 +90,7 @@ async function guardAutomatic(request: Request, env: RuntimeEnv, account: string
   }
 }
 async function current(env: RuntimeEnv, account: string): Promise<Head | null> {
-  return db(env).prepare('SELECT revision,digest,last_batch,updated_at,legacy_revision,legacy_digest,migration_digest,deleted FROM cloud_record_heads WHERE account_id=?')
+  return db(env).prepare('SELECT revision,digest,last_batch,updated_at,legacy_revision,legacy_digest,migration_digest,deleted,min_revision FROM cloud_record_heads WHERE account_id=?')
     .bind(account).first<Head>();
 }
 async function legacy(env: RuntimeEnv, account: string) {
@@ -103,21 +103,23 @@ export async function recordSyncSettings(request: Request, env: RuntimeEnv): Pro
   if (request.method === 'POST') {
     const input = await readJson(request);
     if (typeof input.automatic !== 'boolean') throw new ApiError(400,'Invalid automatic synchronization preference.');
-    await rateLimit(env,request,'record-sync-settings',account,60,3600);
+    await syncRate(env,request,'record-sync-settings',account,60,600);
     const changed = await db(env).prepare('INSERT INTO cloud_sync_preferences(account_id,automatic) SELECT ?,? WHERE (?=0 OR NOT EXISTS(SELECT 1 FROM cloud_record_heads WHERE account_id=? AND deleted=1)) ' +
       'ON CONFLICT(account_id) DO UPDATE SET automatic=excluded.automatic').bind(account,input.automatic?1:0,input.automatic?1:0,account).run();
     if (!changed.meta.changes) throw new ApiError(409,'Manually synchronize a new workspace before enabling automatic synchronization.');
     return respond({accountId:account,automatic:input.automatic});
   }
+  await syncRate(env,request,'record-sync-read',account,1200,12000);
   return respond({accountId:account,automatic:await automaticEnabled(env,account)});
 }
 export async function recordSyncManifest(request: Request, env: RuntimeEnv): Promise<Response> {
   const account = await syncAccountId(request,env);
+  await syncRate(env,request,'record-sync-read',account,1200,12000);
   const auto = await automaticEnabled(env,account);
   const head = await current(env,account);
   if (head) return respond({accountId:account,automatic:auto,protocol:2,revision:head.revision,
     digest:head.digest,uploadId:head.last_batch,chunks:0,units:0,updatedAt:head.updated_at,
-    legacyRevision:head.legacy_revision,legacyDigest:head.legacy_digest,migrationDigest:head.migration_digest,deleted:head.deleted===1});
+    legacyRevision:head.legacy_revision,legacyDigest:head.legacy_digest,migrationDigest:head.migration_digest,deleted:head.deleted===1,minRevision:head.min_revision});
   const old = await legacy(env,account);
   if (old && old.revision > 0) {
     if (!old.upload_id || !old.digest || !old.chunk_count || !old.total_units) throw new ApiError(503,'Legacy cloud snapshot is incomplete.');
@@ -130,6 +132,7 @@ export async function recordSyncManifest(request: Request, env: RuntimeEnv): Pro
 export async function recordSyncPage(request: Request, env: RuntimeEnv): Promise<Response> {
   const account = await syncAccountId(request,env);
   await guardAutomatic(request,env,account);
+  await syncRate(env,request,'record-sync-read',account,1200,12000);
   const url = new URL(request.url);
   const revision = number(Number(url.searchParams.get('revision')),1);
   const since = number(Number(url.searchParams.get('since') ?? 0),0,revision);
@@ -139,6 +142,7 @@ export async function recordSyncPage(request: Request, env: RuntimeEnv): Promise
   const indexOnly = url.searchParams.get('index') === '1';
   const head = await current(env,account);
   if (!head || head.revision !== revision) throw new ApiError(409,'The cloud workspace changed. Retry synchronization.');
+  if (since > 0 && since < head.min_revision) throw new ApiError(409,'Cloud deletion history expired. Reload Dynamic Learner and perform a full synchronization.');
   if (since > 0 && since <= head.legacy_revision) throw new ApiError(409,'A full record download is required after migration.');
   // Limit response size before D1 returns record payloads. A page normally
   // contains up to 128 records; large documents reduce its size.
@@ -153,7 +157,8 @@ export async function recordSyncPage(request: Request, env: RuntimeEnv): Promise
   ).bind(account,cursorRevision,cursor,since,revision,since,PAGE_SIZE+1,account,PAGE_SIZE,indexOnly?1:0,PAGE_BYTES).all<Row>();
   const result = rows.results;
   // A second head check avoids presenting records from different revisions.
-  if ((await current(env,account))?.revision !== revision) throw new ApiError(409,'The cloud workspace changed. Retry synchronization.');
+  const after = await current(env,account);
+  if (after?.revision !== revision || (since>0 && since<after.min_revision)) throw new ApiError(409,'The cloud workspace changed or deletion history expired. Retry synchronization.');
   // Only a genuinely exhausted page terminates. For a byte-limited page,
   // determine whether there are further rows using its last key.
   const last = result.at(-1);
@@ -176,7 +181,8 @@ async function checkExpected(env: RuntimeEnv, account: string, b: Batch): Promis
 export async function recordSyncStage(request: Request, env: RuntimeEnv): Promise<Response> {
   const account = await syncAccountId(request,env);
   await guardAutomatic(request,env,account);
-  const input = await readJson(request,MAX_REQUEST);
+  await syncRate(env,request,'record-sync-stage',account,3000,30000);
+  const input = await readJson(request,MAX_REQUEST,bytes=>chargeUpload(env,account,bytes));
   const b = batch(input,request);
   const rows = await changes(input.changes);
   if (!rows.length || rows.length>b.count || b.count===0) throw new ApiError(400,'Invalid staged record count.');
@@ -185,27 +191,26 @@ export async function recordSyncStage(request: Request, env: RuntimeEnv): Promis
   // Bound abandoned stages, retaining all published and legacy data.
   await database.prepare('DELETE FROM cloud_record_stages WHERE account_id=? AND created_at<?')
     .bind(account,now()-6*3600).run();
-  await rateLimit(env,request,'record-sync-stage',account,3000,3600);
   const meta = database.prepare('INSERT OR IGNORE INTO cloud_record_stages(account_id,batch_id,expected_revision,digest,record_count,legacy_digest,automatic,created_at) ' +
     'VALUES(?,?,?,?,?,?,?,?)').bind(account,b.id,b.expected,b.digest,b.count,b.legacyDigest,b.automatic?1:0,now());
   const operations = rows.map(row=>database.prepare(
     'INSERT OR IGNORE INTO cloud_record_stage_rows(account_id,batch_id,record_key,collection,digest,data,data_bytes) ' +
     'SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM cloud_record_stages WHERE account_id=? AND batch_id=? AND expected_revision=? AND digest=? AND record_count=? AND legacy_digest IS ? AND automatic=?)'
   ).bind(account,b.id,row.key,row.collection,row.digest,row.data,row.bytes,account,b.id,b.expected,b.digest,b.count,b.legacyDigest,b.automatic?1:0));
-  await database.batch([meta,...operations]);
+  try { await database.batch([meta,...operations]); } catch (error) { quotaError(error); }
   return respond({stored:true});
 }
 export async function recordSyncCommit(request: Request, env: RuntimeEnv): Promise<Response> {
   const account = await syncAccountId(request,env);
   await guardAutomatic(request,env,account);
-  const input = await readJson(request,MAX_REQUEST);
+  await syncRate(env,request,'record-sync-commit',account,120,1200);
+  const input = await readJson(request,MAX_REQUEST,bytes=>chargeUpload(env,account,bytes));
   const b = batch(input,request);
   const prior = await checkExpected(env,account,b);
   if (prior) return respond({revision:prior.revision,batchId:b.id});
   const staged = input.staged === true;
   const rows = staged ? [] : await changes(input.changes);
   if ((!staged && rows.length !== b.count) || b.count===0) throw new ApiError(400,'Invalid commit record count.');
-  await rateLimit(env,request,'record-sync-commit',account,120,3600);
   const database = db(env);
   // The head CAS and record mutations are in one D1 batch/transaction. Every
   // record write is conditional on this unique batch winning the head CAS.
@@ -224,7 +229,7 @@ export async function recordSyncCommit(request: Request, env: RuntimeEnv): Promi
     'AND (?=0 OR EXISTS(SELECT 1 FROM cloud_sync_heads h JOIN cloud_sync_uploads u ON u.id=h.upload_id AND u.account_id=h.account_id WHERE h.account_id=? AND u.digest=?)) AND '+permission+complete)
     .bind(account,b.expected+1,b.digest,b.id,token,timestamp,b.expected,b.legacyDigest,b.legacyDigest?b.digest:null,account,account,b.expected,b.expected,account,b.legacyDigest,b.automatic?1:0,account,...stageArgs);
   const won = 'EXISTS(SELECT 1 FROM cloud_record_heads WHERE account_id=? AND write_token=? AND revision=?)';
-  const upsert = ' ON CONFLICT(account_id,record_key) DO UPDATE SET collection=excluded.collection,revision=excluded.revision,digest=excluded.digest,data=excluded.data,data_bytes=excluded.data_bytes';
+  const upsert = ' ON CONFLICT(account_id,record_key) DO UPDATE SET collection=excluded.collection,revision=excluded.revision,digest=excluded.digest,data=excluded.data,data_bytes=excluded.data_bytes,changed_at=unixepoch()';
   const writes = staged ? [database.prepare('INSERT INTO cloud_records(account_id,record_key,collection,revision,digest,data,data_bytes) ' +
     'SELECT account_id,record_key,collection,?,digest,data,data_bytes FROM cloud_record_stage_rows WHERE account_id=? AND batch_id=? AND '+won+upsert)
     .bind(b.expected+1,account,b.id,account,token,b.expected+1)] : rows.map(row=>database.prepare(
@@ -232,11 +237,24 @@ export async function recordSyncCommit(request: Request, env: RuntimeEnv): Promi
   ).bind(account,row.key,row.collection,b.expected+1,row.digest,row.data,row.bytes,account,token,b.expected+1));
   const cleanup = staged ? [database.prepare('DELETE FROM cloud_record_stages WHERE account_id=? AND batch_id=? AND '+won)
     .bind(account,b.id,account,token,b.expected+1)] : [];
-  const result = await database.batch([update,insert,...writes,...cleanup]);
+  const before = database.prepare('UPDATE cloud_sync_usage SET prior_bytes=stored_bytes,prior_live=live_count,prior_rows=row_count WHERE account_id=? AND '+won)
+    .bind(account,account,token,b.expected+1);
+  const check = database.prepare('UPDATE cloud_sync_usage SET checked=checked+1 WHERE account_id=? AND '+won)
+    .bind(account,account,token,b.expected+1);
+  const result = await database.batch([update,insert,before,...writes,check,...cleanup]).catch(quotaError);
   if (!result[0]?.meta.changes && !result[1]?.meta.changes) {
     const h = await current(env,account);
     if (h?.last_batch === b.id && h.digest === b.digest && h.revision === b.expected+1) return respond({revision:h.revision,batchId:b.id});
     throw new ApiError(409,'The workspace changed, the staged batch is incomplete, or automatic sync was disabled.');
   }
   return respond({revision:b.expected+1,batchId:b.id});
+}
+
+export async function recordSyncCancel(request: Request, env: RuntimeEnv): Promise<Response> {
+  const account=await syncAccountId(request,env);
+  await syncRate(env,request,'record-sync-cancel',account,120,1200);
+  const input=await readJson(request);
+  if(typeof input.batchId!=='string'||!UUID.test(input.batchId)) throw new ApiError(400,'Invalid sync batch.');
+  await db(env).prepare('DELETE FROM cloud_record_stages WHERE account_id=? AND batch_id=?').bind(account,input.batchId).run();
+  return respond({cancelled:true});
 }

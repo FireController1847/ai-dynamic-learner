@@ -186,7 +186,7 @@
 
 .profile-account-data > h3 { margin: 0; }
 .profile-account-data > p { margin: 0; line-height: 1.6; }
-.profile-data-download { justify-self: start; }
+.profile-data-download { justify-self: end; }
 .profile-data-row {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
   padding-top: 14px; border-top: 1px solid var(--border-color);
@@ -209,7 +209,9 @@
 .profile-sync-warning > .ui-icon { margin-top: 1px; }
 .profile-sync-warning-copy { display: grid; gap: 3px; min-width: 0; }
 .profile-sync-warning strong { font-size: 14px; font-weight: 600; }
+.profile-sync-warning.needs-attention,
 .profile-sync-warning.is-syncing { color: var(--danger); border-color: var(--danger); background: var(--danger-tint); }
+.profile-sync-warning.needs-attention strong,
 .profile-sync-warning.is-syncing strong { font-weight: 700; }
 
 @media (max-width: 420px) {

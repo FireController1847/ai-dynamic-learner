@@ -1,3 +1,17 @@
+## v1.5.0
+
+<small data-utc="2026-12-15T22:30:00Z">2026-12-15 at 22:30 UTC</small>
+
+- **Cloud sync:** Enforce account storage, record, staging and daily upload limits, and independent account and network request budgets.
+- **Cloud sync:** Explain quota failures in the synchronization warning and Needs attention status, preserving local work; prevent oversized Notebook uploads.
+- **Profile:** Align the workspace backup action to the right, keep auto-sync unchecked and disabled after deleting data until a new workspace is synchronized, and simplify the profile-saved notice.
+- **Cloud maintenance:** Expire abandoned uploads and old deletion history safely, and retire legacy uploads while preserving recovery reads.
+
+<details>
+<summary>View commits</summary>
+Commit link will be added after publication.
+</details>
+
 ## v1.4.10
 
 <small data-utc="2026-12-15T22:22:32Z">2026-12-15 at 22:22 UTC</small>

@@ -3,8 +3,9 @@ import { completeReset, currentSession, register, requestReset, resendVerificati
   signIn, signOut, verifyEmail } from './auth/password';
 import { oauthCallback, oauthStart } from './auth/oauth';
 import { configuredEmail } from './auth/mail';
-import { syncGetManifest, syncGetChunk, syncStart, syncChunk, syncPublish } from './sync';
-import { recordSyncManifest, recordSyncSettings, recordSyncPage, recordSyncStage, recordSyncCommit } from './record-sync';
+import { syncGetManifest, syncGetChunk } from './sync';
+import { recordSyncManifest, recordSyncSettings, recordSyncPage, recordSyncStage, recordSyncCommit, recordSyncCancel } from './record-sync';
+import { cleanupSync } from './sync-quotas';
 import { getAccountProfile, saveAccountProfile } from './account-profile';
 import { requestDeletionCode, deleteAccount, deleteWorkspaceData } from './account-deletion';
 import type { RuntimeEnv, SocialProvider } from './auth/types';
@@ -40,6 +41,7 @@ async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
     if (request.method === 'POST') {
       requireOrigin(request, env);
       if (path === '/v2/sync/settings') return recordSyncSettings(request, env);
+      if (path === '/v2/sync/cancel') return recordSyncCancel(request, env);
       if (path === '/v2/sync/stage') return recordSyncStage(request, env);
       if (path === '/v2/sync') return recordSyncCommit(request, env);
     }
@@ -52,9 +54,9 @@ async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
     if (request.method === 'POST') {
       requireOrigin(request, env);
       switch (path) {
-        case '/v1/sync/start': return syncStart(request, env);
-        case '/v1/sync/chunk': return syncChunk(request, env);
-        case '/v1/sync/publish': return syncPublish(request, env);
+        case '/v1/sync/start':
+        case '/v1/sync/chunk':
+        case '/v1/sync/publish': throw new ApiError(409, 'Cloud synchronization was upgraded. Reload Dynamic Learner before uploading. Local data is unchanged.');
       }
     }
     return respond({ error: 'Not found.' }, 404);
@@ -99,6 +101,7 @@ async function handle(request: Request, env: RuntimeEnv): Promise<Response> {
   }
 }
 export default {
+  async scheduled(_controller, env): Promise<void> { await cleanupSync(env); },
   async fetch(request, env): Promise<Response> {
     try {
       // Only the configured frontend may make credentialed cross-origin calls.
