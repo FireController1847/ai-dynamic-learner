@@ -10,8 +10,6 @@
 @import './ai/prompt-exchange.css';
 @import './library/statistics.css';
 @import './shell/shell.css';
-@import './shell/changelog.css';
-@import './account/profile.css';
 @import './workspace/backup-reminders.css';
 @import './shell/theme.css';
 @import '../../packages/tips/src/tips.css';

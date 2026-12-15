@@ -11,7 +11,7 @@ import { useLibrarySelection } from '../../../components/library/use-library-sel
 import { libraryHome, focusLibraryDetail } from '../../../components/library/library-home.ts';
 import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { GuideAiImportWorkspace,type SimpleMapGuideImport,type SimpleGuideImport } from './ai/import.ts';
-import { GuideDiscovery } from './discovery.ts';
+import { lazyComponent } from '../../../components/lazy-component.ts';
 import type { GuidePreset } from './discovery-catalog.ts';
 import { GuideLibrary,type GuideLibraryHandle } from './library.ts';
 import { canMove,createSection,findItem,groupOptions,insertGuide,moveItem,type GuideTarget,type LibraryItem,type MapGuideData,type GuideMode,type GuideModel } from './library-model.ts';
@@ -22,6 +22,8 @@ import { layoutSpacedAiMap, GUIDE_AI_MAX_SPACED_TOPICS } from './ai/map-layout.t
 import { layoutMapTopics } from './map-graph.ts';
 import { GuideMapStudy } from './map-study.ts';
 import { createTeachingBlocksDemo } from './teaching-debug.ts';
+
+const GuideDiscovery = lazyComponent(() => import(/* webpackChunkName: "guide-discovery" */ './discovery.ts').then(module => module.GuideDiscovery));
 
 const MIN_LIBRARY_WIDTH=248, LIBRARY_WIDTH_KEY='dynamic-learner.ui.guide.library-width';
 const LEGACY_LIBRARY_WIDTH_KEY='dynamic-learner.ui.study-guide.library-width';

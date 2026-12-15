@@ -2,7 +2,6 @@ import './knowledge-check.css';
 import './ai/creation.css';
 import './knowledge-set.css';
 import './import-knowledge-set.css';
-import './publishing/publication-setup.css';
 import './review-motion.css';
 import { EntryStatistics } from '../../../components/statistics/entry-statistics.ts';
 import { useStatisticsVisits } from '../../../components/statistics/statistics-context.ts';
@@ -21,7 +20,7 @@ import { Icon } from '../../../components/icon.ts';
 import { LibraryEmptyState } from '../../../components/library/library-empty-state.ts';
 import { usePersistedPanelResize } from '../../../components/library/use-persisted-panel-resize.ts';
 import { KnowledgeCheckLibrary } from './library.ts';
-import { ReviewDiscovery } from './discovery.ts';
+import { lazyComponent } from '../../../components/lazy-component.ts';
 import type { DiscoveryPreset } from './discovery-catalog.ts';
 import { createId } from '../../../core/ids.ts';
 import { CheckBuilder } from './check-builder.ts';
@@ -35,6 +34,8 @@ import { addTutorialActionListener, type TutorialCleanup, type TutorialRequest }
 import {
   defineComponent, type PropType, computed, h, nextTick, onBeforeUnmount, onDeactivated, onMounted, ref,
 } from 'vue';
+
+const ReviewDiscovery = lazyComponent(() => import(/* webpackChunkName: "review-discovery" */ './discovery.ts').then(module => module.ReviewDiscovery));
 
 type SetupTarget = CheckTarget;
 

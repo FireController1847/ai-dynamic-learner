@@ -10,16 +10,16 @@ import { pageHref, useNavigation } from './shell/navigation.ts';
 import { useWorkspace } from './workspace/workspace.ts';
 import { STATISTICS_APPS } from '../core/library/statistics.ts';
 import { provideStatistics } from '../components/statistics/statistics-context.ts';
-import { GlobalStatistics } from '../components/statistics/global-statistics.ts';
-import { WorkspaceTools } from './workspace/workspace-tools.ts';
+
+
 import { BackupReminderBanner } from './workspace/backup-reminder-ui.ts';
 import { ThemeMenu, type ThemeMenuHandle } from './theme/theme-menu.ts';
 import { initializeTheme } from './theme/theme.ts';
 import { HomePage } from './shell/home-page.ts';
-import { LandingPage } from './landing/landing-page.ts';
+
 import { useLandingEntry } from './landing/landing-entry.ts';
-import { ChangelogPage } from './shell/changelog-page.ts';
-import { ProfilePage } from './account/profile-page.ts';
+
+
 import { configuredAuthProvider } from './account/auth-provider.ts';
 import { useAccountSession } from './account/auth-session.ts';
 import { useCloudSync } from './sync/cloud-sync.ts';
@@ -31,6 +31,14 @@ import { AppIcon } from './shell/app-icon.ts';
 import { deliverDueCheckInNotifications } from '../features/work/solve-it-grid/check-in-notifications.ts';
 
 import { defineComponent, type PropType, computed, createApp, h, KeepAlive, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+
+import { lazyComponent } from '../components/lazy-component.ts';
+
+const GlobalStatistics = lazyComponent(() => import(/* webpackChunkName: "page-global-statistics" */ '../components/statistics/global-statistics.ts').then(module => module.GlobalStatistics));
+const WorkspaceTools = lazyComponent(() => import(/* webpackChunkName: "page-workspace-tools" */ './workspace/workspace-tools.ts').then(module => module.WorkspaceTools));
+const LandingPage = lazyComponent(() => import(/* webpackChunkName: "page-landing-page" */ './landing/landing-page.ts').then(module => module.LandingPage));
+const ChangelogPage = lazyComponent(() => import(/* webpackChunkName: "page-changelog-page" */ './shell/changelog-page.ts').then(module => module.ChangelogPage));
+const ProfilePage = lazyComponent(() => import(/* webpackChunkName: "page-profile-page" */ './account/profile-page.ts').then(module => module.ProfilePage));
 
 initializeTheme();
 

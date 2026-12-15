@@ -9,13 +9,15 @@ import { ReviewAttemptHistory } from './attempt-history-view.ts';
 import type { ReviewAttempt } from './attempt-history.ts';
 import { ModePicker } from './mode-picker.ts';
 import { Icon } from '../../../components/icon.ts';
-import { PublicationSetup } from './publishing/publication-setup.ts';
+import { lazyComponent } from '../../../components/lazy-component.ts';
 import { KnowledgeSession } from './knowledge-session.ts';
 import { SessionSetup } from './session-setup.ts';
 import { settingsForMode, type SessionSettings } from './session-settings.ts';
 import { clearSession, pausedSessionSettings } from './parameterized-session.ts';
 import { enterReviewPanel, leaveReviewPanel, restoreReviewPanel } from './review-motion.ts';
 import { defineComponent, h, onDeactivated, ref, Transition, type PropType } from 'vue';
+
+const PublicationSetup = lazyComponent(() => import(/* webpackChunkName: "review-publication" */ './publishing/publication-setup.ts').then(module => module.PublicationSetup));
 
 export const KnowledgeSet = defineComponent({
   name: 'KnowledgeSet',

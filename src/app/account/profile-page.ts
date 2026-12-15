@@ -1,3 +1,4 @@
+import '../../styles/account/profile.css';
 import { defineComponent, h, onBeforeUnmount, ref, watch, type PropType } from 'vue';
 import { AccountAccessPanel } from './account-access-panel.ts';
 import { AccountDataSection } from './account-data-section.ts';

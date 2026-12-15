@@ -1,3 +1,4 @@
+import '../../styles/shell/changelog.css';
 import { computed, defineComponent, h, onBeforeUnmount, ref, watch } from 'vue';
 import { featureDefinitions } from '../../features/feature-definitions.ts';
 import { MarkdownContent } from '../../components/markdown/markdown-content.ts';

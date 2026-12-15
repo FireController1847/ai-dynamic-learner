@@ -1,3 +1,4 @@
+import './publication-setup.css';
 import { defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, Transition, type PropType } from 'vue';
 import { Icon } from '../../../../components/icon.ts';
 import { inputValue } from '../../../../core/browser/dom.ts';
