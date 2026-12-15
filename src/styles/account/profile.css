@@ -198,13 +198,19 @@
 .profile-delete-form [aria-pressed='true'] { color: var(--brand-text); background: var(--brand-tint); border-color: var(--brand); }
 
 .profile-sync-warning {
-  display: grid; gap: 5px; padding: 14px 18px; margin-bottom: -10px;
-  color: var(--danger); border: 2px solid var(--danger);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start;
+  gap: 10px; padding: 12px 14px; margin-bottom: -10px;
+  color: var(--warning); border: 2px solid var(--warning-border);
   border-radius: var(--radius-dialog);
-  background: color-mix(in srgb, var(--danger) 9%, var(--page-background));
-  line-height: 1.5; font-size: 14px;
+  background: var(--warning-tint);
+  line-height: 1.5; font-size: 13px;
+  transition: color var(--motion-normal), border-color var(--motion-normal), background-color var(--motion-normal);
 }
-.profile-sync-warning strong { font-size: 15px; font-weight: 700; }
+.profile-sync-warning > .ui-icon { margin-top: 1px; }
+.profile-sync-warning-copy { display: grid; gap: 3px; min-width: 0; }
+.profile-sync-warning strong { font-size: 14px; font-weight: 600; }
+.profile-sync-warning.is-syncing { color: var(--danger); border-color: var(--danger); background: var(--danger-tint); }
+.profile-sync-warning.is-syncing strong { font-weight: 700; }
 
 @media (max-width: 420px) {
   .profile-cloud-sync-heading { flex-wrap: wrap; }

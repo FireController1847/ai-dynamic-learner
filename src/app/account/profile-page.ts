@@ -280,6 +280,7 @@ export const ProfilePage = defineComponent({
     return () => {
       const authenticated = props.session.state.value.status === 'authenticated';
       const sync = props.cloudSync;
+      const synchronizing = ['checking', 'syncing'].includes(sync.status.value);
       if (!authenticated) {
         return h('section', { class: 'profile-page profile-page--sign-in', 'aria-label': 'Account access' }, [
           h(AccountAccessPanel, { session: props.session }),
@@ -294,12 +295,19 @@ export const ProfilePage = defineComponent({
             }, 'Sign out'),
           ]),
           profileCard(),
-          ['checking', 'syncing'].includes(sync.status.value) ? h('div', {
-            class: 'profile-sync-warning', role: 'alert',
+          h('div', {
+            class: ['profile-sync-warning', { 'is-syncing': synchronizing }],
+            role: synchronizing ? 'alert' : 'status', 'aria-atomic': 'true',
           }, [
-            h('strong', 'Synchronization in progress'),
-            h('span', 'Do not navigate away, refresh this page, or close your browser until synchronization finishes.'),
-          ]) : null,
+            h(Icon, { name: synchronizing ? 'refresh-cw' : 'cloud-alert',
+              class: synchronizing ? 'profile-cloud-sync-spinner' : '' }),
+            h('div', { class: 'profile-sync-warning-copy' }, [
+              h('strong', synchronizing ? 'Synchronization in progress' : 'Cloud synchronization limits'),
+              h('span', synchronizing
+                ? 'Do not navigate away, refresh this page, or close your browser until synchronization finishes.'
+                : 'Cloud sync has limits on workspace size and how often you can synchronize. Keep regular local backups of your work.'),
+            ]),
+          ]),
           h('section', { class: 'profile-identities profile-cloud-sync', 'aria-label': 'Cloud synchronization' }, [
             h('div', { class: 'profile-cloud-sync-heading' }, [
               h('span', { class: 'profile-cloud-sync-icon' }, h(Icon, {

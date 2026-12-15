@@ -19,6 +19,9 @@
   --brand-tint: #ebf3fc;
   --brand-text: #0f548c;
   --success: #167044;
+  --warning: #805100;
+  --warning-border: #d8b36a;
+  --warning-tint: #fff8e8;
   --danger: #b10e1e;
   --danger-hover: #960b18;
   --danger-tint: #fdf3f4;
@@ -77,6 +80,9 @@
   --brand-tint: #0e2f4f;
   --brand-text: #75baff;
   --success: #62c995;
+  --warning: #f3ce82;
+  --warning-border: #81632e;
+  --warning-tint: #332913;
   --danger: #ff99a4;
   --danger-hover: #ffb3ba;
   --danger-tint: #3b1116;
