@@ -151,6 +151,7 @@ export const NavigationDrawer = defineComponent({
             onClick: () => emit('close'),
           }, [h('span', { 'aria-hidden': 'true' }, '×')]),
         ]),
+        slots.status?.(),
         h('nav', { class: 'drawer-navigation', 'aria-label': 'Learning apps' }, [
           h('a', {
             href: props.homeHref + '?explore=1',

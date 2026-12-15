@@ -6,6 +6,7 @@ import { isSingletonFeature } from '../features/singleton-models.ts';
 import { features } from '../features/feature-registry.ts';
 import { homeFolderDefinitions, homeFolderPath } from '../features/feature-definitions.ts';
 import { NavigationDrawer } from './shell/navigation-drawer.ts';
+import { HeaderOverflow } from './shell/header-overflow.ts';
 import { pageHref, useNavigation } from './shell/navigation.ts';
 import { useStartupSplash } from './shell/startup-splash.ts';
 import { useMobileViewport } from './shell/mobile-viewport.ts';
@@ -108,7 +109,7 @@ const App = defineComponent({
       },
     });
     const statisticsOpen = ref(false);
-    const statisticsButton = ref<HTMLButtonElement | null>(null);
+    const statisticsReturnFocus = ref<HTMLElement | null>(null);
     const backupMessage = ref('');
     const backupBusy = ref(false);
     const recoveryBusy = ref(false);
@@ -210,6 +211,26 @@ const App = defineComponent({
     }
 
     const sidebarOpen = ref(false);
+    const overflowOpen = ref(false);
+    const overflowButton = ref<HTMLButtonElement | null>(null);
+    const compactMedia = window.matchMedia('(max-width: 700px), (max-width: 1100px) and (pointer: coarse)');
+    const compactHeader = ref(compactMedia.matches);
+    function updateCompactHeader() {
+      compactHeader.value = compactMedia.matches;
+      overflowOpen.value = false;
+    }
+    onMounted(() => compactMedia.addEventListener('change', updateCompactHeader));
+    onBeforeUnmount(() => compactMedia.removeEventListener('change', updateCompactHeader));
+    async function closeOverflow(restore = true) {
+      overflowOpen.value = false;
+      await nextTick();
+      if (restore) overflowButton.value?.focus({ preventScroll: true });
+    }
+    function openSecondary(action: (trigger: HTMLElement | null) => void, event: MouseEvent) {
+      const trigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+      if (!compactHeader.value) { action(trigger); return; }
+      void closeOverflow(false).then(() => action(overflowButton.value));
+    }
     const menuButton = ref<HTMLButtonElement | null>(null);
     const tipsExperience = ref<TipsHandle | null>(null);
     const themeMenu = ref<ThemeMenuHandle | null>(null);
@@ -267,6 +288,7 @@ const App = defineComponent({
     }
 
     async function onNavigate() {
+      overflowOpen.value = false;
       focusContentOnClose = true;
       if (sidebarOpen.value) {
         sidebarOpen.value = false;
@@ -279,6 +301,101 @@ const App = defineComponent({
     async function restoreFocus() {
       await nextTick();
       (focusContentOnClose ? main.value : menuButton.value)?.focus();
+    }
+
+    function renderSyncStatus(inDrawer: boolean) {
+      return accountSession.state.value.status === 'authenticated' ? h('div', { class: ['cloud-sync-status', inDrawer && 'drawer-sync-status'] }, [
+            inDrawer ? null : h('span', { class: 'cloud-sync-divider', 'aria-hidden': 'true' }),
+            h('a', {
+              href: pageHref('/profile/'),
+              class: ['quiet-button app-header-action cloud-sync-trigger', 'cloud-sync-trigger--' + syncIndicator.value.tone, {
+                'cloud-sync-trigger--busy': syncIndicator.value.busy,
+              }],
+              title: 'Workspace sync: ' + syncIndicator.value.label + ' — ' + cloudSync.message.value,
+              'aria-label': 'Workspace sync: ' + syncIndicator.value.label + '. Open cloud synchronization settings.',
+              onClick: (event: MouseEvent) => navigate(event, '/profile/'),
+            }, [
+              h(Icon, { name: syncIndicator.value.icon }),
+              h('span', { class: 'cloud-sync-label' }, inDrawer ? 'Sync · ' + syncIndicator.value.label : syncIndicator.value.label),
+            ]),
+            cloudSync.status.value === 'pending' && cloudSync.online.value &&
+              cloudSync.cooldownSeconds.value === 0 && !accountSession.busy.value &&
+              !cloudSync.settingsBusy.value && !cloudSync.handoffRequired.value && workspace.ready.value && !workspace.needsReconcile.value &&
+              workspace.compatibility.value?.mode === 'normal'
+              ? h('button', {
+                type: 'button', class: 'icon-button cloud-sync-immediate',
+                title: 'Sync immediately', 'aria-label': 'Sync immediately',
+                onClick: () => { void cloudSync.sync(); },
+              }, [h(Icon, { name: 'refresh-cw' })]) : null,
+          ]) : null;
+    }
+    function renderHeaderActions() {
+      return [
+          compatibilityNoticeHidden.value ? h('button', {
+            type: 'button', class: 'quiet-button app-header-action compatibility-status-button',
+            title: 'Compatibility notice hidden. Storage protections still apply. Show details.',
+            'aria-label': 'Show hidden workspace compatibility notice',
+            onClick: (event: MouseEvent) => openSecondary(() => { showCompatibility(); if (compactHeader.value) overflowButton.value?.focus(); }, event),
+          }, [h('span', { class: 'compatibility-status-dot', 'aria-hidden': 'true' }),
+            h('span', { class: 'app-header-action-label' },
+              workspace.compatibility.value?.readOnly ? 'Read-only' : 'Compatibility')]) : null,
+          h('button', {
+            type: 'button', class: 'quiet-button app-header-action',
+            title: 'Workspace statistics', 'aria-label': 'Open workspace statistics', 'aria-haspopup': 'dialog',
+            onClick: (event: MouseEvent) => openSecondary(trigger => { statisticsReturnFocus.value = trigger; statisticsOpen.value = true; }, event),
+          }, [h(Icon, { name: 'statistics' }), h('span', { class: 'app-header-action-label' }, 'Statistics')]),
+          workspace.backup.showIndicator.value ? h('button', {
+            type: 'button',
+            class: ['quiet-button', 'app-header-action', 'backup-indicator', {
+              'is-urgent': workspace.backup.stage.value === 3,
+            }],
+            title: 'Backup needed — open Workspace backups',
+            'aria-label': 'Backup needed. Open navigation to backup controls.',
+            onClick: (event: MouseEvent) => openSecondary(() => { sidebarOpen.value = true; }, event),
+          }, [
+            h(Icon, { name: 'download' }),
+            h('span', { class: 'app-header-action-label' }, 'Backup'),
+          ]) : null,
+          h('button', {
+            type: 'button',
+            class: 'quiet-button app-header-action theme-trigger',
+            title: 'Theme settings',
+            'aria-haspopup': 'dialog',
+            onClick: (event: MouseEvent) => openSecondary(trigger => themeMenu.value?.open(trigger), event),
+          }, [
+            h(Icon, { name: 'theme' }),
+            h('span', { class: 'app-header-action-label' }, 'Theme'),
+          ]),
+          h('a', {
+            href: pageHref('/profile/'),
+            class: ['quiet-button app-header-action profile-trigger', {
+              'profile-trigger--checking': accountChecking.value,
+            }],
+            title: accountChecking.value ? 'Checking account session' :
+              guestAccount.value ? 'Sign in to Dynamic Learner' : 'Your profile',
+            'aria-label': accountChecking.value ? 'Checking account session' :
+              guestAccount.value ? 'Sign in to Dynamic Learner' : 'Open your profile',
+            'aria-current': isProfile.value ? 'page' : undefined,
+            onClick: (event: MouseEvent) => navigate(event, '/profile/'),
+          }, [
+            h(Icon, { name: accountChecking.value ? 'loading' : guestAccount.value ? 'log-in' : 'user-round' }),
+            h('span', { class: 'app-header-action-label profile-trigger-labels' }, [
+              h('span', accountChecking.value ? (compactHeader.value ? 'Checking account…' : '') : guestAccount.value ? 'Sign in' : 'Profile'),
+              h('span', { class: 'profile-trigger-measure', 'aria-hidden': 'true' }, 'Sign in'),
+              h('span', { class: 'profile-trigger-measure', 'aria-hidden': 'true' }, 'Profile'),
+            ]),
+          ]),
+          tipsFeature.value ? h('button', {
+            type: 'button',
+            class: 'quiet-button app-header-action tips-trigger',
+            title: currentPath.value === '/' ? 'Show tips' : `Show ${tipsFeature.value.label} tips`,
+            'aria-haspopup': 'dialog',
+            onClick: (event: MouseEvent) => openSecondary(trigger => tipsExperience.value?.open(trigger), event),
+          }, [
+            h(Icon, { name: 'lightbulb' }),
+            h('span', { class: 'app-header-action-label tips-trigger-label' }, 'Tips'),
+          ]) : null,
+        ];
     }
 
     return () => landing.pending.value
@@ -322,97 +439,18 @@ const App = defineComponent({
         h('div', { class: 'app-header-title' }, [
           h('h1', isChangelog.value ? 'Changelog' : isProfile.value ? (guestAccount.value ? 'Sign in' : 'Profile')
             : activeFeature.value?.label ?? activeFolder.value?.label ?? (currentPath.value === '/' ? appConfig.name : 'Page not found')),
-          accountSession.state.value.status === 'authenticated' ? h('div', { class: 'cloud-sync-status' }, [
-            h('span', { class: 'cloud-sync-divider', 'aria-hidden': 'true' }),
-            h('a', {
-              href: pageHref('/profile/'),
-              class: ['quiet-button app-header-action cloud-sync-trigger', 'cloud-sync-trigger--' + syncIndicator.value.tone, {
-                'cloud-sync-trigger--busy': syncIndicator.value.busy,
-              }],
-              title: 'Workspace sync: ' + syncIndicator.value.label + ' — ' + cloudSync.message.value,
-              'aria-label': 'Workspace sync: ' + syncIndicator.value.label + '. Open cloud synchronization settings.',
-              onClick: (event: MouseEvent) => navigate(event, '/profile/'),
-            }, [
-              h(Icon, { name: syncIndicator.value.icon }),
-              h('span', { class: 'cloud-sync-label' }, syncIndicator.value.label),
-            ]),
-            cloudSync.status.value === 'pending' && cloudSync.online.value &&
-              cloudSync.cooldownSeconds.value === 0 && !accountSession.busy.value &&
-              !cloudSync.settingsBusy.value && !cloudSync.handoffRequired.value && workspace.ready.value && !workspace.needsReconcile.value &&
-              workspace.compatibility.value?.mode === 'normal'
-              ? h('button', {
-                type: 'button', class: 'icon-button cloud-sync-immediate',
-                title: 'Sync immediately', 'aria-label': 'Sync immediately',
-                onClick: () => { void cloudSync.sync(); },
-              }, [h(Icon, { name: 'refresh-cw' })]) : null,
-          ]) : null,
+          compactHeader.value ? null : renderSyncStatus(false),
         ]),
-        h('div', { class: 'app-header-actions' }, [
-          compatibilityNoticeHidden.value ? h('button', {
-            type: 'button', class: 'quiet-button app-header-action compatibility-status-button',
-            title: 'Compatibility notice hidden. Storage protections still apply. Show details.',
-            'aria-label': 'Show hidden workspace compatibility notice',
-            onClick: showCompatibility,
-          }, [h('span', { class: 'compatibility-status-dot', 'aria-hidden': 'true' }),
-            h('span', { class: 'app-header-action-label' },
-              workspace.compatibility.value?.readOnly ? 'Read-only' : 'Compatibility')]) : null,
-          h('button', {
-            ref: statisticsButton, type: 'button', class: 'quiet-button app-header-action',
-            title: 'Workspace statistics', 'aria-label': 'Open workspace statistics', 'aria-haspopup': 'dialog',
-            onClick: () => { statisticsOpen.value = true; },
-          }, [h(Icon, { name: 'statistics' }), h('span', { class: 'app-header-action-label' }, 'Statistics')]),
-          workspace.backup.showIndicator.value ? h('button', {
-            type: 'button',
-            class: ['quiet-button', 'app-header-action', 'backup-indicator', {
-              'is-urgent': workspace.backup.stage.value === 3,
-            }],
-            title: 'Backup needed — open Workspace backups',
-            'aria-label': 'Backup needed. Open navigation to backup controls.',
-            onClick: () => { sidebarOpen.value = true; },
-          }, [
-            h(Icon, { name: 'download' }),
-            h('span', { class: 'app-header-action-label' }, 'Backup'),
-          ]) : null,
-          h('button', {
-            type: 'button',
-            class: 'quiet-button app-header-action theme-trigger',
-            title: 'Theme settings',
-            'aria-haspopup': 'dialog',
-            onClick: (event: MouseEvent) => themeMenu.value?.open(event.currentTarget),
-          }, [
-            h(Icon, { name: 'theme' }),
-            h('span', { class: 'app-header-action-label' }, 'Theme'),
-          ]),
-          h('a', {
-            href: pageHref('/profile/'),
-            class: ['quiet-button app-header-action profile-trigger', {
-              'profile-trigger--checking': accountChecking.value,
-            }],
-            title: accountChecking.value ? 'Checking account session' :
-              guestAccount.value ? 'Sign in to Dynamic Learner' : 'Your profile',
-            'aria-label': accountChecking.value ? 'Checking account session' :
-              guestAccount.value ? 'Sign in to Dynamic Learner' : 'Open your profile',
-            'aria-current': isProfile.value ? 'page' : undefined,
-            onClick: (event: MouseEvent) => navigate(event, '/profile/'),
-          }, [
-            h(Icon, { name: accountChecking.value ? 'loading' : guestAccount.value ? 'log-in' : 'user-round' }),
-            h('span', { class: 'app-header-action-label profile-trigger-labels' }, [
-              h('span', accountChecking.value ? '' : guestAccount.value ? 'Sign in' : 'Profile'),
-              h('span', { class: 'profile-trigger-measure', 'aria-hidden': 'true' }, 'Sign in'),
-              h('span', { class: 'profile-trigger-measure', 'aria-hidden': 'true' }, 'Profile'),
-            ]),
-          ]),
-          tipsFeature.value ? h('button', {
-            type: 'button',
-            class: 'quiet-button app-header-action tips-trigger',
-            title: currentPath.value === '/' ? 'Show tips' : `Show ${tipsFeature.value.label} tips`,
-            'aria-haspopup': 'dialog',
-            onClick: (event: MouseEvent) => tipsExperience.value?.open(event.currentTarget),
-          }, [
-            h(Icon, { name: 'lightbulb' }),
-            h('span', { class: 'app-header-action-label tips-trigger-label' }, 'Tips'),
-          ]) : null,
-        ]),
+        compactHeader.value ? h('button', {
+          ref: overflowButton, type: 'button', class: 'icon-button header-overflow-trigger',
+          'aria-label': 'More actions', 'aria-haspopup': 'dialog', 'aria-expanded': overflowOpen.value,
+          onClick: () => { overflowOpen.value = true; },
+        }, [
+          h('svg', { class: 'ui-icon', viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': 'true', focusable: 'false' },
+            [5, 12, 19].map(x => h('circle', { cx: x, cy: 12, r: 1.7 }))),
+          compatibilityNoticeHidden.value || workspace.backup.showIndicator.value
+            ? h('span', { class: ['header-overflow-dot', (compatibilityNoticeHidden.value || workspace.backup.stage.value === 3) && 'is-urgent'], 'aria-hidden': 'true' }) : null,
+        ]) : h('div', { class: 'app-header-actions' }, renderHeaderActions()),
       ]),
       h(NavigationDrawer, {
         open: sidebarOpen.value,
@@ -426,8 +464,12 @@ const App = defineComponent({
         onNavigate: navigate,
         onClosed: restoreFocus,
       }, {
+        status: () => compactHeader.value ? renderSyncStatus(true) : null,
         footer: () => h(WorkspaceTools, { workspace }),
       }),
+      overflowOpen.value && compactHeader.value ? h(HeaderOverflow, { onClose: () => { void closeOverflow(); } }, {
+        default: renderHeaderActions,
+      }) : null,
       h(ThemeMenu, { ref: themeMenu }),
       TIPS_ENABLED ? h(TipsExperience, {
         ref: tipsExperience,
@@ -544,7 +586,7 @@ const App = defineComponent({
           const id = STATISTICS_APPS.find(candidate => candidate === feature.id);
           return id ? [{ id, label: feature.label }] : [];
         }),
-        returnFocus: statisticsButton.value,
+        returnFocus: statisticsReturnFocus.value,
         onClose: () => { statisticsOpen.value = false; },
       }) : null,
       activeFeature.value || isHome.value ? h('span', {

@@ -272,21 +272,58 @@ body:has(.navigation-drawer[open]) { overflow: hidden; }
 .compatibility-status-dot{flex-shrink:0;width:8px;height:8px;border-radius:50%;background:var(--danger)}
 @media(max-width:800px){.workspace-compatibility-notice{flex-direction:column}.workspace-compatibility-actions{justify-content:flex-start;flex-wrap:wrap}}
 
-/* Preserve a readable title and all actions on crowded phone headers.
-   Ordinary headers stay on one row; only constrained layouts wrap. */
-@media (max-width: 480px) {
-  .app-header { gap: 4px; padding-inline: 6px; }
+/* Narrow headers remain a single row. Auxiliary controls live in a
+   separate compact modal; cloud status belongs beneath the drawer brand. */
+@media (max-width: 700px), (max-width: 1100px) and (pointer: coarse) {
+  .app-header { gap: 6px; padding-inline: 6px; }
   .app-header-logo { margin-left: 0; }
-  .app-header:has(.cloud-sync-status, .backup-indicator, .compatibility-status-button) {
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
-    column-gap: 6px; row-gap: 0;
-  }
-  .app-header:has(.cloud-sync-status, .backup-indicator, .compatibility-status-button) > .app-header-actions {
-    grid-column: 1 / -1; justify-content: flex-end; margin-left: 0;
-  }
+  .app-header-title { flex: 1; min-width: 0; }
+  .app-header-title h1 { flex: 1; }
 }
-@media (max-width: 360px) {
-  .app-header { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 6px; row-gap: 0; }
-  .app-header > .app-header-actions { grid-column: 1 / -1; justify-content: flex-end; margin-left: 0; }
+.header-overflow-trigger { position: relative; flex-shrink: 0; margin-left: auto; }
+.header-overflow-dot {
+  position: absolute; top: 7px; right: 7px; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--brand);
 }
+.header-overflow-dot.is-urgent { background: var(--danger); }
+.header-overflow-dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--text-color); overflow: hidden;
+}
+.header-overflow-dialog::backdrop { background: rgb(0 0 0 / 18%); }
+.header-overflow-panel {
+  position: absolute; top: calc(50px + env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: min(240px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100% - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 6px; overflow: auto; overscroll-behavior: contain;
+  background: var(--page-background); border: 1px solid var(--border-color);
+  border-radius: var(--radius-dialog); box-shadow: var(--shadow-overlay);
+  animation: header-overflow-in 140ms var(--ease-out) both;
+}
+.header-overflow-heading { display: flex; align-items: center; justify-content: space-between; padding-left: 10px; }
+.header-overflow-heading h2 { font-size: 13px; line-height: 20px; color: var(--text-secondary); }
+.header-overflow-heading .icon-button { font-size: 22px; }
+.header-overflow-actions { display: grid; gap: 2px; }
+.header-overflow-actions .app-header-action {
+  width: 100%; min-width: 0; min-height: 44px; justify-content: flex-start;
+  padding: 8px 12px; gap: 12px; text-align: left;
+}
+.header-overflow-actions .app-header-action-label { display: inline; }
+.header-overflow-actions .profile-trigger-labels { display: grid; }
+.header-overflow-actions .profile-trigger-measure { display: none; }
+.header-overflow-actions .backup-indicator.is-urgent::after { right: 12px; top: 18px; }
+.header-overflow-actions .app-header-action[aria-current="page"] { color: var(--brand-text); background: var(--brand-tint); }
+.drawer-sync-status {
+  display: flex; align-items: center; gap: 4px; margin: -6px 4px 12px; padding: 4px 6px;
+  border: 1px solid var(--border-color); border-radius: var(--radius-dialog);
+  background: var(--page-background);
+}
+.drawer-sync-status .cloud-sync-trigger {
+  flex: 1; min-width: 0; width: auto; min-height: 44px; justify-content: flex-start;
+  padding-inline: 8px; gap: 8px; color: var(--text-secondary); font-size: 13px;
+}
+.drawer-sync-status .cloud-sync-label { display: inline; min-width: 0; white-space: normal; }
+@keyframes header-overflow-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .header-overflow-panel { animation: none; } }
