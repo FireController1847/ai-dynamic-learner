@@ -27,6 +27,8 @@ export const ProfilePage = defineComponent({
   setup(props) {
     const accountProfile = useCloudProfile(props.session);
     const editing = ref(false);
+    const privacyInfoOpen = ref(false);
+    watch(editing, () => { privacyInfoOpen.value = false; });
     const draft = ref<CloudProfile | null>(null);
     const photoInput = ref<HTMLInputElement | null>(null);
     const photoBusy = ref(false);
@@ -105,11 +107,10 @@ export const ProfilePage = defineComponent({
         profileError.value = cause instanceof Error ? cause.message : 'Could not save profile.';
       }
     }
-    function profileField(label: string, value: string, hint?: string) {
+    function profileField(label: string, value: string) {
       return h('div', { class: 'profile-detail' }, [
         h('span', { class: 'profile-detail-label' }, label),
         h('p', value || 'Not provided'),
-        hint ? h('span', { class: 'profile-field-hint' }, hint) : null,
       ]);
     }
     function signOut() {
@@ -206,13 +207,27 @@ export const ProfilePage = defineComponent({
             avatar ? h('img', { class: 'profile-avatar-image', src: avatar, alt: '' }) : initials(values.displayName)),
           h('div', { class: 'profile-identity' }, [
             h('h3', profile.displayName),
-            h('p', 'Account profile'),
+            h('div', { class: 'profile-identity-caption' }, [
+              h('p', 'Account profile'),
+              editing.value ? h('button', {
+                type: 'button', class: 'profile-privacy-info',
+                title: 'Profile visibility', 'aria-label': 'Profile visibility',
+                'aria-expanded': privacyInfoOpen.value, 'aria-controls': 'profile-privacy-details',
+                onClick: () => { privacyInfoOpen.value = !privacyInfoOpen.value; },
+                onKeydown: (event: KeyboardEvent) => {
+                  if (event.key === 'Escape') privacyInfoOpen.value = false;
+                },
+              }, [h(Icon, { name: 'info-circle' })]) : null,
+            ]),
           ]),
           !editing.value ? h('button', { type: 'button', class: 'quiet-button profile-edit-button',
             onClick: beginEdit,
           }, [h(Icon, { name: 'pencil' }), 'Edit profile']) : null,
         ]),
-        h('p', { class: 'profile-field-hint' }, 'Your display name, profile picture and About will be visible to others when Community Discovery becomes available. Your account email stays private.'),
+        editing.value ? h('p', {
+          id: 'profile-privacy-details', class: 'profile-field-hint profile-privacy-details',
+          hidden: !privacyInfoOpen.value,
+        }, 'Your display name, profile picture and About will be visible to others when Community Discovery becomes available. Your account email stays private.') : null,
         editing.value && draft.value
           ? h('form', { class: 'profile-form', onSubmit: (event: Event) => { void save(event); } }, [
             h('div', { class: 'profile-photo-field' }, [
@@ -261,7 +276,7 @@ export const ProfilePage = defineComponent({
             ]),
           ]) : h('div', { class: 'profile-details' }, [
             profileField('Account email', props.session.state.value.status === 'authenticated'
-              ? props.session.state.value.account.email ?? '' : '', 'Private · used for account access'),
+              ? props.session.state.value.account.email ?? '' : ''),
             profileField('About', profile.about),
           ]),
         accountProfile.notice.value ? h('p', { class: 'profile-feedback', role: 'status' },
