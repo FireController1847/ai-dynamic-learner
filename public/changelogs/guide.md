@@ -1,3 +1,15 @@
+## v2.23.1
+
+<small data-utc="2026-12-15T21:09:01Z">2026-12-15 at 21:09 UTC</small>
+
+- **Discovery:** Take a four-stop tour of Dynamic Learner. Try the map controls, practice making a flash card, and choose a Review mode.
+- **Library:** Add the updated guide from Discovery to keep your existing copy alongside the new tour.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/8d5b94570efa3fdf0e951c4ba46ffae036f8e143">8d5b945</a> — Turn the Guide v2.23.1 starter lesson into an interactive Dynamic Learner tour</li></ol>
+</details>
+
 ## v2.23.0
 
 <small data-utc="2026-12-15T20:59:48Z">2026-12-15 at 20:59 UTC</small>
