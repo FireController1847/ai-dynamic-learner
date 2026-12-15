@@ -3,7 +3,7 @@ import type { VNode } from 'vue';
 import type { LibraryItem, MovePosition } from './library-model.ts';
 import { inputValue } from '../../../core/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryHomeButton } from '../../../components/library-home.ts';
+import { libraryHomeButton, libraryRootTarget } from '../../../components/library-home.ts';
 import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
 import {
   canMove, countCrosswords, countItems, createGroup, deleteItem, findItem, firstEntry,
@@ -177,16 +177,6 @@ export const CrosswordLibrary = defineComponent({
       endDrag();
     }
 
-    function rootTarget(position: MovePosition, label: string) {
-      return h('div', {
-        class: ['crossword-root-drop', {
-          'drop-inside': dropTarget.value?.id === null && dropTarget.value.position === position,
-        }],
-        onDragover: (event: DragEvent) => dragOver(event, null, position),
-        onDrop: (event: DragEvent) => drop(event, null, position),
-      }, label);
-    }
-
     function requestDelete(item: LibraryItem, event: MouseEvent) {
       endDrag();
       if (item.kind === 'group' && item.children.length === 0) {
@@ -236,9 +226,9 @@ export const CrosswordLibrary = defineComponent({
       const isEditing = editingId.value === item.id;
       const position = dropTarget.value?.id === item.id ? dropTarget.value.position : null;
 
-      return h('li', { key: item.id, class: 'crossword-library-item' }, [
+      return h('li', { key: item.id, class: 'directory-item' }, [
         h('div', {
-          class: ['crossword-library-row', {
+          class: ['directory-row', {
             'is-selected': props.selectedId === item.id,
             'is-dragging': draggedId.value === item.id,
             [`drop-${position}`]: Boolean(position),
@@ -260,14 +250,14 @@ export const CrosswordLibrary = defineComponent({
           onDrop: (event: DragEvent) => drop(event, item.id, placement(event, item)),
         }, [
           isGroup ? h('button', {
-            type: 'button', class: ['crossword-tree-toggle', { 'is-open': isOpen }],
+            type: 'button', class: ['tree-toggle', { 'is-open': isOpen }],
             'aria-label': `${isOpen ? 'Collapse' : 'Expand'} ${item.name}`,
             'aria-expanded': isOpen,
             onClick: () => toggle(item.id),
-          }, [h(Icon, { name: 'chevron' })]) : h('span', { class: 'crossword-tree-toggle-space' }),
+          }, [h(Icon, { name: 'chevron' })]) : h('span', { class: 'tree-toggle-space' }),
           h(Icon, { name: isGroup ? 'folder' : 'crossword' }),
           isEditing ? h('input', {
-            ref: input, class: 'crossword-rename', value: draft.value,
+            ref: input, class: 'directory-rename', value: draft.value,
             'aria-label': `Rename ${isGroup ? 'group' : 'crossword'}`,
             maxlength: MAX_NAME_LENGTH,
             onInput: (event: Event) => { draft.value = inputValue(event); },
@@ -282,7 +272,7 @@ export const CrosswordLibrary = defineComponent({
             },
           }) : h('button', {
             ref: (element) => { if (element instanceof HTMLElement) labels.set(item.id, element); else labels.delete(item.id); },
-            type: 'button', class: 'crossword-library-label', title: item.name,
+            type: 'button', class: 'directory-label', title: item.name,
             'aria-pressed': props.selectedId === item.id,
             onClick: () => { emit('select', item.id); emit('open-item'); },
             onKeydown: (event: KeyboardEvent) => {
@@ -301,21 +291,21 @@ export const CrosswordLibrary = defineComponent({
           }, [h(Icon, { name: 'trash' })]),
         ]),
         isGroup && isOpen ? h('ul', {
-          class: 'crossword-library-children', 'aria-label': item.name,
+          class: 'directory-children', 'aria-label': item.name,
         }, item.children.map(renderItem)) : null,
       ]);
     }
 
     return () => h('aside', {
       id: 'crossword-library',
-      class: 'crossword-library',
+      class: 'directory-panel',
       inert: props.collapsed,
       'aria-hidden': props.collapsed,
       'aria-label': 'Crossword library',
     }, [
-      h('div', { class: 'crossword-library-toolbar' }, [
+      h('div', { class: 'directory-toolbar' }, [
         h('h3', 'Library'),
-        h('div', { class: 'crossword-library-actions' }, [
+        h('div', { class: 'directory-create-actions' }, [
           h('button', {
             type: 'button', class: 'icon-button', title: 'Create crossword with AI',
             'aria-label': 'Create crossword with AI', onClick: requestAiSetup,
@@ -339,17 +329,17 @@ export const CrosswordLibrary = defineComponent({
           }, [h(Icon, { name: 'panel-close' })]),
         ]),
       ]),
-      h('div', { class: 'crossword-library-scroll' }, [
+      h('div', { class: 'directory-scroll' }, [
         libraryHomeButton(props.homeActive, () => { emit('select', null); emit('open-item'); }),
-        rootTarget('before', 'Top level'),
+        libraryRootTarget('before', dropTarget.value, dragOver, drop),
         props.items.length
-          ? h('ul', { class: 'crossword-library-list', 'aria-label': 'Groups and crosswords' },
+          ? h('ul', { class: 'directory-list', 'aria-label': 'Groups and crosswords' },
             props.items.map(renderItem))
-          : h('p', { class: 'crossword-library-empty' }, 'No groups or crosswords yet.'),
-        draggedId.value ? rootTarget('after', 'Move to end of top level') : null,
+          : h('p', { class: 'directory-empty' }, 'No groups or crosswords yet.'),
+        draggedId.value ? libraryRootTarget('after', dropTarget.value, dragOver, drop) : null,
       ]),
       h('p', { class: 'visually-hidden', role: 'status' }, announcement.value),
-      slots.footer ? h('div', { class: 'crossword-library-footer' }, slots.footer()) : null,
+      slots.footer ? h('div', { class: 'directory-footer' }, slots.footer()) : null,
       pendingDelete.value ? h(DeleteConfirmation, {
         itemName: pendingDelete.value.name,
         itemLabel: pendingDelete.value.kind === 'crossword' ? 'crossword' : 'group',

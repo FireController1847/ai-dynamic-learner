@@ -9,6 +9,8 @@ import { useLibrarySelection } from '../../../components/use-library-selection.t
 import { libraryHome, focusLibraryDetail } from '../../../components/library-home.ts';
 import { usePersistedPanelResize } from '../../../components/use-persisted-panel-resize.ts';
 import { GuideAiImportWorkspace,type SimpleMapGuideImport,type SimpleGuideImport } from './ai-import.ts';
+import { GuideDiscovery } from './discovery.ts';
+import type { GuidePreset } from './discovery-catalog.ts';
 import { GuideLibrary,type GuideLibraryHandle } from './library.ts';
 import { canMove,createSection,findItem,groupOptions,insertGuide,moveItem,type GuideTarget,type LibraryItem,type MapGuideData,type GuideMode,type GuideModel } from './library-model.ts';
 import { GuideModePicker } from './mode-picker.ts';
@@ -67,15 +69,17 @@ export const Guide=defineComponent({
         if (previous !== null) localStorage.setItem(LIBRARY_WIDTH_KEY, previous);
       }
     } catch { /* Storage can be restricted; resizing still works without a saved width. */ }
+    const discoveryOpen=ref(false);
     const creationTarget=ref<GuideTarget|null>(null);
     const aiTarget=ref<GuideTarget|null>(null),aiStage=ref<'choose'|'import'|null>(null),aiMode=ref<GuideMode|null>(null),aiDirect=ref(false);
     const { selectedId, recentItem, remember } = useLibrarySelection({
       app: 'guide',
       lookup: (id) => findItem(props.model.items, id)?.item ?? null,
       enabled: () => creationTarget.value === null && aiStage.value === null,
-      onHome: () => { if (overlay.value) collapsed.value = true; },
+      onHome: () => { discoveryOpen.value=false; if (overlay.value) collapsed.value = true; },
     });
     const selection=computed(()=>findItem(props.model.items,selectedId.value));
+    const landingActive=computed(()=>!selection.value&&!creationTarget.value&&!aiTarget.value);
     useStatisticsVisits('guide',()=>selection.value?.item.id??null,()=>!creationTarget.value&&!aiTarget.value);
     const query=window.matchMedia('(max-width: 700px), (max-width: 1100px) and (pointer: coarse)');
     const overlay=ref(query.matches),collapsed=ref(query.matches),layout=ref<HTMLElement|null>(null),library=ref<GuideLibraryHandle|null>(null),showLibrary=ref<HTMLButtonElement|null>(null),message=ref('');
@@ -97,7 +101,7 @@ export const Guide=defineComponent({
 
     function begin(){aiTarget.value=null;aiStage.value=null;aiMode.value=null;creationTarget.value=target();message.value='';if(overlay.value)collapsed.value=true;}
     async function cancel(){creationTarget.value=null;await nextTick();if(collapsed.value)showLibrary.value?.focus();else library.value?.focusNewGuide();}
-    function create(mode:GuideMode){if(!creationTarget.value)return;try{const item=insertGuide(props.model.items,creationTarget.value,mode);selectedId.value=item.id;remember(item.id);editingMapId.value=null;creationTarget.value=null;library.value?.reveal(item.id);message.value='Created '+item.name+'.';nextTick(()=>library.value?.beginRename(item.id));}catch(error){message.value=error instanceof Error?error.message:String(error);}}
+    function create(mode:GuideMode){if(!creationTarget.value)return;try{const item=insertGuide(props.model.items,creationTarget.value,mode);select(item.id);library.value?.reveal(item.id);message.value='Created '+item.name+'.';nextTick(()=>library.value?.beginRename(item.id));}catch(error){message.value=error instanceof Error?error.message:String(error);}}
 
     function createDebugGuide(){
       try {
@@ -105,8 +109,7 @@ export const Guide=defineComponent({
         if(item.mode!=='map')throw new Error('The debug guide could not be created.');
         item.name='Teaching Blocks — Demo';
         item.data=createTeachingBlocksDemo();
-        selectedId.value=item.id;remember(item.id);editingMapId.value=null;creationTarget.value=null;
-        aiTarget.value=null;aiStage.value=null;aiMode.value=null;
+        select(item.id);
         library.value?.reveal(item.id);message.value='Created '+item.name+'.';
         if(overlay.value)collapsed.value=true;
       }catch(error){message.value=error instanceof Error?error.message:String(error);}
@@ -116,24 +119,38 @@ export const Guide=defineComponent({
     function cancelAi(){aiTarget.value=null;aiStage.value=null;aiMode.value=null;message.value='';}
     function chooseAiMode(mode:GuideMode){if(!aiTarget.value)return;aiDirect.value=false;aiMode.value=mode;aiStage.value='import';}
     function importExistingAi(){if(!aiTarget.value)return;aiDirect.value=true;aiMode.value='list';aiStage.value='import';}
+    function insertImportedGuide(destination:GuideTarget,value:SimpleGuideImport){
+      const mapData=value.mode==='map'?importedMapData(value):null;
+      const item=insertGuide(props.model.items,destination,value.mode);
+      item.name=value.title;
+      if(value.mode==='list'&&item.mode==='list'){
+        item.data.sections=value.sections.map(source=>{
+          const section=createSection();section.title=source.title;section.bullets=[...source.bullets];return section;
+        });
+      }else if(value.mode==='map'&&item.mode==='map'&&mapData){
+        item.data=mapData;
+      }else throw new Error('The imported Guide could not be created in the selected mode.');
+      return item;
+    }
+    function addDiscoveryPreset(preset:GuidePreset){
+      const item=insertImportedGuide({parentId:null,parentName:'Top level'},preset.createGuide());
+      library.value?.reveal(item.id);
+    }
+    function openDiscovery(){
+      select(null);
+      discoveryOpen.value=true;
+      if(overlay.value)collapsed.value=true;
+      focusLibraryDetail(layout.value,'.guide-detail');
+    }
     function importAi(value:SimpleGuideImport){
       if(!aiTarget.value)return;
       try{
-        const mapData=value.mode==='map'?importedMapData(value):null;
-        const item=insertGuide(props.model.items,aiTarget.value,value.mode);
-        item.name=value.title;
-        if(value.mode==='list'&&item.mode==='list'){
-          item.data.sections=value.sections.map(source=>{
-            const section=createSection();section.title=source.title;section.bullets=[...source.bullets];return section;
-          });
-        }else if(value.mode==='map'&&item.mode==='map'&&mapData){
-          item.data=mapData;
-        }else throw new Error('The imported Guide could not be created in the selected mode.');
-        selectedId.value=item.id;remember(item.id);editingMapId.value=null;creationTarget.value=null;aiTarget.value=null;aiStage.value=null;aiMode.value=null;library.value?.reveal(item.id);message.value='Imported '+item.name+'.';if(overlay.value)collapsed.value=true;
+        const item=insertImportedGuide(aiTarget.value,value);
+        select(item.id);library.value?.reveal(item.id);message.value='Imported '+item.name+'.';if(overlay.value)collapsed.value=true;
       }catch(error){message.value=error instanceof Error?error.message:String(error);}
     }
 
-    function select(id:string|null){selectedId.value=id;remember(id);creationTarget.value=null;aiTarget.value=null;aiStage.value=null;aiMode.value=null;editingMapId.value=null;message.value='';}
+    function select(id:string|null){discoveryOpen.value=false;selectedId.value=id;remember(id);creationTarget.value=null;aiTarget.value=null;aiStage.value=null;aiMode.value=null;editingMapId.value=null;message.value='';}
     function moveGroup(e:Event){if(!selectedId.value||!selection.value)return;const id=inputValue(e)||null;if(moveItem(props.model.items,selectedId.value,id,'inside')){library.value?.reveal(selectedId.value);message.value='Moved '+selection.value.item.name+'.';}}
     function reorder(offset:number){if(!selection.value)return;const s=selection.value,n=s.siblings[s.index+offset];if(n&&moveItem(props.model.items,s.item.id,n.id,offset<0?'before':'after'))message.value='Moved '+s.item.name+(offset<0?' up.':' down.');}
     function organization(item:LibraryItem){if(!selection.value)return null;return h('details',{key:'guide-organization-'+item.id,class:['item-organization',{'library-group-organization':item.kind==='group'}],open:item.kind==='group'},[
@@ -170,6 +187,9 @@ export const Guide=defineComponent({
         h(GuideModePicker,{destination:creationTarget.value.parentName,onCreate:create,onCancel:cancel}),h('p',{class:'visually-hidden',role:'status'},message.value)
       ]);
       const item=selection.value?.item;
+      if(!item&&discoveryOpen.value)return h('section',{class:'guide-detail is-discovery',inert:overlay.value&&!collapsed.value,'aria-label':'Discovery'},[
+        h(GuideDiscovery,{addPreset:addDiscoveryPreset})
+      ]);
       if(!item)return h('section',{class:'guide-detail',inert:overlay.value&&!collapsed.value,'aria-label':'Home'},[libraryHome({
           title: 'Guide', description: 'Explore ideas through interactive map lessons, Teaching Blocks, or simple lists.',
           actions: [
@@ -196,10 +216,10 @@ export const Guide=defineComponent({
     }
 
     return ()=>h('section',{class:'guide-page','aria-label':props.title,onKeydown:(e:KeyboardEvent)=>{if(e.key==='Escape'&&overlay.value&&!collapsed.value&&!(e.target instanceof Element&&e.target.closest('dialog'))){e.preventDefault();void setCollapsed(true);}}},[
-      h('div',{ref:layout,class:['guide-layout',{'library-collapsed':collapsed.value,'library-resizing':panel.resizing.value}],style:panel.width.value===null?null:{'--library-width':panel.width.value+'px'}},[
+      h('div',{ref:layout,class:['library-layout',{'library-collapsed':collapsed.value,'library-resizing':panel.resizing.value}],style:panel.width.value===null?null:{'--library-width':panel.width.value+'px'}},[
         collapsed.value?h('button',{ref:showLibrary,type:'button',class:'icon-button library-floating-toggle',title:'Show library','aria-label':'Show library','aria-expanded':false,'aria-controls':'guide-library',onClick:()=>setCollapsed(false)},[h(Icon,{name:'panel-open'})]):null,
         overlay.value&&!collapsed.value?h('button',{type:'button',class:'library-scrim','aria-label':'Close library',onClick:()=>setCollapsed(true)}):null,
-        h(GuideLibrary,{ref:library,items:props.model.items,selectedId:selectedId.value,homeActive:!selection.value&&!creationTarget.value&&!aiTarget.value,collapsed:collapsed.value,onSelect:select,onOpenItem:()=>{if(overlay.value)void setCollapsed(true);},onToggleLibrary:()=>setCollapsed(true),onNewGuide:begin,onOpenAiImport:beginAi,onCreateDebugGuide:createDebugGuide}),
+        h(GuideLibrary,{ref:library,items:props.model.items,selectedId:selectedId.value,homeActive:landingActive.value&&!discoveryOpen.value,discoveryActive:landingActive.value&&discoveryOpen.value,onDiscovery:openDiscovery,collapsed:collapsed.value,onSelect:select,onOpenItem:()=>{if(overlay.value)void setCollapsed(true);},onToggleLibrary:()=>setCollapsed(true),onNewGuide:begin,onOpenAiImport:beginAi,onCreateDebugGuide:createDebugGuide}),
         !overlay.value&&!collapsed.value?h('div',{class:'library-resizer',role:'separator',tabindex:0,'aria-label':'Resize library','aria-orientation':'vertical','aria-valuemin':MIN_LIBRARY_WIDTH,'aria-valuemax':panel.maxWidth(),'aria-valuenow':Math.round(panel.currentWidth()),onPointerdown:panel.beginResize,onPointermove:panel.resizeFromPointer,onPointerup:panel.endResize,onPointercancel:panel.endResize,onKeydown:panel.resizeFromKeyboard,onDblclick:panel.resetWidth}):null,
         detail()
       ])

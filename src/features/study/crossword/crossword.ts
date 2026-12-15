@@ -70,7 +70,7 @@ export const Crossword = defineComponent({
     } = usePersistedPanelResize({
       preferenceKey: LIBRARY_WIDTH_KEY,
       container: layout,
-      panelSelector: '.crossword-library',
+      panelSelector: '.directory-panel',
       minWidth: MIN_LIBRARY_WIDTH,
       maxWidth: 640,
       minRemainingWidth: 320,
@@ -360,18 +360,18 @@ export const Crossword = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['crossword-layout', {
+        class: ['library-layout', 'crossword-layout', {
           'library-collapsed': libraryCollapsed.value,
           'library-resizing': libraryResizing.value,
         }],
         style: libraryWidth.value === null ? null : {
-          '--crossword-library-width': `${libraryWidth.value}px`,
+          '--library-width': `${libraryWidth.value}px`,
         },
       }, [
         libraryCollapsed.value ? h('button', {
           ref: showLibraryButton,
           type: 'button',
-          class: 'icon-button crossword-library-floating-toggle',
+          class: 'icon-button library-floating-toggle',
           title: 'Show library',
           'aria-label': 'Show library',
           'aria-expanded': false,
@@ -380,7 +380,7 @@ export const Crossword = defineComponent({
         }, [h(Icon, { name: 'panel-open' })]) : null,
         libraryOverlay.value && !libraryCollapsed.value ? h('button', {
           type: 'button',
-          class: 'crossword-library-scrim',
+          class: 'library-scrim',
           'aria-label': 'Close library',
           onClick: () => setLibraryCollapsed(true),
         }) : null,
@@ -404,7 +404,7 @@ export const Crossword = defineComponent({
           }, ['Settings', h(Icon, { name: 'settings' })]),
         }),
         !libraryOverlay.value && !libraryCollapsed.value ? h('div', {
-          class: 'crossword-library-resizer',
+          class: 'library-resizer',
           role: 'separator',
           tabindex: 0,
           'aria-label': 'Resize library',

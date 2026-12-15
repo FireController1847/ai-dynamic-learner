@@ -15,34 +15,7 @@
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
   .navigation-link { min-height: 44px; }
-  .index-cards-layout {
-    --library-width: min(340px, calc(100% - 32px));
-    grid-template-columns: 0px minmax(0, 1fr);
-  }
-  /* Resolve drawer width against the whole workspace, not its zero-width track. */
-  .directory-panel {
-    grid-column: 1 / -1;
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: min(340px, calc(100% - 32px));
-    box-shadow: var(--shadow-overlay);
-  }
-  .library-collapsed .directory-panel { box-shadow: none; }
-  .library-resizer { display: none; }
-  .library-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border: 0;
-    padding: 0;
-    background: var(--scrim);
-  }
-  .directory-scroll { overscroll-behavior: contain; scrollbar-gutter: auto; }
-  .tree-toggle, .tree-toggle-space { flex-basis: 44px; width: 44px; }
-  .directory-row { min-width: 260px; }
-  .directory-rename, .item-location select, .display-setting select { font-size: 16px; }
-  .directory-label { padding-inline: 6px; }
-  .directory-footer { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .item-location select, .display-setting select { font-size: 16px; }
 
   /* One vertical scroll area keeps the editor reachable with the keyboard open. */
   .index-cards-detail.is-set { overflow-y: auto; overscroll-behavior-y: contain; }

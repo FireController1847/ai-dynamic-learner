@@ -311,7 +311,7 @@ export const Notebook = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['notebook-layout', {
+        class: ['library-layout', 'notebook-layout', {
           'library-collapsed': libraryCollapsed.value,
           'library-resizing': libraryResizing.value,
         }],

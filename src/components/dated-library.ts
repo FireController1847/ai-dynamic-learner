@@ -54,8 +54,8 @@ export const DatedLibrary = defineComponent({
       const age = ageProgress(item, props.now, props.settings);
       const expiry = new Date(archiveTime(item, props.settings));
       const expires = Number.isFinite(expiry.getTime());
-      return h('li', { key: item.id }, [
-        h('div', { class: ['dated-library-row', { 'is-selected': props.selectedId === item.id }],
+      return h('li', { key: item.id, class: 'directory-item' }, [
+        h('div', { class: ['directory-row dated-library-row', { 'is-selected': props.selectedId === item.id }],
           style: { '--dated-age': age, '--dated-aged-ink': `color-mix(in srgb, var(--text-color) ${100 - age * 65}%, var(--text-disabled))` } }, [
           h(Icon, { name: props.icon }),
           editingId.value === item.id ? h('input', {
@@ -69,14 +69,14 @@ export const DatedLibrary = defineComponent({
             },
           }) : h('button', {
             ref: element => { if (element instanceof HTMLButtonElement) labels.set(item.id, element); else labels.delete(item.id); },
-            type: 'button', class: 'dated-library-label', 'aria-current': props.selectedId === item.id ? 'true' : undefined,
+            type: 'button', class: 'directory-label dated-library-label', 'aria-current': props.selectedId === item.id ? 'true' : undefined,
             title: expires ? `${item.name} · ${props.archived ? 'Archived' : 'Archives'} ${expiry.toLocaleString()}` : `${item.name} · No expiry`,
             onClick: () => { emit('select', item.id); emit('open-item'); },
           }, [
             h('span', { class: 'dated-library-name' }, [
-              h('span', { class: 'dated-library-name-text' }, item.name),
+              h('span', { class: 'directory-label-text' }, item.name),
               props.completedIds.includes(item.id) ? h('span', {
-                class: 'dated-library-complete', title: 'Completed', 'aria-label': 'Completed',
+                class: 'directory-complete', title: 'Completed', 'aria-label': 'Completed',
               }, [h(Icon, { name: 'verified' })]) : null,
             ]),
             h('small', [
@@ -115,7 +115,7 @@ export const DatedLibrary = defineComponent({
         h('div', { class: 'directory-scroll' }, groups.length ? groups.map(group => h('section', { key: group.date, class: 'dated-date-section', 'aria-label': `Created ${group.date}` }, [
           h('h4', group.date), h('ul', { class: 'directory-list' }, group.items.map(row)),
         ])) : h('p', { class: 'directory-empty' }, props.archived ? `No archived ${props.pluralLabel} yet.` : `No active ${props.pluralLabel}. Create one to begin.`)),
-        h('footer', { class: ['dated-library-footer', props.footerClass] }, [
+        h('footer', { class: ['directory-footer dated-library-footer', props.footerClass] }, [
           h('button', { ref: settings, type: 'button', class: 'quiet-button library-settings-button', onClick: () => emit('settings') }, ['Settings', h(Icon, { name: 'settings' })]),
           h('button', { type: 'button', class: ['quiet-button library-settings-button', { 'is-active': props.archived }],
             'aria-pressed': props.archived, onClick: () => { editingId.value = null; emit('archive'); } }, [

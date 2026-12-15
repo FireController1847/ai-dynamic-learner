@@ -211,7 +211,7 @@ export const SolveItGrid = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['solve-it-grid-layout', { 'library-collapsed': collapsed.value, 'library-resizing': panel.resizing.value }],
+        class: ['library-layout', 'solve-it-grid-layout', { 'library-collapsed': collapsed.value, 'library-resizing': panel.resizing.value }],
         style: panel.width.value === null ? null : { '--library-width': `${panel.width.value}px` },
       }, [
         collapsed.value ? h('button', {

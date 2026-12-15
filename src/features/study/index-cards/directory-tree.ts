@@ -3,7 +3,7 @@ import type { VNode } from 'vue';
 import type { LibraryItem, MovePosition } from './tree-model.ts';
 import { inputValue } from '../../../core/dom.ts';
 import { Icon } from '../../../components/icon.ts';
-import { libraryHomeButton } from '../../../components/library-home.ts';
+import { libraryHomeButton, libraryRootTarget } from '../../../components/library-home.ts';
 import { SetModeIcon } from './set-mode-icon.ts';
 import { DeleteConfirmation } from '../../../components/delete-confirmation.ts';
 import { canMove, countItems, createItem, deleteItem, findItem, firstEntry, MAX_DEPTH, MAX_ITEMS, MAX_NAME_LENGTH, moveItem } from './tree-model.ts';
@@ -196,16 +196,6 @@ export const DirectoryTree = defineComponent({
       endDrag();
     }
 
-    function rootTarget(position: MovePosition, label: string) {
-      return h('div', {
-        class: ['directory-root-drop', {
-          'drop-inside': dropTarget.value?.id === null && dropTarget.value.position === position,
-        }],
-        onDragover: (event: DragEvent) => dragOver(event, null, position),
-        onDrop: (event: DragEvent) => drop(event, null, position),
-      }, label);
-    }
-
     function renderItem(item: LibraryItem): VNode {
       const isGroup = item.kind === 'group';
       const isOpen = expanded.value.has(item.id);
@@ -311,11 +301,11 @@ export const DirectoryTree = defineComponent({
       ]),
       h('div', { id: 'index-cards-directory', class: 'directory-scroll' }, [
         libraryHomeButton(props.homeActive, () => { emit('select', null); emit('open-item'); }),
-        rootTarget('before', 'Top level'),
+        libraryRootTarget('before', dropTarget.value, dragOver, drop),
         props.items.length
           ? h('ul', { class: 'directory-list', 'aria-label': 'Groups and sets' }, props.items.map(renderItem))
           : h('p', { class: 'directory-empty' }, 'No groups or sets yet.'),
-        draggedId.value ? rootTarget('after', 'Move to end of top level') : null,
+        draggedId.value ? libraryRootTarget('after', dropTarget.value, dragOver, drop) : null,
       ]),
       slots.footer ? h('div', { class: 'directory-footer' }, slots.footer()) : null,
       h('p', { class: 'visually-hidden', role: 'status' }, announcement.value),

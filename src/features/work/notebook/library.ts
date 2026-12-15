@@ -315,7 +315,7 @@ export const NotebookLibrary = defineComponent({
           : h('p', { class: 'directory-empty' }, 'No groups or documents yet.'),
       ]),
       h('p', { class: 'visually-hidden', role: 'status' }, announcement.value),
-      slots.footer ? h('div', { class: 'notebook-library-footer' }, slots.footer()) : null,
+      slots.footer ? h('div', { class: 'directory-footer' }, slots.footer()) : null,
       pendingDelete.value ? h(DeleteConfirmation, {
         itemName: pendingDelete.value.name,
         title: `Delete this ${pendingDelete.value.kind}?`,

@@ -22,6 +22,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Answer strictness control | `src/components/answer-strictness-field.ts` |
 | Delete confirmation | `src/components/delete-confirmation.ts`, `src/styles/delete-confirmation.css` |
 | Shared tree behavior | `src/core/tree.ts` plus the calling feature model |
+| App library sidebars, trees, resizing and overlays | `src/styles/library.css`, `src/components/library-home.ts`, `src/styles/library-home.css` and feature-specific library components |
 | Shared date-based libraries / fading / archive settings | `src/core/dated-library.ts`, `src/components/dated-library.ts`, `dated-library-settings-fields.ts`, `src/styles/dated-library.css` |
 | IDs | `src/core/ids.ts` |
 | Answer matching / morphology / semantics | `packages/@dynamic-learner/answer-matching/`; `src/core/answer-matching.ts` is the legacy-behavior adapter |
@@ -72,6 +73,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Crossword library/setup | `src/features/study/crossword/crossword.ts`, `library.ts`, `library-model.ts`, `puzzle-form.ts` |
 | Crossword generation/play | `puzzle-generator.ts`, `puzzle-model.ts`, `game-model.ts`, `puzzle-game.ts`, `puzzle-grid.ts` |
 | Crossword appearance | `display-options.ts`, `display-settings.ts`, `grid-sizing.ts` |
+| Guide and Review Discovery | `src/features/master/discovery/` for categories, browsing, previews and add feedback. Each app owns its `discovery-catalog.ts`, `discovery-presets/`, preview content in `discovery.ts`, and library insertion. |
 | Guide library/modes | `src/features/master/guide/guide.ts`, `library.ts`, `library-model.ts`, `mode-picker.ts` |
 | Guide List | `list-editor.ts` |
 | Guide AI/JSON import | `ai-import.ts`, `ai-review.ts`, `ai-confidence.ts`, `guide.ts`, `library.ts` |

@@ -1,3 +1,4 @@
+.library-home-entry + .library-home-entry { margin-top: -6px; }
 .library-home-entry {
   display: flex; align-items: center; gap: 8px; width: 100%;
   min-height: calc(var(--control-height) + 4px);

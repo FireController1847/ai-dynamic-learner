@@ -124,7 +124,7 @@ export const TodoList = defineComponent({
         }
       },
     }, [
-      h('div', { ref: layout, class: ['todo-list-layout', { 'library-collapsed': collapsed.value, 'library-resizing': panel.resizing.value }],
+      h('div', { ref: layout, class: ['library-layout', 'todo-list-layout', { 'library-collapsed': collapsed.value, 'library-resizing': panel.resizing.value }],
         style: panel.width.value === null ? null : { '--library-width': `${panel.width.value}px` } }, [
         collapsed.value ? h('button', { ref: showLibraryButton, type: 'button', class: 'icon-button library-floating-toggle',
           title: 'Show library', 'aria-label': 'Show library', 'aria-controls': 'todo-list-library', 'aria-expanded': false,

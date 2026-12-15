@@ -63,7 +63,7 @@ export const WordSearch = defineComponent({
     } = usePersistedPanelResize({
       preferenceKey: LIBRARY_WIDTH_KEY,
       container: layout,
-      panelSelector: '.word-search-library',
+      panelSelector: '.directory-panel',
       minWidth: MIN_LIBRARY_WIDTH,
       maxWidth: 640,
       minRemainingWidth: 320,
@@ -398,18 +398,18 @@ export const WordSearch = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['word-search-layout', {
+        class: ['library-layout', 'word-search-layout', {
           'library-collapsed': libraryCollapsed.value,
           'library-resizing': libraryResizing.value,
         }],
         style: libraryWidth.value === null ? null : {
-          '--word-search-library-width': `${libraryWidth.value}px`,
+          '--library-width': `${libraryWidth.value}px`,
         },
       }, [
         libraryCollapsed.value ? h('button', {
           ref: showLibraryButton,
           type: 'button',
-          class: 'icon-button word-search-library-floating-toggle',
+          class: 'icon-button library-floating-toggle',
           title: 'Show library',
           'aria-label': 'Show library',
           'aria-expanded': false,
@@ -418,7 +418,7 @@ export const WordSearch = defineComponent({
         }, [h(Icon, { name: 'panel-open' })]) : null,
         libraryOverlay.value && !libraryCollapsed.value ? h('button', {
           type: 'button',
-          class: 'word-search-library-scrim',
+          class: 'library-scrim',
           'aria-label': 'Close library',
           onClick: () => setLibraryCollapsed(true),
         }) : null,
@@ -440,7 +440,7 @@ export const WordSearch = defineComponent({
           }, ['Settings', h(Icon, { name: 'settings' })]),
         }),
         !libraryOverlay.value && !libraryCollapsed.value ? h('div', {
-          class: 'word-search-library-resizer',
+          class: 'library-resizer',
           role: 'separator',
           tabindex: 0,
           'aria-label': 'Resize library',

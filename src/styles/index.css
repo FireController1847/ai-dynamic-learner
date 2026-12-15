@@ -4,6 +4,7 @@
 @import './delete-confirmation.css';
 @import './popup-dialog.css';
 @import './library-empty-state.css';
+@import './library.css';
 @import './library-home.css';
 @import './dated-library.css';
 @import './ai-prompt-exchange.css';
@@ -66,6 +67,7 @@
 @import '../features/master/guide/guide.css';
 @import '../features/master/guide/teaching-lesson.css';
 @import '../features/master/review/knowledge-check.css';
+@import '../features/master/discovery/discovery.css';
 @import '../features/master/review/ai-creation.css';
 @import '../features/master/review/knowledge-set.css';
 @import '../features/master/review/import-knowledge-set.css';

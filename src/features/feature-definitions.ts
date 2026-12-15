@@ -190,7 +190,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'guide', label: 'Guide', icon: 'document',
     group: 'master',
-    version: '2.22.0',
+    version: '2.23.0',
     image: 'assets/app-icons/guide.png',
     description: 'Teach and explore ideas through interactive map lessons, Teaching Blocks, or simple lists.',
     metadata: {

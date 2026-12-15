@@ -376,7 +376,7 @@ export const IndexCards = defineComponent({
     }, [
       h('div', {
         ref: layout,
-        class: ['index-cards-layout', {
+        class: ['library-layout', 'index-cards-layout', {
           'library-collapsed': libraryCollapsed.value,
           'library-resizing': libraryResizing.value,
           'cards-collapsed': cardListCollapsed.value && selection.value?.item.kind === 'set',
