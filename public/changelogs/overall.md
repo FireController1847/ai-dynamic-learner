@@ -2,12 +2,13 @@
 
 <small data-utc="2026-12-15T22:35:11Z">2026-12-15 at 22:35 UTC</small>
 
-- **Profile:** Remove contact email and phone fields, clarify which profile information will become public with Community Discovery, and keep the account email private.
+- **Profile:** Remove contact email and phone fields, explain future Community Discovery visibility and account email privacy through a small info icon while editing.
+- **Profile:** Place the workspace backup button beside its description, matching the delete actions.
 - **Privacy:** Remove obsolete stored contact details and use a neutral default display name instead of deriving it from the account email.
 
 <details>
-<summary>View 1 commit</summary>
-<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/34f79a3e0d84e17f59972b2dbd43d6eb5b3155f9">34f79a3</a> — Minimize private profile data and clarify visibility in v1.5.1</li></ol>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/34f79a3e0d84e17f59972b2dbd43d6eb5b3155f9">34f79a3</a> — Minimize private profile data and clarify visibility in v1.5.1</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/4181bd4740e731666e8fd1c560f5095b6d40d57a">4181bd4</a> — Refine pending v1.5.1 Profile privacy and backup layout</li></ol>
 </details>
 
 ## v1.5.0
