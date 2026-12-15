@@ -13,3 +13,8 @@ export interface DiscoveryEntry {
   category: DiscoveryCategory;
   tags: readonly string[];
 }
+
+/** Small, searchable metadata with a separately cacheable content module. */
+export interface DiscoveryCatalogEntry<T extends DiscoveryEntry> extends DiscoveryEntry {
+  load(): Promise<T>;
+}

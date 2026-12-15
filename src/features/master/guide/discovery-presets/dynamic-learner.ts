@@ -1,3 +1,4 @@
+import { metadata } from './dynamic-learner-metadata.ts';
 import { createId } from '../../../../core/ids.ts';
 import type { GuidePreset } from '../discovery-catalog.ts';
 import type { TeachingBlock, TeachingChoice } from '../teaching-blocks.ts';
@@ -11,11 +12,7 @@ function choice(label: string, explanation: string): TeachingChoice {
 }
 
 export const dynamicLearnerGuide: GuidePreset = {
-  id: 'dynamic-learner-study-plan',
-  title: 'A first study session with Dynamic Learner',
-  description: 'Explore a Guide map, find your way around Discovery, and plan your first knowledge check in Review.',
-  category: 'general',
-  tags: ['Getting started', 'Dynamic Learner', 'Guide', 'Review'],
+  ...metadata,
   createGuide() {
     const copy = choice('Only my library copy changes', 'Exactly. You can customize your copy and still find the original in Discovery.');
     const quiz = choice('Quiz', 'Yes. Quiz gives feedback after each answer, so you can use it on the next question.');

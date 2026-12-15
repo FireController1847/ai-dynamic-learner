@@ -1,9 +1,9 @@
 import './discovery.css';
-import { computed, defineComponent, h, nextTick, onBeforeUnmount, ref, shallowRef, useId, type VNode, type PropType } from 'vue';
+import { computed, defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, useId, type VNode, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';
 import { inputValue } from '../../../core/browser/dom.ts';
 
-import { discoveryCategories, type DiscoveryEntry } from './catalog.ts';
+import { discoveryCategories, type DiscoveryEntry, type DiscoveryCatalogEntry } from './catalog.ts';
 
 interface Preview {
   count: string;
@@ -13,11 +13,11 @@ interface Preview {
   render(): VNode[];
 }
 
-interface Catalog<T> {
+interface Catalog<T extends DiscoveryEntry> {
   name: string;
   icon: string;
   plural: string;
-  entries: readonly T[];
+  entries: readonly DiscoveryCatalogEntry<T>[];
   preview(entry: T): Preview;
 }
 
@@ -37,7 +37,7 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
       const source = ref<DiscoverySource>('system');
       const query = ref('');
       const activeTag = ref('');
-      const preview = shallowRef<{ entry: T; content: Preview } | null>(null);
+      const preview = shallowRef<{ entry: DiscoveryCatalogEntry<T>; content: Preview } | null>(null);
       const resultsList = ref<HTMLUListElement | null>(null);
       const previewHeading = ref<HTMLElement | null>(null);
       let catalogScrollTop = 0;
@@ -59,20 +59,31 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
       })).filter(category => category.entries.length || (!category.hasEntries && !activeTag.value &&
         words.value.every(word => category.label.toLocaleLowerCase().includes(word)))));
       const message = ref('');
+      const pending = ref(new Set<string>());
+      let previewRequest = 0;
+      let lifecycle = 0;
+      onDeactivated(() => { lifecycle++; previewRequest++; pending.value.clear(); });
       const added = ref(new Set<string>());
       const confirmationTimers = new Map<string, ReturnType<typeof setTimeout>>();
       onBeforeUnmount(() => {
+        lifecycle++; previewRequest++;
         for (const timer of confirmationTimers.values()) clearTimeout(timer);
         confirmationTimers.clear();
       });
-      function add(entry: T) {
-        if (added.value.has(entry.id)) return;
+      async function add(entry: DiscoveryCatalogEntry<T>) {
+        if (added.value.has(entry.id) || pending.value.has(entry.id)) return;
+        const generation = lifecycle;
+        pending.value.add(entry.id);
         try {
-          props.addPreset(entry);
+          const preset = await entry.load();
+          if (generation !== lifecycle) return;
+          props.addPreset(preset);
           message.value = '';
         } catch (error) {
-          message.value = error instanceof Error ? error.message : String(error);
+          if (generation === lifecycle) message.value = error instanceof Error ? error.message : String(error);
           return;
+        } finally {
+          if (generation === lifecycle) pending.value.delete(entry.id);
         }
         added.value.add(entry.id);
         confirmationTimers.set(entry.id, setTimeout(() => {
@@ -80,13 +91,22 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
           confirmationTimers.delete(entry.id);
         }, 2000));
       }
-      const cardId = (entry: T) => id + '-preset-' + entry.id;
-      function openPreview(entry: T) {
+      const cardId = (entry: DiscoveryCatalogEntry<T>) => id + '-preset-' + entry.id;
+      async function openPreview(entry: DiscoveryCatalogEntry<T>) {
+        const request = ++previewRequest;
         catalogScrollTop = resultsList.value?.scrollTop ?? 0;
-        preview.value = { entry, content: catalog.preview(entry) };
-        void nextTick(() => previewHeading.value?.focus({ preventScroll: true }));
+        message.value = '';
+        try {
+          const preset = await entry.load();
+          if (request !== previewRequest || source.value !== 'system') return;
+          preview.value = { entry, content: catalog.preview(preset) };
+          void nextTick(() => previewHeading.value?.focus({ preventScroll: true }));
+        } catch (error) {
+          if (request === previewRequest) message.value = error instanceof Error ? error.message : String(error);
+        }
       }
       function closePreview() {
+        previewRequest++;
         const entry = preview.value?.entry;
         preview.value = null;
         void nextTick(() => {
@@ -94,15 +114,15 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
           if (entry) document.getElementById(cardId(entry))?.focus({ preventScroll: true });
         });
       }
-      function addButton(entry: T, primary = false) {
+      function addButton(entry: DiscoveryCatalogEntry<T>, primary = false) {
         const confirmed = added.value.has(entry.id);
         return h('button', { type: 'button',
               class: [primary ? 'card-primary-button' : 'quiet-button', 'discovery-preset-add', { 'is-added': confirmed }],
               'aria-label': confirmed ? entry.title + ' added to library' : 'Add ' + entry.title + ' to library',
-              'aria-disabled': confirmed, onClick: () => add(entry),
+              'aria-disabled': confirmed || pending.value.has(entry.id), onClick: () => { void add(entry); },
             }, [
               h('span', { class: 'discovery-add-label', 'aria-hidden': 'true' },
-                [h(Icon, { name: 'plus' }), 'Add to library']),
+                [h(Icon, { name: 'plus' }), pending.value.has(entry.id) ? 'Loading…' : 'Add to library']),
               h('span', { class: 'discovery-add-confirmation', 'aria-hidden': 'true' }, [
                 h('svg', { viewBox: '0 0 24 24', fill: 'none', class: 'discovery-add-check' }, [
                   h('path', { d: 'M5 12l4 4L19 6', stroke: 'currentColor', 'stroke-width': 2.5,
@@ -112,12 +132,12 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
               ]),
             ]);
       }
-      function renderPreset(entry: T) {
+      function renderPreset(entry: DiscoveryCatalogEntry<T>) {
         return h('li', { key: entry.id }, [
           h('article', { class: 'home-app-card discovery-preset-card' }, [
             h(Icon, { name: catalog.icon, class: 'home-app-icon' }),
             h('h4', [h('button', { id: cardId(entry), type: 'button', class: 'discovery-preset-preview-link',
-              onClick: () => openPreview(entry) }, entry.title)]),
+              onClick: () => { void openPreview(entry); } }, entry.title)]),
             h('p', entry.description),
             h('div', { class: 'discovery-preset-tags', 'aria-label': 'Tags' }, entry.tags.map(tag =>
               h('button', { key: tag, type: 'button', class: 'discovery-preset-tag',
@@ -128,7 +148,7 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
           ]),
         ]);
       }
-      function renderPreview(value: { entry: T; content: Preview }) {
+      function renderPreview(value: { entry: DiscoveryCatalogEntry<T>; content: Preview }) {
         const { entry, content } = value;
         const category = discoveryCategories.find(item => item.id === entry.category);
         return h('section', { class: 'home-apps discovery-preview', 'aria-labelledby': headingId }, [
@@ -184,6 +204,7 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
           default: return;
         }
         event.preventDefault();
+        previewRequest++;
         source.value = sources[next].id;
         document.getElementById(tabId(source.value))?.focus();
       }
@@ -195,7 +216,7 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
               key: tab.id, id: tabId(tab.id), type: 'button', class: 'discovery-tab', role: 'tab',
               'aria-selected': source.value === tab.id, 'aria-controls': panelId,
               tabindex: source.value === tab.id ? 0 : -1,
-              onClick: () => { source.value = tab.id; },
+              onClick: () => { previewRequest++; source.value = tab.id; },
               onKeydown: (event: KeyboardEvent) => moveTab(event, index),
             }, tab.label))),
           h('section', { id: panelId, class: 'discovery-panel', role: 'tabpanel',

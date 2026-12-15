@@ -1,14 +1,14 @@
-import type { DiscoveryEntry } from '../discovery/catalog.ts';
+import type { DiscoveryEntry, DiscoveryCatalogEntry } from '../discovery/catalog.ts';
 import type { Question } from './question-model.ts';
 import type { SetOptions } from './set-options.ts';
-import { dynamicLearnerExample } from './discovery-presets/dynamic-learner.ts';
+import { metadata } from './discovery-presets/dynamic-learner-metadata.ts';
 
 export interface DiscoveryPreset extends DiscoveryEntry {
   createQuestions(): Question[];
   options?: Partial<SetOptions>;
 }
 
-export const systemPresets: readonly DiscoveryPreset[] = [
-  dynamicLearnerExample,
-  // Chemistry and other subject presets can be registered here as authored.
-];
+export const systemPresets: readonly DiscoveryCatalogEntry<DiscoveryPreset>[] = [{
+  ...metadata,
+  load: () => import(/* webpackChunkName: "preset-review-dynamic-learner" */ './discovery-presets/dynamic-learner.ts').then(module => module.dynamicLearnerExample),
+}];

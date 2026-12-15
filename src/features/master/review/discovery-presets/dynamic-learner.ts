@@ -1,3 +1,4 @@
+import { metadata } from './dynamic-learner-metadata.ts';
 import { createQuestion, type Question } from '../question-model.ts';
 import type { DiscoveryPreset } from '../discovery-catalog.ts';
 
@@ -6,11 +7,7 @@ function choice(prompt: string, answer: string, distractors: string[], explanati
 }
 
 export const dynamicLearnerExample: DiscoveryPreset = {
-  id: 'dynamic-learner-introduction',
-  title: 'Getting started with Dynamic Learner',
-  description: 'Explore the learning apps, Review modes, and how to make a discovered knowledge set your own.',
-  category: 'general',
-  tags: ['Getting started', 'Dynamic Learner', 'Review'],
+  ...metadata,
   createQuestions: () => [
     choice('Which app lets you use the same knowledge set in Study, Quiz, and Test modes?', 'Review',
       ['Calculator', 'Notebook', 'Word Search'], 'Review lets you practice or assess the same collection of questions in different modes.'),
