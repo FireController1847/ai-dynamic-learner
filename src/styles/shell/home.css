@@ -82,8 +82,16 @@
   .app-content.app-content--home { padding: 12px; }
   .home-page { gap: 12px; }
   .home-app-card { min-height: 200px; padding: 20px; }
-  .home-footer-details { gap: 4px 16px; }
+  /* The footer belongs at the end of the mobile app list, not permanently
+     above the bottom edge where its wrapped links consume the scrollport. */
+  .app-content.app-content--home { overflow: auto; }
+  .home-page { height: auto; min-height: 100%; }
+  .home-apps, .home-app-grid { flex: 0 0 auto; overflow: visible; }
+  .home-footer { margin-top: auto; padding-top: 6px; line-height: 16px; }
+  .home-footer p { margin-bottom: 0; }
+  .home-footer-details { gap: 0 12px; }
   .home-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .home-footer-details > :last-child { white-space: normal; }
 }
 @media (pointer: coarse) {
   .home-app-search input { font-size: 16px; }

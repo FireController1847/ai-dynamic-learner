@@ -130,7 +130,7 @@ export const HomePage = defineComponent({
             ])] }),
         ]),
         h('footer', { class: 'home-footer' }, [
-          h('p', 'Your workspace saves in this browser. Keep a downloadable backup from the navigation menu.'),
+          h('p', 'Your workspace saves in this browser. Download backups from the navigation menu.'),
           h('div', { class: 'home-footer-details' }, [
             h('span', ['Licensed under ', h('a', {
               href: `${appConfig.repositoryUrl}/blob/main/LICENSE`,
