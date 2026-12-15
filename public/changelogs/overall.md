@@ -1,3 +1,15 @@
+## v1.4.4
+
+<small data-utc="2026-12-15T20:48:40Z">2026-12-15 at 20:48 UTC</small>
+
+- **Performance:** Load the public landing page independently of the learning workspace and its apps for a faster first render.
+- **Welcome:** Keep the screen empty until the initial view is ready, without temporary HTML or a loading message. Preserve the public metadata and JavaScript-disabled fallback.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/cc22fb14f5c740742df0a86f754d80c55bcf9898">cc22fb1</a> — Render the landing page without startup placeholders in Dynamic Learner v1.4.4</li></ol>
+</details>
+
 ## v1.4.3
 
 <small data-utc="2026-12-14T00:34:37Z">2026-12-14 at 00:34 UTC</small>
