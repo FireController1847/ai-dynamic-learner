@@ -1,3 +1,4 @@
+import '../../styles/shell/home.css';
 import { appConfig } from '../app-config.ts';
 import { pageHref } from './navigation.ts';
 import { featureDefinitions, featureGroups, homeFolderDefinitions, homeFolderPath, type FeatureDefinition, type HomeFolderDefinition } from '../../features/feature-definitions.ts';

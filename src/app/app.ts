@@ -15,7 +15,6 @@ import { provideStatistics } from '../components/statistics/statistics-context.t
 import { BackupReminderBanner } from './workspace/backup-reminder-ui.ts';
 import { ThemeMenu, type ThemeMenuHandle } from './theme/theme-menu.ts';
 import { initializeTheme } from './theme/theme.ts';
-import { HomePage } from './shell/home-page.ts';
 
 import { useLandingEntry } from './landing/landing-entry.ts';
 
@@ -24,7 +23,6 @@ import { configuredAuthProvider } from './account/auth-provider.ts';
 import { useAccountSession } from './account/auth-session.ts';
 import { useCloudSync } from './sync/cloud-sync.ts';
 import { subscribeStudySessions } from '../core/study/study-activity.ts';
-import { TipsExperience } from '../../packages/tips/src/index.ts';
 import { tipsCatalog } from './tips/tips-content.ts';
 import { Icon } from '../components/icon.ts';
 import { AppIcon } from './shell/app-icon.ts';
@@ -35,6 +33,8 @@ import { defineComponent, type PropType, computed, createApp, h, KeepAlive, next
 import { lazyComponent, reloadWorkspaceKey } from '../components/lazy-component.ts';
 import { requestLeave } from '../core/browser/leave-guards.ts';
 
+const HomePage = lazyComponent(() => import(/* webpackChunkName: "page-home" */ './shell/home-page.ts').then(module => module.HomePage));
+const TipsExperience = lazyComponent(() => import(/* webpackChunkName: "page-tips" */ './tips/tips-experience.ts').then(module => module.TipsExperience));
 const GlobalStatistics = lazyComponent(() => import(/* webpackChunkName: "page-global-statistics" */ '../components/statistics/global-statistics.ts').then(module => module.GlobalStatistics));
 const WorkspaceTools = lazyComponent(() => import(/* webpackChunkName: "page-workspace-tools" */ './workspace/workspace-tools.ts').then(module => module.WorkspaceTools));
 const LandingPage = lazyComponent(() => import(/* webpackChunkName: "page-landing-page" */ './landing/landing-page.ts').then(module => module.LandingPage));

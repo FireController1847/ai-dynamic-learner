@@ -1,3 +1,4 @@
+import '../../styles/library/statistics.css';
 import { defineComponent, h, type PropType } from 'vue';
 import type { StatisticsApp, StatisticsMetric } from '../../core/library/statistics.ts';
 import { useStatistics } from './statistics-context.ts';

@@ -1,30 +1,7 @@
 @import './foundation/tokens.css';
 @import './foundation/themes.css';
 @import './foundation/base.css';
-@import './dialogs/delete-confirmation.css';
-@import './dialogs/popup-dialog.css';
-@import './library/statistics.css';
 @import './shell/shell.css';
 @import './workspace/backup-reminders.css';
 @import './shell/theme.css';
-@import '../../packages/tips/src/tips.css';
-
-.tips-layer,
-.tips-menu-dialog {
-  --tips-scrim: var(--scrim);
-  --tips-brand: var(--brand);
-  --tips-brand-tint: var(--brand-tint);
-  --tips-brand-text: var(--brand-text);
-  --tips-overlay-shadow: var(--shadow-overlay);
-  --tips-radius: var(--radius);
-  --tips-background: var(--page-background);
-  --tips-border: var(--border-color);
-  --tips-text: var(--text-color);
-  --tips-text-secondary: var(--text-secondary);
-  --tips-control-border: var(--control-border);
-  --tips-hover: var(--surface-hover);
-  --tips-pressed: var(--surface-pressed);
-  --tips-fast: var(--motion-fast);
-}
-@import './shell/home.css';
 @import './foundation/mobile.css';

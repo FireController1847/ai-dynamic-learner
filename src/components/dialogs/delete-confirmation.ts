@@ -1,3 +1,4 @@
+import '../../styles/dialogs/delete-confirmation.css';
 import { Icon } from '../icon.ts';
 import { useDialog } from './use-dialog.ts';
 

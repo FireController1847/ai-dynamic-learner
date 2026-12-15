@@ -1,3 +1,4 @@
+import '../../styles/library/statistics.css';
 import { computed, defineComponent, h, ref, type PropType } from 'vue';
 import { APP_STATISTICS_METRICS, STATISTICS_LABELS, type StatisticsApp, type StatisticsInventoryEntry } from '../../core/library/statistics.ts';
 import { PopupDialog } from '../dialogs/popup-dialog.ts';

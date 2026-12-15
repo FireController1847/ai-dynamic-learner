@@ -1,3 +1,4 @@
+import '../../../styles/shell/home.css';
 import './discovery.css';
 import { computed, defineComponent, h, nextTick, onBeforeUnmount, onDeactivated, ref, shallowRef, useId, type VNode, type PropType } from 'vue';
 import { Icon } from '../../../components/icon.ts';

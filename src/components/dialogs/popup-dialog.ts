@@ -1,3 +1,4 @@
+import '../../styles/dialogs/popup-dialog.css';
 import { defineComponent, h, onBeforeUnmount, type PropType } from 'vue';
 import { useDialog } from './use-dialog.ts';
 
