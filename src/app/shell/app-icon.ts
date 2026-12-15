@@ -14,6 +14,7 @@ export const AppIcon = defineComponent({
   props: {
     name: { type: String as PropType<AppIconName>, required: true },
     imageClass: { type: String, default: '' },
+    lazy: Boolean,
   },
   setup(props) {
     return () => h('picture', { class: 'app-icon-picture' }, [
@@ -22,6 +23,8 @@ export const AppIcon = defineComponent({
       h('img', {
         class: props.imageClass,
         src: appIconUrl(props.name, 'gif'),
+        loading: props.lazy ? 'lazy' : 'eager',
+        decoding: 'async',
         width: 256,
         height: 256,
         alt: '',

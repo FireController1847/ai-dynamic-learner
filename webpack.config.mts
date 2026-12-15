@@ -9,7 +9,7 @@ import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import { siteConfig } from './build/site-config.mts';
 import { notFoundPage, pageTemplateData, redirectPage, sitemapXml } from './build/page-metadata.mts';
-import { canonicalFeatureRoute } from './src/features/feature-definitions.ts';
+import { canonicalFeatureRoute, featureDefinitions } from './src/features/feature-definitions.ts';
 import { appConfig } from './src/app/app-config.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -124,7 +124,12 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         },
       },
       new CopyPlugin({ patterns: [
-        { from: 'src/assets', to: 'assets' },
+        // Keep source artwork in Git, not the deployed site. Preserve original
+        // social image URLs and dimensions explicitly; the UI uses 256px variants.
+        { from: 'src/assets', to: 'assets', globOptions: { ignore: ['**/app-icons/*.png', '**/*.icns'] } },
+        ...[...new Set(featureDefinitions.map(feature => feature.metadata?.socialImage?.path)
+          .filter((path): path is string => Boolean(path && /^assets\\/app-icons\\/[^/]+\\.png$/.test(path))))]
+          .map(path => ({ from: 'src/' + path, to: path, toType: 'file' as const })),
         { from: 'public/changelogs', to: 'changelogs' },
         { from: 'LICENSE', to: 'LICENSE', toType: 'file' },
         { from: 'public/.nojekyll', to: '.nojekyll', toType: 'file' },

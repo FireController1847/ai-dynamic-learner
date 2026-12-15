@@ -49,7 +49,7 @@ export const HomePage = defineComponent({
           onClick: (event: MouseEvent) => emit('navigate', event, entry.path),
         }, [
           entry.image
-            ? h(AppIcon, { name: entry.id, imageClass: 'home-app-icon' })
+            ? h(AppIcon, { lazy: true, name: entry.id, imageClass: 'home-app-icon' })
             : entry.icon ? h(Icon, { name: entry.icon, class: 'home-app-icon' }) : null,
           h('h4', entry.label),
           h('p', entry.description),
@@ -59,7 +59,7 @@ export const HomePage = defineComponent({
           onClick: (event: MouseEvent) => emit('navigate', event, homeFolderPath(entry.id)),
         }, [
           entry.image
-            ? h(AppIcon, { name: entry.id, imageClass: 'home-app-icon' })
+            ? h(AppIcon, { lazy: true, name: entry.id, imageClass: 'home-app-icon' })
             : h(Icon, { name: 'folder' }),
           h('span', { class: 'home-folder-title' }, entry.label),
           h('span', { class: 'home-folder-description' }, entry.description),
