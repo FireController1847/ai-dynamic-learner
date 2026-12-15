@@ -1,6 +1,7 @@
 /** Native startup overlay: deliberately independent of the Vue bundle and app CSS. */
 export function appSplashStyles(): string {
   return `<style>
+    html:root[data-app-starting] { background: #fff; }
     #app-splash { display: none; }
     :root[data-app-starting] #app-splash {
       position: fixed; inset: 0; z-index: 2147483647;
@@ -15,7 +16,19 @@ export function appSplashStyles(): string {
     #app-splash-recovery button { font: inherit; padding: 6px 14px; cursor: pointer; }
     @keyframes dl-splash-scale { from { transform: scale(.9); } to { transform: scale(1); } }
     @media (prefers-reduced-motion: reduce) { #app-splash-logo { animation: none !important; } }
-  </style>`;
+  </style><script>(function () {
+    var root = document.documentElement;
+    if (root.hasAttribute('data-landing-redirect')) return;
+    try {
+      if (sessionStorage.getItem('dynamic-learner.ui.app-started.v1') === '1') return;
+    } catch (error) { /* Storage is optional; still show the splash. */ }
+    root.setAttribute('data-app-starting', '');
+    var preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'image';
+    preload.href = new URL('assets/app-icons/webp/dynamic-learner.webp', document.baseURI).href;
+    document.head.append(preload);
+  })();</script>`;
 }
 
 export function appSplashMarkup(): string {
@@ -30,12 +43,8 @@ export function appSplashMarkup(): string {
     var root = document.documentElement;
     var splash = document.getElementById('app-splash');
     var app = document.getElementById('app');
-    if (root.hasAttribute('data-landing-redirect')) { splash.remove(); return; }
+    if (!root.hasAttribute('data-app-starting')) { splash.remove(); return; }
     var key = 'dynamic-learner.ui.app-started.v1';
-    try {
-      if (sessionStorage.getItem(key) === '1') { splash.remove(); return; }
-    } catch (error) { /* Storage is optional; still show the splash. */ }
-    root.setAttribute('data-app-starting', '');
     app.inert = true;
     document.getElementById('app-splash-logo').src = new URL('assets/app-icons/webp/dynamic-learner.webp', document.baseURI).href;
     var started = null, ready = false, finishing = false;
