@@ -1,26 +1,16 @@
 import { h, type VNode } from 'vue';
-import { PushdownAutomata } from './tools/formal-languages/pushdown-automata/pushdown-automata.ts';
-import { TuringMachine } from './tools/formal-languages/turing-machine/turing-machine.ts';
-import { PostMachine } from './tools/formal-languages/post-machine/post-machine.ts';
+import { lazyComponent } from '../components/lazy-component.ts';
+
 import type { PushdownModel, MachineDraft } from './tools/formal-languages/shared/machine-model.ts';
-import { ContextFreeGrammar } from './tools/formal-languages/context-free-grammar/context-free-grammar.ts';
+
 import type { ContextFreeGrammarModel } from './tools/formal-languages/context-free-grammar/model.ts';
-import { TransitionGraph } from './tools/formal-languages/transition-graph/transition-graph.ts';
+
 import type { TransitionGraphModel } from './tools/formal-languages/transition-graph/model.ts';
-import { FiniteAutomata } from './tools/formal-languages/finite-automata/finite-automata.ts';
+
 import type { FiniteAutomataModel } from './tools/formal-languages/finite-automata/model.ts';
-import { RegularExpression } from './tools/formal-languages/regular-expression/regular-expression.ts';
+
 import type { RegularExpressionModel } from './tools/formal-languages/regular-expression/model.ts';
-import { PeriodicTable } from './tools/chemistry/periodic-table/periodic-table.ts';
-import { Calculator } from './tools/calculator/calculator.ts';
-import { Notebook } from './work/notebook/notebook.ts';
-import { TodoList } from './work/todo-list/todo-list.ts';
-import { SolveItGrid } from './work/solve-it-grid/solve-it-grid.ts';
-import { IndexCards } from './study/index-cards/index-cards.ts';
-import { WordSearch } from './study/word-search/word-search.ts';
-import { Crossword } from './study/crossword/crossword.ts';
-import { Guide } from './master/guide/guide.ts';
-import { KnowledgeCheck } from './master/review/knowledge-check.ts';
+
 import { featureDefinitions, type FeatureDefinition, type FeatureId } from './feature-definitions.ts';
 import type { Notebook as NotebookModel } from './work/notebook/library-model.ts';
 import type { IndexCards as IndexCardsModel } from './study/index-cards/tree-model.ts';
@@ -30,6 +20,24 @@ import type { KnowledgeCheck as KnowledgeCheckModel } from './master/review/libr
 import type { GuideModel } from './master/guide/library-model.ts';
 import type { TodoLists } from './work/todo-list/library-model.ts';
 import type { SolveItGridModel } from './work/solve-it-grid/library-model.ts';
+
+const PushdownAutomata = lazyComponent(() => import(/* webpackChunkName: "feature-pushdown-automata" */ './tools/formal-languages/pushdown-automata/pushdown-automata.ts').then(module => module.PushdownAutomata));
+const TuringMachine = lazyComponent(() => import(/* webpackChunkName: "feature-turing-machine" */ './tools/formal-languages/turing-machine/turing-machine.ts').then(module => module.TuringMachine));
+const PostMachine = lazyComponent(() => import(/* webpackChunkName: "feature-post-machine" */ './tools/formal-languages/post-machine/post-machine.ts').then(module => module.PostMachine));
+const ContextFreeGrammar = lazyComponent(() => import(/* webpackChunkName: "feature-context-free-grammar" */ './tools/formal-languages/context-free-grammar/context-free-grammar.ts').then(module => module.ContextFreeGrammar));
+const TransitionGraph = lazyComponent(() => import(/* webpackChunkName: "feature-transition-graph" */ './tools/formal-languages/transition-graph/transition-graph.ts').then(module => module.TransitionGraph));
+const FiniteAutomata = lazyComponent(() => import(/* webpackChunkName: "feature-finite-automata" */ './tools/formal-languages/finite-automata/finite-automata.ts').then(module => module.FiniteAutomata));
+const RegularExpression = lazyComponent(() => import(/* webpackChunkName: "feature-regular-expression" */ './tools/formal-languages/regular-expression/regular-expression.ts').then(module => module.RegularExpression));
+const PeriodicTable = lazyComponent(() => import(/* webpackChunkName: "feature-periodic-table" */ './tools/chemistry/periodic-table/periodic-table.ts').then(module => module.PeriodicTable));
+const Calculator = lazyComponent(() => import(/* webpackChunkName: "feature-calculator" */ './tools/calculator/calculator.ts').then(module => module.Calculator));
+const Notebook = lazyComponent(() => import(/* webpackChunkName: "feature-notebook" */ './work/notebook/notebook.ts').then(module => module.Notebook));
+const TodoList = lazyComponent(() => import(/* webpackChunkName: "feature-todo-list" */ './work/todo-list/todo-list.ts').then(module => module.TodoList));
+const SolveItGrid = lazyComponent(() => import(/* webpackChunkName: "feature-solve-it-grid" */ './work/solve-it-grid/solve-it-grid.ts').then(module => module.SolveItGrid));
+const IndexCards = lazyComponent(() => import(/* webpackChunkName: "feature-index-cards" */ './study/index-cards/index-cards.ts').then(module => module.IndexCards));
+const WordSearch = lazyComponent(() => import(/* webpackChunkName: "feature-word-search" */ './study/word-search/word-search.ts').then(module => module.WordSearch));
+const Crossword = lazyComponent(() => import(/* webpackChunkName: "feature-crossword" */ './study/crossword/crossword.ts').then(module => module.Crossword));
+const Guide = lazyComponent(() => import(/* webpackChunkName: "feature-guide" */ './master/guide/guide.ts').then(module => module.Guide));
+const KnowledgeCheck = lazyComponent(() => import(/* webpackChunkName: "feature-review" */ './master/review/knowledge-check.ts').then(module => module.KnowledgeCheck));
 
 export interface FeatureModels {
   'pushdown-automata': PushdownModel;
