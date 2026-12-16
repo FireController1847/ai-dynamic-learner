@@ -1,12 +1,12 @@
 ## v1.57.1
 
-<small data-utc="2026-12-16T04:19:00Z">2026-12-16 at 04:19 UTC</small>
+<small data-utc="2026-12-16T04:18:26Z">2026-12-16 at 04:18 UTC</small>
 
 - **Discovery:** Restore scrolling on mobile catalog and preview pages, including when the keyboard is open; return to the previous catalog position after viewing a preset.
 
 <details>
 <summary>View 1 commit</summary>
-Release commit link pending.
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/40f216bdb1dcf466caf6a24ba5eb16dcbad81a5f">40f216b</a> — Restore mobile Discovery scrolling in Guide v2.24.1 and Review v1.57.1</li></ol>
 </details>
 
 ## v1.57.0
