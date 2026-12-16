@@ -1,13 +1,13 @@
 ## v1.5.4
 
-<small data-utc="2026-12-16T04:25:00Z">2026-12-16 at 04:25 UTC</small>
+<small data-utc="2026-12-16T04:24:46Z">2026-12-16 at 04:24 UTC</small>
 
 - **Performance:** Open the workspace with one validated startup snapshot and overlap initial page loading and account checks, without loading unrelated apps or changing saved data formats.
 - **Startup:** Reveal the real view as soon as it is ready instead of waiting for the splash animation to finish.
 
 <details>
 <summary>View 1 commit</summary>
-Release commit link pending.
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/87ddab24b3e361f0f24af7ed47c842b2e0659791">87ddab2</a> — Shorten the workspace startup critical path in v1.5.4</li></ol>
 </details>
 
 ## v1.5.3
