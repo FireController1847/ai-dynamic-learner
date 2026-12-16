@@ -1,5 +1,5 @@
 import { h, type VNode } from 'vue';
-import { lazyComponent } from '../components/lazy-component.ts';
+import { lazyComponent, preloadLazyComponent } from '../components/lazy-component.ts';
 
 import type { PushdownModel, MachineDraft } from './tools/formal-languages/shared/machine-model.ts';
 
@@ -83,7 +83,29 @@ const renderers: Record<FeatureId, (definition: FeatureDefinition, models: Featu
   }),
 };
 
+// Use the same lazy component instances for startup and normal navigation.
+const routeComponents = {
+  'pushdown-automata': PushdownAutomata,
+  'turing-machine': TuringMachine,
+  'post-machine': PostMachine,
+  'context-free-grammar': ContextFreeGrammar,
+  'transition-graph': TransitionGraph,
+  'finite-automata': FiniteAutomata,
+  'regular-expression': RegularExpression,
+  'periodic-table': PeriodicTable,
+  calculator: Calculator,
+  notebook: Notebook,
+  'todo-list': TodoList,
+  'solve-it-grid': SolveItGrid,
+  'index-cards': IndexCards,
+  'word-search': WordSearch,
+  crossword: Crossword,
+  guide: Guide,
+  'knowledge-check': KnowledgeCheck,
+} satisfies Record<FeatureId, Parameters<typeof preloadLazyComponent>[0]>;
+
 export const features = featureDefinitions.map((definition) => ({
   ...definition,
+  preload: () => preloadLazyComponent(routeComponents[definition.id]),
   render: (models: FeatureModels) => renderers[definition.id](definition, models),
 }));

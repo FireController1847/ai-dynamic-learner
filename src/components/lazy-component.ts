@@ -35,14 +35,29 @@ const LoadError = defineComponent({
   },
 });
 
+const preloaders = new WeakMap<Component, () => Promise<unknown>>();
+
+/** Begin only a selected lazy view's existing import. Mounting still owns
+ * error reporting and retry, and shares any in-flight successful load. */
+export function preloadLazyComponent(component: Component): void {
+  void preloaders.get(component)?.().catch(() => { /* Mount will retry/report. */ });
+}
+
 // Keep component identity stable for KeepAlive; never reload a live workspace automatically.
 export function lazyComponent<T extends Component>(loader: () => Promise<T>): T {
-  return defineAsyncComponent<T>({
-    loader,
+  let pending: Promise<T> | undefined;
+  const load = (): Promise<T> => pending ??= loader().catch(error => {
+    pending = undefined;
+    throw error;
+  });
+  const component = defineAsyncComponent<T>({
+    loader: load,
     errorComponent: LoadError,
     onError(_error, retry, fail, attempts) {
       if (attempts === 1) retry();
       else fail();
     },
   });
+  preloaders.set(component, load);
+  return component;
 }

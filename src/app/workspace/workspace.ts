@@ -214,16 +214,21 @@ export function useWorkspace() {
       remoteGeneration += 1;
       remotePending = true;
       // Debounce a burst of remote edits rather than reloading per keystroke.
-      queueRemoteRefresh();
+      // Startup subscribes before the initial read; keep invalidations that
+      // arrive before the observer is ready, then reconcile after opening.
+      if (ready.value) queueRemoteRefresh();
     });
   }
 
   async function initialize() {
     try {
-      await api.ready();
+      performance.mark('dl:workspace-start');
+      watchRemoteChanges();
+      const opened = await api.openInitialWorkspace();
       if (disposed) return;
-      const snapshot = await api.initialSnapshot();
-      identityDirectory.value = await api.identityDirectory();
+      const { snapshot } = opened;
+      identityDirectory.value = opened.identityDirectory;
+      performance.mark('dl:workspace-hydrated');
       state.value = snapshot.workspace;
       lastSequence = snapshot.revisions.commitSequence;
       committedRevision.value = snapshot.revisions.commitSequence;
@@ -235,7 +240,8 @@ export function useWorkspace() {
       catch { /* The Data API already handled source storage failures. */ }
       backup.workspaceLoaded(api.workspaceIdentity(), snapshot.revisions.authoredRevision, populated(snapshot.workspace), legacyPresent);
       ready.value = true;
-      watchRemoteChanges();
+      performance.mark('dl:workspace-ready');
+      if (remotePending) queueRemoteRefresh();
     } catch (error) {
       storageProblem.value = 'Your workspace could not be loaded safely: ' + errorMessage(error) +
         ' Existing browser storage has not been cleared. Do not clear this site’s data.';

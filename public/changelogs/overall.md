@@ -1,3 +1,15 @@
+## v1.5.4
+
+<small data-utc="2026-12-16T04:25:00Z">2026-12-16 at 04:25 UTC</small>
+
+- **Performance:** Open the workspace with one validated startup snapshot and overlap initial page loading and account checks, without loading unrelated apps or changing saved data formats.
+- **Startup:** Reveal the real view as soon as it is ready instead of waiting for the splash animation to finish.
+
+<details>
+<summary>View 1 commit</summary>
+Release commit link pending.
+</details>
+
 ## v1.5.3
 
 <small data-utc="2026-12-16T01:56:27Z">2026-12-16 at 01:56 UTC</small>

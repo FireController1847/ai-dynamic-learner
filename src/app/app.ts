@@ -33,7 +33,7 @@ import { deliverDueCheckInNotifications } from '../features/work/solve-it-grid/c
 
 import { defineComponent, type PropType, computed, createApp, h, KeepAlive, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 
-import { lazyComponent, reloadWorkspaceKey } from '../components/lazy-component.ts';
+import { lazyComponent, preloadLazyComponent, reloadWorkspaceKey } from '../components/lazy-component.ts';
 import { requestLeave } from '../core/browser/leave-guards.ts';
 
 const HomePage = lazyComponent(() => import(/* webpackChunkName: "page-home" */ './shell/home-page.ts').then(module => module.HomePage));
@@ -274,6 +274,15 @@ const App = defineComponent({
     const accountChecking = computed(() => accountSession.state.value.status === 'checking');
     const guestAccount = computed(() => !accountChecking.value && accountSession.state.value.status !== 'authenticated');
     const isStandalonePage = computed(() => isChangelog.value || isProfile.value);
+    // Start the selected route's existing async chunk while storage opens.
+    // Do not download Home if the account-aware welcome decision may redirect.
+    watch([currentPath, landing.pending], ([_path, pending]) => {
+      if (pending) return;
+      if (isHome.value) preloadLazyComponent(HomePage);
+      else if (isChangelog.value) preloadLazyComponent(ChangelogPage);
+      else if (isProfile.value) preloadLazyComponent(ProfilePage);
+      else activeFeature.value?.preload();
+    }, { immediate: true });
     useStartupSplash(main,
       () => !landing.pending.value && (isStandalonePage.value || workspace.ready.value || Boolean(workspace.storageProblem.value)),
       () => isStandalonePage.value || !workspace.ready.value || isHome.value || Boolean(activeFeature.value));

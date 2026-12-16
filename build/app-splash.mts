@@ -79,25 +79,24 @@ export function appSplashMarkup(): string {
     var key = 'dynamic-learner.ui.app-started.v1';
     app.inert = true;
     document.getElementById('app-splash-logo').src = new URL('assets/app-icons/webp/dynamic-learner.webp', document.baseURI).href;
-    var started = null, ready = false, finishing = false;
+    var finishing = false;
     var recovery = document.getElementById('app-splash-recovery');
     var recoveryTimer = setTimeout(function () { recovery.hidden = false; }, 30000);
     document.getElementById('app-splash-retry').addEventListener('click', function () { location.reload(); });
     function finish() {
-      if (!ready || started === null || finishing) return;
+      if (finishing) return;
       finishing = true;
-      setTimeout(function () {
-        requestAnimationFrame(function () {
-          clearTimeout(recoveryTimer);
-          try { sessionStorage.setItem(key, '1'); } catch (error) { /* Best effort. */ }
-          root.removeAttribute('data-app-starting');
-          app.inert = false;
-          splash.remove();
-        });
-      }, Math.max(0, 300 - (performance.now() - started)));
+      // The animation runs only while real work is pending. Never hold a
+      // ready workspace just to finish a decorative animation.
+      requestAnimationFrame(function () {
+        clearTimeout(recoveryTimer);
+        try { sessionStorage.setItem(key, '1'); } catch (error) { /* Best effort. */ }
+        root.removeAttribute('data-app-starting');
+        app.inert = false;
+        splash.remove();
+        performance.mark('dl:splash-dismissed');
+      });
     }
-    window.addEventListener('dynamic-learner:startup-ready', function () { ready = true; finish(); }, { once: true });
-    // Count from the first available animation frame, not the start of network loading.
-    requestAnimationFrame(function () { started = performance.now(); finish(); });
+    window.addEventListener('dynamic-learner:startup-ready', finish, { once: true });
   })();</script>`;
 }

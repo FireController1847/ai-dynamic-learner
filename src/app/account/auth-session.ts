@@ -39,6 +39,13 @@ export function useAccountSession(provider: AuthProvider | null) {
     error.value = '';
     notice.value = '';
     try {
+      performance.mark('dl:auth-start');
+      // Both endpoints are independent GETs. Capture an early session failure
+      // without leaking a rejection if the provider reports unavailable.
+      const session = provider.restore().then(
+        result => ({ ok: true as const, result }),
+        cause => ({ ok: false as const, cause }),
+      );
       const options = await provider.capabilities();
       if (current !== generation) return;
       capabilities.value = options;
@@ -46,8 +53,10 @@ export function useAccountSession(provider: AuthProvider | null) {
         state.value = { status: 'unavailable' };
         return;
       }
-      const result = await provider.restore();
+      const restored = await session;
       if (current !== generation) return;
+      if (!restored.ok) throw restored.cause;
+      const result = restored.result;
       if (result.status === 'authenticated' || result.status === 'verification-required') {
         assertResult(result);
       }
@@ -68,6 +77,7 @@ export function useAccountSession(provider: AuthProvider | null) {
         }
       }
     } finally {
+      performance.mark('dl:auth-ready');
       if (current === generation) busy.value = false;
     }
   }

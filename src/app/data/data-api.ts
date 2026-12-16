@@ -27,6 +27,18 @@ import { APP_STATISTICS_METRICS, type StatisticsApp, type StatisticsMetric, type
 export interface Versioned<T> { value: T; revision: number }
 export type DataListener = (change: DataChange) => void;
 
+interface WorkspaceSnapshot {
+  workspaceId: string;
+  workspace: Workspace;
+  revisions: { commitSequence: number; authoredRevision: number };
+  records: Array<{ store: DataStoreName; key: IDBValidKey; value: IndexedRow; revision: number }>;
+  compatibility: WorkspaceCompatibility;
+}
+interface StartupWorkspace {
+  snapshot: WorkspaceSnapshot;
+  identityDirectory: IdentityDirectory;
+}
+
 const LEGACY_KEY = 'dynamic-learner.workspace.v1';
 
 /** Order independent object comparison for one-time migration verification. */
@@ -47,21 +59,44 @@ function canonical(value: unknown): string {
 export class WorkspaceDataApi {
   private readonly store = new IndexedDataStore();
   private workspaceId: string | null = null;
-  private initialization: Promise<void> | null = null;
+  private initialization: Promise<StartupWorkspace> | null = null;
   private compatibility: WorkspaceCompatibility | null = null;
 
   ready(): Promise<void> {
-    if (this.workspaceId) return Promise.resolve();
+    // The active ID is assigned before validation finishes. Always wait for
+    // an in-flight initialization, including its identity checks.
+    if (this.initialization || !this.workspaceId) {
+      return this.startInitialization().then(() => {});
+    }
+    return Promise.resolve();
+  }
+
+  private startInitialization(): Promise<StartupWorkspace> {
     if (!this.initialization) {
-      this.initialization = this.initialize().catch(error => {
+      this.initialization = this.initialize().finally(() => {
+        // Do not retain a second full workspace snapshot for this tab's lifetime.
         this.initialization = null;
-        throw error;
       });
     }
     return this.initialization;
   }
 
-  private async initialize(): Promise<void> {
+  /** Open and hand the validated startup snapshot directly to the UI. */
+  async openInitialWorkspace(): Promise<StartupWorkspace> {
+    if (this.initialization || !this.workspaceId) return this.startInitialization();
+    const snapshot = await this.initialSnapshot();
+    const identityDirectory = await this.store.identityDirectory();
+    this.checkStartupIdentity(snapshot, identityDirectory);
+    return { snapshot, identityDirectory };
+  }
+
+  private checkStartupIdentity(snapshot: WorkspaceSnapshot, directory: IdentityDirectory): void {
+    if (selectedIdentity(directory).workspaceId !== snapshot.workspaceId) {
+      throw new DataApiError('conflict', 'The workspace changed while it was being loaded. Reload this tab.');
+    }
+  }
+
+  private async initialize(): Promise<StartupWorkspace> {
     await this.store.open();
     let workspaceId = await this.store.activeWorkspaceId();
     if (!workspaceId) {
@@ -103,8 +138,10 @@ export class WorkspaceDataApi {
     // Validate a compatibility projection before granting any edit access.
     this.workspaceId = workspaceId;
     try {
-      await this.initialSnapshot();
-      await this.store.ensureIdentityDirectory();
+      const snapshot = await this.initialSnapshot();
+      const identityDirectory = await this.store.ensureIdentityDirectory();
+      this.checkStartupIdentity(snapshot, identityDirectory);
+      return { snapshot, identityDirectory };
     } catch (error) { this.workspaceId = null; throw error; }
   }
 
@@ -192,13 +229,7 @@ export class WorkspaceDataApi {
    * Separate queries could let another tab write after hydration but before
    * we record the initial compare-and-swap revisions.
    */
-  async initialSnapshot(followActivePointer = false): Promise<{
-    workspaceId: string;
-    workspace: Workspace;
-    revisions: { commitSequence: number; authoredRevision: number };
-    records: Array<{ store: DataStoreName; key: IDBValidKey; value: IndexedRow; revision: number }>;
-    compatibility: WorkspaceCompatibility;
-  }> {
+  async initialSnapshot(followActivePointer = false): Promise<WorkspaceSnapshot> {
     // Only cross-tab refresh is allowed to follow a new active-workspace
     // pointer. A failed refresh must leave the old in-memory view recoverable.
     const workspaceId = followActivePointer
