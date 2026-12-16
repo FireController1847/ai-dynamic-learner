@@ -1,12 +1,12 @@
 ## v1.5.3
 
-<small data-utc="2026-12-16T01:56:16Z">2026-12-16 at 01:56 UTC</small>
+<small data-utc="2026-12-16T01:56:27Z">2026-12-16 at 01:56 UTC</small>
 
 - **Appearance:** Match the startup splash and its recovery controls to the selected light or dark theme, including when following the system appearance.
 
 <details>
 <summary>View 1 commit</summary>
-Release commit link pending.
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/7af303efc228e97160e6ffde5174aef4786667c7">7af303e</a> — Respect the selected theme on the startup splash in v1.5.3</li></ol>
 </details>
 
 ## v1.5.2
