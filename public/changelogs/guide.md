@@ -1,3 +1,14 @@
+## v2.24.1
+
+<small data-utc="2026-12-16T04:19:00Z">2026-12-16 at 04:19 UTC</small>
+
+- **Discovery:** Restore scrolling on mobile catalog and preview pages, including when the keyboard is open; return to the previous catalog position after viewing a preset.
+
+<details>
+<summary>View 1 commit</summary>
+Release commit link pending.
+</details>
+
 ## v2.24.0
 
 <small data-utc="2026-12-15T22:59:38Z">2026-12-15 at 22:59 UTC</small>

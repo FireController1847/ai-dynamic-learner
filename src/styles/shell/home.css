@@ -85,8 +85,8 @@
   /* The footer belongs at the end of the mobile app list, not permanently
      above the bottom edge where its wrapped links consume the scrollport. */
   .app-content.app-content--home { overflow: auto; }
-  .home-page { height: auto; min-height: 100%; }
-  .home-apps, .home-app-grid { flex: 0 0 auto; overflow: visible; }
+  .app-content--home .home-page { height: auto; min-height: 100%; }
+  .app-content--home :is(.home-apps, .home-app-grid) { flex: 0 0 auto; overflow: visible; }
   .home-footer { margin-top: auto; padding-top: 6px; line-height: 16px; }
   .home-footer p { margin-bottom: 0; }
   .home-footer-details { gap: 0 12px; }
@@ -113,12 +113,12 @@
    hub scroll rather than pinning a footer over a zero-height app list. */
 @media (max-height: 480px) and (pointer: coarse) {
   .app-content.app-content--home { overflow: auto; }
-  .home-page { height: auto; min-height: 100%; }
-  .home-apps, .home-app-grid { flex: 0 0 auto; overflow: visible; }
+  .app-content--home .home-page { height: auto; min-height: 100%; }
+  .app-content--home :is(.home-apps, .home-app-grid) { flex: 0 0 auto; overflow: visible; }
 }
 :root[data-app-keyboard] .app-content.app-content--home { overflow: auto; }
-:root[data-app-keyboard] .home-page { height: auto; min-height: 100%; }
-:root[data-app-keyboard] .home-apps, :root[data-app-keyboard] .home-app-grid { flex: 0 0 auto; overflow: visible; }
+:root[data-app-keyboard] .app-content--home .home-page { height: auto; min-height: 100%; }
+:root[data-app-keyboard] .app-content--home :is(.home-apps, .home-app-grid) { flex: 0 0 auto; overflow: visible; }
 @media (max-width: 700px) {
   .home-app-card { min-height: 0; gap: 8px; padding: 16px; }
   .home-app-icon, .home-app-card > .ui-icon.home-app-icon, .home-app-card.home-folder-card > .ui-icon { width: 44px; height: 44px; }

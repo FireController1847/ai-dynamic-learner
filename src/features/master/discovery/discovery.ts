@@ -40,7 +40,12 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
       const query = ref('');
       const activeTag = ref('');
       const preview = shallowRef<{ entry: DiscoveryCatalogEntry<T>; content: Preview } | null>(null);
+      const discoveryRoot = ref<HTMLElement | null>(null);
       const resultsList = ref<HTMLUListElement | null>(null);
+      function catalogScrollElement(): HTMLElement | null {
+        const root = discoveryRoot.value;
+        return root && getComputedStyle(root).overflowY === 'auto' ? root : resultsList.value;
+      }
       const previewHeading = ref<HTMLElement | null>(null);
       let catalogScrollTop = 0;
       const searchInput = ref<HTMLInputElement | null>(null);
@@ -96,13 +101,16 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
       const cardId = (entry: DiscoveryCatalogEntry<T>) => id + '-preset-' + entry.id;
       async function openPreview(entry: DiscoveryCatalogEntry<T>) {
         const request = ++previewRequest;
-        catalogScrollTop = resultsList.value?.scrollTop ?? 0;
+        catalogScrollTop = catalogScrollElement()?.scrollTop ?? 0;
         message.value = '';
         try {
           const preset = await entry.load();
           if (request !== previewRequest || source.value !== 'system') return;
           preview.value = { entry, content: catalog.preview(preset) };
-          void nextTick(() => previewHeading.value?.focus({ preventScroll: true }));
+          void nextTick(() => {
+            if (discoveryRoot.value) discoveryRoot.value.scrollTop = 0;
+            previewHeading.value?.focus({ preventScroll: true });
+          });
         } catch (error) {
           if (request === previewRequest) message.value = contentLoadMessage(error);
         }
@@ -112,7 +120,8 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
         const entry = preview.value?.entry;
         preview.value = null;
         void nextTick(() => {
-          if (resultsList.value) resultsList.value.scrollTop = catalogScrollTop;
+          const scrollElement = catalogScrollElement();
+          if (scrollElement) scrollElement.scrollTop = catalogScrollTop;
           if (entry) document.getElementById(cardId(entry))?.focus({ preventScroll: true });
         });
       }
@@ -210,7 +219,7 @@ export function createDiscovery<T extends DiscoveryEntry>(catalog: Catalog<T>) {
         source.value = sources[next].id;
         document.getElementById(tabId(source.value))?.focus();
       }
-      return () => h('div', { class: 'home-page discovery' }, [
+      return () => h('div', { ref: discoveryRoot, class: 'home-page discovery' }, [
         preview.value ? renderPreview(preview.value) : h('section', { class: 'home-apps', 'aria-labelledby': headingId }, [
           h('h2', { id: headingId, tabindex: -1 }, 'Discovery'),
           h('div', { class: 'discovery-tabs', role: 'tablist', 'aria-label': 'Discovery sources' },

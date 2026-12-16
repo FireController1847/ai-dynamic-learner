@@ -254,3 +254,16 @@
 @container home (max-width: 340px) {
   .discovery-preview-identity { flex-direction: column; }
 }
+
+/* On short or narrow touch layouts the catalog itself owns scrolling, so
+   the search, filters and preview heading cannot consume the scrollport. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  .discovery.home-page { flex: 1; overflow: auto; overscroll-behavior: contain; }
+  .discovery > .home-apps, .discovery .discovery-panel { flex: 1 0 auto; overflow: visible; }
+  .discovery .home-app-grid, .discovery .discovery-preview-scroll { flex: 1 0 auto; overflow: visible; }
+}
+:root[data-app-keyboard] .discovery.home-page { flex: 1; overflow: auto; overscroll-behavior: contain; }
+:root[data-app-keyboard] .discovery > .home-apps,
+:root[data-app-keyboard] .discovery .discovery-panel,
+:root[data-app-keyboard] .discovery .home-app-grid,
+:root[data-app-keyboard] .discovery .discovery-preview-scroll { flex: 1 0 auto; overflow: visible; }
