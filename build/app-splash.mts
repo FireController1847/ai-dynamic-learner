@@ -1,12 +1,24 @@
 /** Native startup overlay: deliberately independent of the Vue bundle and app CSS. */
 export function appSplashStyles(): string {
   return `<style>
-    html:root[data-app-starting] { background: #fff; }
+    :root {
+      --dl-splash-background: #fff;
+      --dl-splash-text: #242424;
+      --dl-splash-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --dl-splash-background: #1f1f1f;
+      --dl-splash-text: #f5f5f5;
+      --dl-splash-scheme: dark;
+    }
+    html:root[data-app-starting] { background: var(--page-background, var(--dl-splash-background)); }
     #app-splash { display: none; }
     :root[data-app-starting] #app-splash {
       position: fixed; inset: 0; z-index: 2147483647;
-      display: grid; place-items: center; background: #fff; color: #222;
-      color-scheme: light; font: 14px/1.5 system-ui, sans-serif;
+      display: grid; place-items: center;
+      background: var(--page-background, var(--dl-splash-background));
+      color: var(--text-color, var(--dl-splash-text));
+      color-scheme: var(--dl-splash-scheme); font: 14px/1.5 system-ui, sans-serif;
     }
     #app-splash-brand {
       display: flex; align-items: center; justify-content: center;

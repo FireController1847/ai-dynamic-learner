@@ -1,3 +1,14 @@
+## v1.5.3
+
+<small data-utc="2026-12-16T01:56:16Z">2026-12-16 at 01:56 UTC</small>
+
+- **Appearance:** Match the startup splash and its recovery controls to the selected light or dark theme, including when following the system appearance.
+
+<details>
+<summary>View 1 commit</summary>
+Release commit link pending.
+</details>
+
 ## v1.5.2
 
 <small data-utc="2026-12-15T23:00:38Z">2026-12-15 at 23:00 UTC</small>
