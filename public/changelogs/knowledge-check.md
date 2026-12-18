@@ -1,3 +1,15 @@
+## v1.58.0
+
+<small data-utc="2026-12-18T01:07:58Z">2026-12-18 at 01:07 UTC</small>
+
+- **Chemistry:** Practice all 118 element names and symbols, classify elements, and study monatomic ions, polyatomic ions and ionic compounds in six new Discovery sets.
+- **Discovery:** Try embedded worksheets, reveal the answers and return to your responses before adding a set to your library.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/fc5c13baff4e56fcaf05bc81690f36ecd93ab3b6">fc5c13b</a> — Add six interactive Chemistry sets to Review Discovery in v1.58.0</li></ol>
+</details>
+
 ## v1.57.1
 
 <small data-utc="2026-12-16T04:18:26Z">2026-12-16 at 04:18 UTC</small>
