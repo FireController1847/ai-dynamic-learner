@@ -1,3 +1,15 @@
+## v1.59.0
+
+<small data-utc="2026-12-19T03:56:11Z">2026-12-19 at 03:56 UTC</small>
+
+- **AI prompts:** Choose Periodic Table in Embedded tools to include its settings and examples in Simple or Detailed prompts. Leave it unchecked for a shorter prompt.
+- **Worksheets:** Import graded element and ion worksheets with multiple answer fields. Set their share of a custom question mix.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/cf5046ddf2f8678c56198374e5bdca70b473bf1d">cf5046d</a> — Add opt-in embedded tools to AI prompts in Review v1.59.0 and Guide v2.25.0</li></ol>
+</details>
+
 ## v1.58.0
 
 <small data-utc="2026-12-18T01:07:58Z">2026-12-18 at 01:07 UTC</small>
