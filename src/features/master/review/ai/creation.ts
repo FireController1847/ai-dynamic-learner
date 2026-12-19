@@ -5,6 +5,7 @@ import { AiSourceUnitCoverage } from '../../../../components/ai/source-unit-cove
 import { AiMissingConfidence } from '../../../../components/ai/missing-confidence.ts';
 import { aiFullFileCorrectionInstructions } from '../../../../core/ai/file-output.ts';
 import { AiCoverageSelect } from '../../../../components/ai/coverage-select.ts';
+import { embeddedToolOptions, toolMix } from '../../../ai-embeds.ts';
 import { AiPromptStyleSelect } from '../../../../components/ai/prompt-style-select.ts';
 import { AiOptionsHeader } from '../../../../components/ai/options-header.ts';
 import { DEFAULT_AI_PROMPT_VARIANT, type AiPromptVariant } from '../../../../core/ai/prompt-variants.ts';
@@ -35,6 +36,7 @@ export const ReviewAiCreation = defineComponent({
     const returningFromReview = ref(false);
     const scope = ref<AiCardScope | null>(null);
     const categories = ref<AiCardCategories | null>(null);
+    const updateToolMix = toolMix(DEFAULT_AI_WEIGHTS, rebalanceQuestionWeights);
     const preferences = ref<ReviewAiPreferences>({ count: 50, coverage: 'balanced', mixMode: 'ai', aiFocus: 'default', weights: { ...DEFAULT_AI_WEIGHTS } });
     const json = ref('');
     const problem = ref('');
@@ -242,6 +244,14 @@ export const ReviewAiCreation = defineComponent({
             ]),
             h('p', 'Build a larger question bank so each Study session can sample a different set of questions. The Quiz and Study limit starts at 25 and can be changed later in set options.'),
           ]),
+          embeddedToolOptions(preferences.value.embeddedTools ?? [], ids => {
+            const prefs = preferences.value;
+            if (Boolean(prefs.embeddedTools?.length) !== Boolean(ids.length)) {
+              prefs.weights = updateToolMix(prefs.weights, ids.length > 0);
+              if (editingMix.value) relativeTexts.value['embedded-tool'] = ids.length ? '10' : '0';
+            }
+            prefs.embeddedTools = ids;
+          }, preferences.value.mixMode === 'custom'),
           h('fieldset', { class: 'review-ai-mix-strategy' }, [
             h('legend', 'Question types'),
             h('label', { class: 'review-ai-mix-mode' }, [
@@ -269,7 +279,8 @@ export const ReviewAiCreation = defineComponent({
           }) : null,
           preferences.value.mixMode === 'custom' ? h('fieldset', { class: 'review-ai-mix' }, [
             h('legend', editingMix.value ? 'Set the whole mix using relative weights' : 'Question type percentages'),
-            ...AI_QUESTION_TYPES.map(type => h('label', { class: 'review-ai-weight', key: type }, [
+            ...AI_QUESTION_TYPES.filter(type => type !== 'embedded-tool' || preferences.value.embeddedTools?.length)
+              .map(type => h('label', { class: 'review-ai-weight', key: type }, [
               h('span', questionTypeLabel(type)),
               h('input', { type: 'number', min: 0, max: 100, step: 1,
                 value: editingMix.value ? relativeTexts.value[type] : editingWeight.value === type ? weightText.value : preferences.value.weights[type],

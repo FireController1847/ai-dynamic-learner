@@ -13,6 +13,8 @@ import { AI_MARKDOWN_CONTEXT_GUIDANCE } from '../../../../core/ai/formatting-gui
 import { MAX_NAME_LENGTH } from '../library-model.ts';
 import { createQuestion, MAX_TEXT, MAX_QUESTION_CONTEXT, questionProblem, questionReady, validateQuestions, type Question } from '../question-model.ts';
 import { MAX_DROPDOWN_CHOICES, MAX_DROPDOWN_ROWS, validateDropdownMatches } from '../dropdown-model.ts';
+import { resolveEmbed } from '../../../embed-registry.ts';
+import { promptTools } from '../../../ai-embeds.ts';
 import { AI_QUESTION_TYPES, DEFAULT_AI_WEIGHTS, allocateQuestions, questionCountProblem, questionTypeLabel, type QuestionWeights } from './question-mix.ts';
 import { reviewAiFocusPrompt, type ReviewAiFocus } from './focus.ts';
 
@@ -36,6 +38,7 @@ export interface ReviewAiImport {
 }
 export type ReviewAiMixMode = 'custom' | 'ai';
 export interface ReviewAiPreferences {
+  embeddedTools?: string[];
   count: number;
   mixMode: ReviewAiMixMode;
   /** Omission retains the original AI-selection prompt for other callers. */
@@ -68,7 +71,9 @@ export function reviewAiPrompt(preferences: ReviewAiPreferences, scope: AiCardSc
   const aiChoosesMix = preferences.mixMode === 'ai';
   const focusPrompt = aiChoosesMix ? reviewAiFocusPrompt(preferences.aiFocus) : '';
   const counts = aiChoosesMix ? null : allocateQuestions(preferences.weights, preferences.count);
-  const enabledTypes = AI_QUESTION_TYPES.filter(type => counts === null || counts[type] > 0);
+  const tools = promptTools(preferences.embeddedTools);
+  const enabledTypes = AI_QUESTION_TYPES.filter(type =>
+    (type !== 'embedded-tool' || tools.length > 0) && (counts === null || counts[type] > 0));
   const allowParameterized = counts === null || counts.parameterized > 0;
   // An AI-selected mix should demonstrate the simplest valid parameterization.
   // Explicitly requested parameterized questions retain the full solver example.
@@ -97,6 +102,8 @@ export function reviewAiPrompt(preferences: ReviewAiPreferences, scope: AiCardSc
       explanation: 'Consider the conventional symbol assigned to each element, not its English initials.' },
     parameterized: { ...(aiChoosesMix ? expressionParameterizedExample : AI_PARAMETERIZED_EXAMPLE),
       explanation: 'Identify the variables, follow the source-supported method, and check each step.' },
+    'embedded-tool': { type: 'embedded-tool', prompt: 'Enter the missing element name.', embed: tools[0]?.example,
+      explanation: 'Use the symbol and atomic number to identify the element.' },
     statement: { type: 'statement', prompt: 'Gold has the chemical symbol Au.' },
   };
   const quality: Record<keyof QuestionWeights, string> = {
@@ -105,6 +112,7 @@ export function reviewAiPrompt(preferences: ReviewAiPreferences, scope: AiCardSc
     'fill-in-the-blanks': '- Fill in the Blanks: {{answer}} markers belong ONLY in the plain-text prompt. Prefer a single word, number, or indivisible term per blank. For association tables/diagrams in Markdown context, label missing cells A/B/1/2 and ask A = {{term}}, B = {{term}} in the prompt. Multiple related blanks are encouraged; never reveal the answer in context.',
     'short-answer': '- Short Answer: only short, uniquely checkable responses (usually 1–5 words) that cannot be assessed more reliably with another type.',
     dropdown: `- Dropdown: directly test matching relationships, with 1–${MAX_DROPDOWN_ROWS} labeled rows (label/answer) and 2–${MAX_DROPDOWN_CHOICES} distinct shared choices. Every answer must appear in choices; use plausible neighbors. Aim for 3–5 matches per matching question; split larger groups when practical. A matching table counts as one item.`,
+    'embedded-tool': '- Embedded Tool: use focused, source-supported worksheets. Each worksheet counts as one scored question.',
     'statement': '- Statement: unscored directions/context only; do not substitute it for meaningful scored questions.',
     parameterized: '- Parameterized: favor genuinely variable, source-supported calculations or procedures and verify every variant is fair and solvable. Choose expressions for simple methods and bounded solvers for algorithms when justified.',
   };
@@ -114,6 +122,10 @@ export function reviewAiPrompt(preferences: ReviewAiPreferences, scope: AiCardSc
     'short-answer': 'Use type/prompt/answer/explanation on short answer; omit choices.',
     'dropdown': 'On Dropdown use type/prompt/choices/matches/explanation, with correct answers inside the matching rows and no top-level answer.',
     'fill-in-the-blanks': 'On fill in the blanks use type/prompt/explanation, with answers embedded in {{markers}}.',
+    'embedded-tool': enabledTypes.includes('embedded-tool') ? [
+      'For embedded-tool use type, prompt, explanation, optional context and embed. Require at least one "answer" field inside each worksheet. Omit top-level answer and choices. Only use these tools when relevant:',
+      ...tools.map(tool => tool.prompt()),
+    ].join('\n') : '',
     'statement': 'On statements use only type/prompt.',
     'parameterized': 'On parameterized questions use type/prompt/parameters/explanation, and place referenced JavaScript solver packages in the optional top-level solvers array.',
   };
@@ -263,7 +275,8 @@ export function parseReviewAiImport(text: string, preferences: ReviewAiPreferenc
       throw new Error(`Item ${index + 1} needs a supported type and a non-empty prompt.`);
     }
     const type = AI_QUESTION_TYPES.find(type => type === entry.type)!;
-    const fields = type === 'parameterized' ? ['type', 'prompt', 'parameters', 'explanation'] : type === 'statement' ? ['type', 'prompt'] : type === 'dropdown' ? ['type', 'prompt', 'choices', 'matches', 'explanation'] : type === 'fill-in-the-blanks' ? ['type', 'prompt', 'explanation'] :
+    const fields = type === 'embedded-tool' ? ['type', 'prompt', 'embed', 'explanation'] :
+      type === 'parameterized' ? ['type', 'prompt', 'parameters', 'explanation'] : type === 'statement' ? ['type', 'prompt'] : type === 'dropdown' ? ['type', 'prompt', 'choices', 'matches', 'explanation'] : type === 'fill-in-the-blanks' ? ['type', 'prompt', 'explanation'] :
       type === 'multiple-choice' ? ['type', 'prompt', 'answer', 'correctAnswers', 'choices', 'choicePool', 'explanation'] : ['type', 'prompt', 'answer', 'explanation'];
     fields.push('context');
     if (Object.keys(entry).some(key => !fields.includes(key)) ||
@@ -275,6 +288,7 @@ export function parseReviewAiImport(text: string, preferences: ReviewAiPreferenc
     question.prompt = entry.prompt.trim();
     question.explanation = typeof entry.explanation === 'string' ? entry.explanation.trim() : '';
     if (typeof entry.context === 'string') question.context = entry.context.trim();
+    if (type === 'embedded-tool') question.embed = resolveEmbed(entry.embed).document;
     if (type === 'parameterized') question.parameters = resolveAiParameters(entry.parameters, packages);
     if (type === 'multiple-choice' && Object.hasOwn(entry, 'correctAnswers')) {
       if (Object.hasOwn(entry, 'answer') || !Array.isArray(entry.correctAnswers) ||
@@ -283,7 +297,7 @@ export function parseReviewAiImport(text: string, preferences: ReviewAiPreferenc
         throw new Error(`Item ${index + 1} needs 1–8 valid correct choices, without a separate answer field.`);
       }
       question.correctAnswers = entry.correctAnswers.map((answer: string) => answer.trim());
-    } else if (type !== 'parameterized' && type !== 'statement' && type !== 'fill-in-the-blanks' && type !== 'dropdown') {
+    } else if (type !== 'embedded-tool' && type !== 'parameterized' && type !== 'statement' && type !== 'fill-in-the-blanks' && type !== 'dropdown') {
       if (typeof entry.answer !== 'string' || !entry.answer.trim() || entry.answer.length > MAX_TEXT) throw new Error(`Item ${index + 1} needs a short correct answer.`);
       question.answer = entry.answer.trim();
     }
