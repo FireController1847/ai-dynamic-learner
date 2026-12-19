@@ -190,7 +190,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'guide', label: 'Guide', icon: 'document',
     group: 'master',
-    version: '2.24.1',
+    version: '2.25.0',
     image: 'assets/app-icons/webp/guide.webp',
     description: 'Teach and explore ideas through interactive map lessons, Teaching Blocks, or simple lists.',
     metadata: {
@@ -207,7 +207,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'knowledge-check', label: 'Review', icon: 'checklist',
     group: 'master',
-    version: '1.58.0',
+    version: '1.59.0',
     image: 'assets/app-icons/webp/knowledge-check.webp',
     description: 'Make knowledge sets to study, quiz yourself, or take a test.',
     metadata: {

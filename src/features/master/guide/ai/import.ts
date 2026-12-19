@@ -4,6 +4,7 @@ import { readAiResponse, type AiCollectionOptions } from '../../../../core/ai/re
 import { AiPromptExchange, type AiPromptExchangeHandle } from '../../../../components/ai/prompt-exchange.ts';
 import { AiCreationScope } from '../../../../components/ai/creation-scope.ts';
 import { AiCoverageSelect } from '../../../../components/ai/coverage-select.ts';
+import { embeddedToolOptions, toolMix } from '../../../ai-embeds.ts';
 import { AiPromptStyleSelect } from '../../../../components/ai/prompt-style-select.ts';
 import { AiOptionsHeader } from '../../../../components/ai/options-header.ts';
 import { DEFAULT_AI_PROMPT_VARIANT, simpleAiPrompt, type AiPromptVariant } from '../../../../core/ai/prompt-variants.ts';
@@ -25,7 +26,7 @@ import { parseAiSolvers } from '../../review/ai/parameterized-format.ts';
 import { GUIDE_CONFIDENCE_PROMPT, GUIDE_CONFIDENCE_EXAMPLE, parseGuideConfidence, type GuideAiConfidence } from './confidence.ts';
 import { GuideAiReview } from './review.ts';
 import { GUIDE_CATEGORY_DEFAULT_BLOCKS, GUIDE_OVERALL_DEFAULT_BLOCKS,
-  guideAiTeachingPrompt, overallTeachingBlockRange } from './teaching-prompt.ts';
+  guideAiTeachingPrompt, guideToolInstructions, overallTeachingBlockRange } from './teaching-prompt.ts';
 import { guideAiFileOutputInstructions } from './file-output.ts';
 import { GUIDE_AI_FOCUSES, type GuideAiFocus } from './focus.ts';
 import { DEFAULT_TEACHING_WEIGHTS, teachingMixProblem, allocateTeachingBlocks, TEACHING_TYPES, rebalanceTeachingWeights, type TeachingMixMode, type TeachingWeights } from './teaching-mix.ts';
@@ -49,6 +50,7 @@ type PromptCoverage = AiCoverageLevel;
 type PromptBulletStyle = 'phrases' | 'thoughts';
 
 export interface GuideAiPromptOptions {
+  embeddedTools?: string[];
   coverage: PromptCoverage;
   bulletStyle: PromptBulletStyle;
   mixMode?: TeachingMixMode;
@@ -528,26 +530,30 @@ export const GuideAiImportWorkspace = defineComponent({
     const allocations = computed(() => mixError.value || mixMode.value !== 'custom' ? null : allocateTeachingBlocks(weights.value, targetBlocks.value));
     const json = ref('');
     const problem = ref('');
-    const prompt = computed(() => mixError.value ? '' : (promptVariant.value === 'simple' ? simpleAiPrompt(guideAiPrompt({
-      coverage: coverage.value, bulletStyle: bulletStyle.value,
-      mixMode: mixMode.value, aiFocus: aiFocus.value,
-      targetBlocks: targetBlocks.value, weights: weights.value,
-    }, props.mode, chosenScope.value), 'Guide',
+    const updateToolMix = toolMix(DEFAULT_TEACHING_WEIGHTS, rebalanceTeachingWeights);
+    const toolIds = ref<string[]>([]);
+    const prompt = computed(() => {
+      if (mixError.value) return '';
+      const options: GuideAiPromptOptions = {
+        coverage: coverage.value, bulletStyle: bulletStyle.value, embeddedTools: toolIds.value,
+        mixMode: mixMode.value, aiFocus: aiFocus.value, targetBlocks: targetBlocks.value, weights: weights.value,
+      };
+      const detailed = guideAiPrompt(options, props.mode, chosenScope.value);
+      if (promptVariant.value !== 'simple') return detailed;
+      return simpleAiPrompt(detailed, 'Guide',
        `Make a ${props.mode === 'map' ? 'Map lesson' : 'List guide'}${chosenScope.value ? ' for ' + chosenScope.value.category.title : ' for the overall subject'}. Coverage: ${coverage.value}.`,
        props.mode === 'map' ? [
          `Use approximately ${targetBlocks.value} Teaching Blocks over 5–7 connected stops with prerequisites taught before checks.`,
-         `Teaching mix: ${mixMode.value === 'ai' ? 'AI chooses' : TEACHING_TYPES.map(t => t + ' ' + weights.value[t] + '%').join(', ')}. Focus: ${aiFocus.value}.`,
+         `Teaching mix: ${mixMode.value === 'ai' ? 'AI chooses' : TEACHING_TYPES.filter(t => t !== 'embedded-tool' || toolIds.value.length).map(t => t + ' ' + weights.value[t] + '%').join(', ')}. Focus: ${aiFocus.value}.`,
+         ...guideToolInstructions(options),
          'Keep a connected tree: every topic is reachable; N topics have N−1 links. Use valid stop positions or omit them all.',
          'Use teaching examples, comparisons, and guided practice; for procedural numeric problems use safe parameterized rules or solvers only when supported.',
          'Include valid lesson.blocks, coverage, confidence, and a suitable background.',
        ] : [
          `Bullet style: ${bulletStyle.value}. Use concise nested sections and cover the selected source material.`,
          'Include coverage and confidence; do not exceed section, bullet, or nesting limits.',
-       ]) : guideAiPrompt({
-      coverage: coverage.value, bulletStyle: bulletStyle.value,
-      mixMode: mixMode.value, aiFocus: aiFocus.value,
-      targetBlocks: targetBlocks.value, weights: weights.value,
-    }, props.mode, chosenScope.value)));
+       ]);
+    });
     const recoveryMode = ref<GuideMode>(props.mode);
     const recovery = useAiRecovery<SimpleGuideImport>(
       () => guideRecoveryOptions(recoveryMode.value, directImport.value, chosenScope.value?.category.title ?? 'AI Guide'),
@@ -611,6 +617,12 @@ export const GuideAiImportWorkspace = defineComponent({
             { value: 'thoughts', label: 'Complete thoughts' },
           ], value => { bulletStyle.value = value; }, 'List mode retains the classic notes format.') : null,
         ]),
+        props.mode === 'map' ? embeddedToolOptions(toolIds.value, ids => {
+          if (Boolean(toolIds.value.length) !== Boolean(ids.length)) {
+            weights.value = updateToolMix(weights.value, ids.length > 0);
+          }
+          toolIds.value = ids;
+        }, mixMode.value === 'custom') : null,
         props.mode === 'map' ? h('fieldset', { class: 'ai-options-section' }, [
           h('legend', 'Teaching block types'),
           h('label', { class: 'ai-options-mode' }, [
@@ -630,7 +642,7 @@ export const GuideAiImportWorkspace = defineComponent({
             onSelect: (id: string) => { aiFocus.value = id as GuideAiFocus; },
           }) : null,
           mixMode.value === 'custom' ? h('div', { class: 'guide-ai-weight-list' },
-            TEACHING_TYPES.map(kind => h('label', { class: 'guide-ai-weight-row', key: kind }, [
+            TEACHING_TYPES.filter(kind => kind !== 'embedded-tool' || toolIds.value.length).map(kind => h('label', { class: 'guide-ai-weight-row', key: kind }, [
               h('span', kind.replace(/-/g, ' ')),
               h('input', { type: 'number', min: 0, max: 100, step: 1,
                 'aria-label': kind + ' teaching block percentage', value: weights.value[kind],

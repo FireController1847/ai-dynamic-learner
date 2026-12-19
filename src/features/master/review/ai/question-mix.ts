@@ -2,9 +2,9 @@ import { QUESTION_TYPES, type QuestionType } from '../question-model.ts';
 
 export type AiQuestionType = typeof AI_QUESTION_TYPES[number];
 export type QuestionWeights = Record<AiQuestionType, number>;
-export const AI_QUESTION_TYPES = ['multiple-choice', 'true-false', 'fill-in-the-blanks', 'dropdown', 'short-answer', 'statement', 'parameterized'] as const;
+export const AI_QUESTION_TYPES = ['multiple-choice', 'true-false', 'fill-in-the-blanks', 'dropdown', 'short-answer', 'statement', 'parameterized', 'embedded-tool'] as const;
 export const DEFAULT_AI_WEIGHTS: QuestionWeights = {
-  'multiple-choice': 58, 'true-false': 23, 'fill-in-the-blanks': 14, dropdown: 5, 'short-answer': 0, statement: 0, parameterized: 0,
+  'multiple-choice': 58, 'true-false': 23, 'fill-in-the-blanks': 14, dropdown: 5, 'short-answer': 0, statement: 0, parameterized: 0, 'embedded-tool': 0,
 };
 export const questionTypeLabel = (type: QuestionType) => QUESTION_TYPES.find(entry => entry.id === type)?.label ?? type;
 
@@ -70,7 +70,7 @@ export function questionMixProblem(weights: QuestionWeights, count: number): str
 export function allocateQuestions(weights: QuestionWeights, count: number): QuestionWeights {
   const problem = questionMixProblem(weights, count);
   if (problem) throw new Error(problem);
-  const result: QuestionWeights = { 'multiple-choice': 0, 'true-false': 0, 'fill-in-the-blanks': 0, dropdown: 0, 'short-answer': 0, statement: 0, parameterized: 0 };
+  const result: QuestionWeights = { 'multiple-choice': 0, 'true-false': 0, 'fill-in-the-blanks': 0, dropdown: 0, 'short-answer': 0, statement: 0, parameterized: 0, 'embedded-tool': 0 };
   // Split the count before multiplying to keep allocation exact even for large safe integers.
   const hundreds = Math.floor(count / 100), units = count % 100;
   const remainders = AI_QUESTION_TYPES.map((type, order) => {

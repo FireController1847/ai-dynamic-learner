@@ -1,3 +1,4 @@
+import { promptTools } from '../../../ai-embeds.ts';
 import { aiCoverageInstructions } from '../../../../core/ai/coverage.ts';
 import { AI_SOURCE_UNITS_PROMPT } from '../../../../core/ai/source-units.ts';
 import { AI_BOUNDED_INFERENCE_PROMPT } from '../../../../core/ai/source-inference.ts';
@@ -50,6 +51,17 @@ export function overallTeachingBlockRange(target: number): { min: number; max: n
   };
 }
 
+export function guideToolInstructions(options: GuideAiPromptOptions): string[] {
+  if (options.mixMode === 'custom' && !options.weights?.['embedded-tool']) return [];
+  const tools = promptTools(options.embeddedTools);
+  if (!tools.length) return [];
+  return [
+    'Use embedded-tool in lesson.blocks only for relevant exploration or ungraded practice. Answer fields are optional. Example with optional Markdown caption: ' +
+      JSON.stringify({ kind: 'embedded-tool', title: 'Element names', caption: 'Identify the missing name.', embed: tools[0].example }),
+    ...tools.map(tool => tool.prompt()),
+  ];
+}
+
 export function guideAiTeachingPrompt(options: GuideAiPromptOptions, isOverall = true): string {
   const target = options.targetBlocks ?? (isOverall ? GUIDE_OVERALL_DEFAULT_BLOCKS : GUIDE_CATEGORY_DEFAULT_BLOCKS);
   const { min, max } = overallTeachingBlockRange(target);
@@ -58,7 +70,7 @@ export function guideAiTeachingPrompt(options: GuideAiPromptOptions, isOverall =
   const focus = options.mixMode === 'custom' ? '' : guideAiFocusPrompt(options.aiFocus);
   const mix = options.mixMode === 'custom'
     ? 'Custom teaching mix (approximate percentages over the entire map): ' +
-      TEACHING_TYPES.map(type => type + ' ' + weights[type] + '%').join('; ') +
+      TEACHING_TYPES.filter(type => type !== 'embedded-tool' || options.embeddedTools?.length).map(type => type + ' ' + weights[type] + '%').join('; ') +
       '. Aim for ' + countGoal + ' meaningful Teaching Blocks across the whole map; the mix percentages are approximate. ' +
       (isOverall ? 'The total may adapt to the breadth of the source; avoid filler.' : 'The selected total is strict; do not pad with filler.')
     : 'Let AI choose the most educationally appropriate teaching block types for each concept. HEAVILY PREFER parameterized worked examples whenever the source genuinely supports changing inputs, formulas, algorithms, rules or calculations; reuse one sound template rather than hardcoding many nearly identical worked examples. Aim for ' +
@@ -124,7 +136,7 @@ export function guideAiTeachingPrompt(options: GuideAiPromptOptions, isOverall =
     '- exploration: kind,title,prompt,choices (2–8 objects containing label,explanation). No scoring.',
     '- guided-practice: kind,title,stage ("guided","apply","revisit"),setup (teach the idea FIRST),prompt (small prediction/reflection),hint (gentle clue),reveal (model reasoning and answer),optional reflection (new connection). NO grading. Use frequently to break up reading, after sufficient instruction, and schedule meaningful revisits later.',
     '- check: kind,title,question,options (2–8 objects containing label,explanation),correctIndex (zero-based integer). Gentle ungraded feedback.',
-    '- embedded-tool: kind,title,optional caption (Markdown instructions),embed. Only use a registered tool for source-supported exploration or ungraded practice. The currently supported tool is periodic-table version 1. Include the complete configuration, use actual case-sensitive element symbols and only use masks for visible elements. Do not invent tools or configuration fields. Example: {"tool":"periodic-table","version":1,"config":{"property":"family","colors":true,"visible":["Li","Na","K"],"highlighted":[],"selected":[],"selection":true,"displayControls":false,"navigation":true,"masks":{}}}. To request an answer use masks such as {"Na":{"symbol":"answer","name":"hidden"}}; supported fields: number, weight, symbol, name, family. With any masks, selection and displayControls must be false and selected must be empty; family masks require property family. Use property family unless another supported property is known. For an ion reference activity, optionally include ionRows in config, e.g. {"SO₄²⁻":{"formula":"answer"},"NH₄⁺":{"name":"answer"},"Fe³⁺":{"charge":"answer"}}; use actual catalog formulas, set masks to {}, selection and displayControls false and selected empty. Fields name, formula and charge accept hidden or answer; leave at least one shown per row. No answer fields are required for a demonstration. Never use this block for unrelated material merely to fill the mix.',
+    ...guideToolInstructions(options),
     '- connection: kind,title,body,optional next. Help the learner connect adjacent topics.',
     '',
     'GUIDED-PRACTICE EXAMPLE (source-supported; insert after introducing a concept):',
