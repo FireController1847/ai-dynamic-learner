@@ -1,3 +1,16 @@
+## v1.9.5
+
+<small data-utc="2026-12-20T00:38:05Z">2026-12-20 00:38:05 UTC</small>
+
+- **Keyboard:** Enter now performs the equals action even when another calculator button has focus.
+
+<details>
+<summary>View 1 commit</summary>
+<ol>
+<li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/b60edc95b93c22e240c845e192870a8c30e2f822">b60edc9</a> — Fix Calculator Enter key evaluation (v1.9.5)</li>
+</ol>
+</details>
+
 ## v1.9.4
 
 <small data-utc="2026-10-19T21:02:20Z">October 19, 2026 at 3:02 PM MDT</small>
