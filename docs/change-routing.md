@@ -10,6 +10,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | App startup splash | `build/app-splash.mts`, `src/app/shell/startup-splash.ts`, `src/html/index.html` |
 | Home cards/search | `src/app/shell/home-page.ts`, `src/styles/shell/home.css` |
 | Read-only Changelog page / Markdown release notes | `src/app/shell/changelog-page.ts`, `src/styles/shell/changelog.css`, `public/changelogs/README.md`; sidebar link in `src/app/shell/navigation-drawer.ts` |
+| Feedback page / GitHub issue forms | `src/app/shell/feedback-page.ts`, `src/styles/shell/feedback.css`, `.github/ISSUE_TEMPLATE/`; sidebar link in `src/app/shell/navigation-drawer.ts` |
 | App artwork / visible icons | `src/app/shell/app-icon.ts`, `src/assets/app-icons/`, `src/styles/foundation/base.css` |
 | Header / shell / navigation drawer | `src/app/app.ts`, `src/app/shell/navigation-drawer.ts`, `src/app/shell/navigation.ts`, `src/styles/shell/shell.css` |
 | Theme registry/settings | `src/app/theme/theme.ts`, `theme-menu.ts`, `theme-picker.ts`, `src/styles/foundation/themes.css`, `src/styles/shell/theme.css` |

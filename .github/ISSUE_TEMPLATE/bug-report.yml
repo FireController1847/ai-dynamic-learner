@@ -1,0 +1,64 @@
+name: Bug report
+description: Report something that is broken.
+title: "Bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Share clear steps so we can reproduce the problem.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      placeholder: Describe the issue and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: e.g., 1.6.0
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows
+  - type: dropdown
+    id: application
+    attributes:
+      label: Application
+      options:
+        - Overall
+        - Regular Expression
+        - Finite Automata
+        - Transition Graph
+        - Context-Free Grammar
+        - Pushdown Automata
+        - Post Machine
+        - Turing Machine
+        - Periodic Table
+        - Calculator
+        - Notebook
+        - Todo List
+        - Solve-It Grid
+        - Index Cards
+        - Word Search
+        - Crossword
+        - Guide
+        - Review
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      placeholder: Screenshots or console errors.

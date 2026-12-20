@@ -1,0 +1,51 @@
+name: Feature request
+description: Suggest a new tool, workflow, or improvement.
+title: "Feature request: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: Describe the problem and what would help.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      placeholder: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: What would help?
+    validations:
+      required: true
+  - type: dropdown
+    id: application
+    attributes:
+      label: Application
+      options:
+        - Overall
+        - Regular Expression
+        - Finite Automata
+        - Transition Graph
+        - Context-Free Grammar
+        - Pushdown Automata
+        - Post Machine
+        - Turing Machine
+        - Periodic Table
+        - Calculator
+        - Notebook
+        - Todo List
+        - Solve-It Grid
+        - Index Cards
+        - Word Search
+        - Crossword
+        - Guide
+        - Review
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      placeholder: Workarounds, alternatives, or mockups.

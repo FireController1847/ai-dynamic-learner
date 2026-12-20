@@ -83,6 +83,9 @@ const paths: Record<string, string> = {
   'text-size': 'M3 5h12M9 5v15M5 20h8M16 10h6M19 10v10M17 20h4',
   lightbulb: 'M9 18h6M10 22h4M8.5 15.2A7 7 0 1 1 15.5 15.2C14.5 16.1 14 16.9 14 18h-4c0-1.1-.5-1.9-1.5-2.8Z',
   ai: 'M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5ZM19 13l.8 2.2L22 16l-2.2.8L19 19l-.8-2.2L16 16l2.2-.8ZM5 15l.7 1.8L8 17.5l-2.3.7L5 20l-.7-1.8L2 17.5l2.3-.7Z',
+  feedback: 'M22,22l-4-4H8q-0.82,0-1.41-0.59T6,16V15H17q0.82,0 1.41-0.59T19,13V6h1q0.83,0 1.41,0.59Q22,7.18 22,8V22ZM4,12.18L5.18,11H15V4H4v8.17ZM2,17V4Q2,3.17 2.59,2.59T4,2H15q0.83,0 1.41,0.59T17,4v7q0,0.82-0.59,1.41T15,13H6L2,17Zm2-6V4v7Z',
+  bug: 'M8 2l1.9 1.9M14.1 3.9 16 2M9 7.1v-1a3 3 0 1 1 6 0v1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6M12 20v-9M6.5 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M21 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4',
+  'external-link': 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
 };
 
 export const Icon = defineComponent({
@@ -90,12 +93,16 @@ export const Icon = defineComponent({
   props: { name: { type: String, required: true } },
   setup(props) {
     return () => h('svg', {
-      class: 'ui-icon', viewBox: '0 0 24 24', width: 20, height: 20,
+      class: 'ui-icon',
+      style: props.name === 'feedback' ? { marginTop: '1px' } : undefined,
+      viewBox: '0 0 24 24', width: 20, height: 20,
       fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round',
       'aria-hidden': 'true', focusable: 'false',
     }, props.name === 'history-settings' ? [
       h('path', { d: paths['history-settings'], fill: 'currentColor', stroke: 'none' }),
+    ] : props.name === 'feedback' ? [
+      h('path', { d: paths.feedback, fill: 'currentColor', stroke: 'none' }),
     ] : props.name === 'theme' ? [
       h('circle', { cx: 12, cy: 12, r: 9 }),
       h('path', { d: 'M12 3a9 9 0 0 1 0 18Z', fill: 'currentColor', stroke: 'none', 'fill-opacity': 0.22 }),

@@ -1,3 +1,14 @@
+## v1.6.0
+
+<small data-utc="2026-12-20T04:44:49Z">2026-12-20 04:44:49 UTC</small>
+
+- **Navigation:** Added Changelog and Feedback shortcuts, plus an in-app Feedback form that prefills a GitHub issue.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li>Pending commit — Add a Feedback page in v1.6.0</li></ol>
+</details>
+
 ## v1.5.4
 
 <small data-utc="2026-12-16T04:24:46Z">2026-12-16 at 04:24 UTC</small>
