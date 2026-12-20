@@ -41,7 +41,8 @@ export const Calculator = defineComponent({
       if (target?.matches('input, textarea, select, [contenteditable="true"]') || target?.closest('a[href]')) return;
       const button = target?.closest('button');
       if (button && !button.closest('.calculator-page')) return;
-      if (button && (event.key === 'Enter' || event.key === ' ')) return;
+      // Enter always evaluates, even when a calculator button has focus.
+      if (button && event.key === ' ') return;
 
       clearHistoryArmed.value = false;
 

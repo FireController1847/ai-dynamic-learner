@@ -101,7 +101,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',
     group: 'tools',
-    version: '1.9.4',
+    version: '1.9.5',
     image: 'assets/app-icons/webp/calculator.webp',
     description: 'A scientific calculator for expressions and functions.',
     metadata: {
