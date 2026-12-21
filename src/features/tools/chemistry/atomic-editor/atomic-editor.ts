@@ -13,6 +13,7 @@ import {
   shellCapacity, shellName, symbolForAtom, totalElectrons, valenceElectrons,
   type AtomState, type CompoundAtom, type ElementEntry, type ViewMode,
 } from './atom-model.ts';
+import { ElectronControls } from './electron-controls.ts';
 import { AtomTextView } from './atom-text-view.ts';
 import {
   CompoundScene, nearestShell, outerShellRadius, sceneLayout,
@@ -840,6 +841,16 @@ export const AtomicEditor = defineComponent({
       ].filter(Boolean);
 
       const footer = !viewEditable.value ? [] : [
+        viewMode.value !== 'text' && h(ElectronControls, {
+          items: items.value,
+          selected: selectedItem.value,
+          mode: viewMode.value,
+          onSelect: (id: string) => { selectedId.value = id; },
+          onAdjust: (shell: number, delta: number) => {
+            if (!viewEditable.value || viewMode.value === 'text') return;
+            updateSelected(current => delta > 0 ? addElectron(current, shell) : removeElectron(current, shell));
+          },
+        }),
         h('span', { class: ['viewer-summary', drag.value && 'atom-hint-active'], 'aria-live': 'polite' }, hint.value),
       ];
 

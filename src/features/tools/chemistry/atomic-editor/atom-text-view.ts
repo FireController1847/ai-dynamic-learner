@@ -48,9 +48,9 @@ function parseFormulaInput(input: string): ParseResult {
   const parsed: CompoundAtom[] = [];
   const elementHead = /^[A-Z][a-z]?/;
   const subPattern = /^_([₀₁₂₃₄₅₆₇₈₉]+|\d+)|^([₀₁₂₃₄₅₆₇₈₉]+)/;
-  const supPattern = /^\^([⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d+)?([⁺⁻+\-−])|^\^([⁺⁻+\-−])([⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d+)?|^([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([⁺⁻+\-−])|^([⁺⁻+\-−])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)?/;
+  // Read the whole charge before considering a following digit as an atom count.
+  const chargePattern = /^\^?(?:([⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d+)([⁺⁻+\-−])|([⁺⁻+\-−])([⁰¹²³⁴⁵⁶⁷⁸⁹]+|\d+)?)/;
   const plainDigitsPattern = /^(\d+)/;
-  const asciiSignPattern = /^([+\-−])(\d+(?![A-Za-z]))?/;
   const bareSupDigits = /^\^?([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/;
 
   for (const term of rawTerms) {
@@ -96,52 +96,23 @@ function parseFormulaInput(input: string): ParseResult {
           pos += subMatch[0].length;
           continue;
         }
-        const supMatch = supPattern.exec(rest);
-        if (supMatch && !hasCharge) {
-          const signChar = supMatch[2] ?? supMatch[3] ?? supMatch[6] ?? supMatch[7];
-          const magStr = supMatch[1] ?? supMatch[4] ?? supMatch[5] ?? supMatch[8];
-          const sign = (signChar === '⁻' || signChar === '-' || signChar === '−') ? -1 : 1;
-          const mag = magStr ? Number(normalizeToken(magStr)) : 1;
-          if (!Number.isInteger(mag) || mag < 0 || mag > 20) {
+        const chargeMatch = chargePattern.exec(rest);
+        if (chargeMatch && !hasCharge) {
+          const sign = normalizeToken(chargeMatch[2] ?? chargeMatch[3]);
+          const magnitude = Number(normalizeToken(chargeMatch[1] ?? chargeMatch[4] ?? '1'));
+          if (!Number.isInteger(magnitude) || magnitude > 20) {
             return { items: [], error: `Charge on "${sym}" is out of range.` };
           }
-          charge = sign * mag;
+          charge = sign === '-' ? -magnitude : magnitude;
           hasCharge = true;
-          pos += supMatch[0].length;
-          continue;
-        }
-        const asciiMatch = asciiSignPattern.exec(rest);
-        if (asciiMatch && !hasCharge) {
-          const signChar = asciiMatch[1];
-          const magStr = asciiMatch[2];
-          const sign = (signChar === '-' || signChar === '−') ? -1 : 1;
-          const mag = magStr ? Number(magStr) : 1;
-          if (!Number.isInteger(mag) || mag < 0 || mag > 20) {
-            return { items: [], error: `Charge on "${sym}" is out of range.` };
-          }
-          charge = sign * mag;
-          hasCharge = true;
-          pos += asciiMatch[0].length;
+          pos += chargeMatch[0].length;
           continue;
         }
         const plainMatch = plainDigitsPattern.exec(rest);
         if (plainMatch && !hasCount) {
-          const nextAfter = rest.slice(plainMatch[0].length);
-          const signAfter = /^([⁺⁻+\-−])/.exec(nextAfter);
-          if (signAfter && !hasCharge) {
-            const sign = (signAfter[1] === '⁻' || signAfter[1] === '-' || signAfter[1] === '−') ? -1 : 1;
-            const mag = Number(plainMatch[1]);
-            if (!Number.isInteger(mag) || mag < 0 || mag > 20) {
-              return { items: [], error: `Charge on "${sym}" is out of range.` };
-            }
-            charge = sign * mag;
-            hasCharge = true;
-            pos += plainMatch[0].length + signAfter[0].length;
-          } else {
-            count = Number(plainMatch[1]);
-            hasCount = true;
-            pos += plainMatch[0].length;
-          }
+          count = Number(plainMatch[1]);
+          hasCount = true;
+          pos += plainMatch[0].length;
           continue;
         }
         const bareSup = bareSupDigits.exec(rest);

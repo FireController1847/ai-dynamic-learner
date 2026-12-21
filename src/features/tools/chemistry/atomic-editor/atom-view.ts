@@ -369,6 +369,7 @@ const LewisAtomNode = defineComponent({
         }, sym.value),
         props.selected && props.editable ? h('g', {
           class: 'lewis-valence-controls',
+          'aria-hidden': 'true', // Native footer buttons provide the same actions.
           transform: `translate(0 ${bracketY + 24})`,
         }, [
           h('g', {

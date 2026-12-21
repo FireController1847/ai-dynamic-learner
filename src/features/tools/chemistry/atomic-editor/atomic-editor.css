@@ -652,3 +652,25 @@
   color: var(--brand-text);
   border-color: var(--brand);
 }
+
+.atom-electron-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.atom-electron-controls select {
+  width: auto;
+  min-height: 30px;
+  font-size: inherit;
+}
+
+.atom-electron-controls .quiet-button {
+  min-width: 30px;
+}
+
+.atom-electron-controls + .viewer-summary {
+  flex-basis: 14rem;
+}
