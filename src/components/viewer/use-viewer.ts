@@ -218,7 +218,7 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
 
   const button = (label: string, action: () => void, extra: Record<string, unknown> = {}) =>
     h('button', { type: 'button', class: 'quiet-button', onClick: action, ...extra }, label);
-  function frame(summary: string, actions: VNodeChild[], content: VNode, footer: VNodeChild[]) {
+  function frame(summary: string, actions: VNodeChild[], content: VNode, footer: VNodeChild[], toolbarExtras: VNodeChild[] = []) {
     const expandLabel = expanded.value ? 'Restore' : 'Open in full';
     return h('section', { class: ['viewer-frame', expanded.value && 'viewer-frame-expanded'],
       onKeydown: (event: KeyboardEvent) => {
@@ -239,6 +239,7 @@ export function useViewer(title: string, canvas: Readonly<Ref<HTMLElement | SVGS
         ]),
         button('+', () => changeZoom(zoom.value + 25), { 'aria-label': 'Zoom in' }),
         button('100%', () => changeZoom(100), { title: 'Reset zoom' }),
+        ...toolbarExtras,
         h('button', {
           type: 'button', class: 'quiet-button viewer-expand', title: expandLabel,
           'aria-label': expandLabel, 'aria-expanded': expanded.value,

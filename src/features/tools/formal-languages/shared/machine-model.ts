@@ -36,7 +36,7 @@ export function parseRule(label: string): TuringRule | null {
   return !extra.length && readSymbol(read) && readSymbol(write) && (move === 'L' || move === 'R') ? { read, write, move } : null;
 }
 export function displayRule(kind: MachineKind, symbol: string): string {
-  if (kind === 'tm') { const rule = parseRule(symbol); return rule ? rule.read + '→' + rule.write + ',' + rule.move : symbol; }
+  if (kind === 'tm') { const rule = parseRule(symbol); return rule ? rule.read + ',' + rule.write + ',' + rule.move : symbol; }
   return symbol;
 }
 export function edgeKey(kind: MachineKind, edge: Transition): string {

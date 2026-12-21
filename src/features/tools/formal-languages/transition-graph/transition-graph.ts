@@ -4,6 +4,7 @@ import { TraceHistory, InputProgress } from '../shared/trace-display.ts';
 import { PopupDialog } from '../../../../components/dialogs/popup-dialog.ts';
 import { downloadText } from '../../../../core/browser/file-download.ts';
 import { AutomataGraph, type GraphSelection, type GraphTool, type GraphContextTarget, type GraphContextAction } from '../shared/graph.ts';
+import { useGraphHistory } from '../shared/use-history.ts';
 import { freePoint, moveState } from '../shared/graph-editing.ts';
 import { MAX_STATES, MAX_WORD, type Point } from '../shared/graph-model.ts';
 import { examples } from './examples.ts';
@@ -129,10 +130,23 @@ export const TransitionGraph = defineComponent({
         announce('State added.');
       });
     }
+    const history = useGraphHistory<Pick<TransitionGraphModel, 'states' | 'starts' | 'transitions'>>(
+      () => JSON.stringify({ states: props.model.states, starts: props.model.starts, transitions: props.model.transitions }),
+      snapshot => {
+        props.model.states = snapshot.states;
+        props.model.starts = snapshot.starts;
+        props.model.transitions = snapshot.transitions;
+        if (source.value && !snapshot.states.some(s => s.id === source.value)) source.value = null;
+        const current = selection.value;
+        if (current && (current.kind === 'state' ? !snapshot.states.some(s => s.id === current.id) :
+          !snapshot.states.some(s => s.id === current.from) || !snapshot.states.some(s => s.id === current.to))) selection.value = null;
+      },
+    );
     function apply(state: TransitionGraphModel) {
       props.model.states = state.states; props.model.starts = state.starts;
       props.model.transitions = state.transitions; props.model.word = state.word;
       selection.value = null; source.value = null; tool.value = 'select'; step.value = 0; recenter.value++;
+      history.reset();
     }
     function replace(state: TransitionGraphModel, action: string) {
       if (transitionGraphIsEmpty(props.model)) { apply(state); announce(action + ' complete.'); }
@@ -249,10 +263,21 @@ export const TransitionGraph = defineComponent({
           h(AutomataGraph, { model: props.model, starts: props.model.starts, graphLabel: 'Transition graph',
             tool: tool.value, selection: selection.value, source: source.value, active: active.value,
             activeEdge: activeEdge.value, traceIndex:step.value, visitedStates:trace.value.steps.slice(0,step.value+1).map(entry=>entry.state), traversedEdges:trace.value.steps.slice(1,step.value+1).map((entry,i)=>({from:trace.value.steps[i]!.state,to:entry.state,symbol:entry.label??''})), incomplete: [], recenter: recenter.value, locate: locate.value,
+            canUndo: history.canUndo.value, canRedo: history.canRedo.value, onUndo: history.undo, onRedo: history.redo,
             contextActions, issueCount: issues.value.length, toolsVisible: showTools.value, detailsVisible: showTests.value,
             onToggleTools: () => { showTools.value = !showTools.value; }, onToggleDetails: () => { showTests.value = !showTests.value; },
             footerText: error.value ? message.value : tool.value === 'transition' ? (source.value ? 'Select destination' : 'Select source') : tool.value === 'state' || tool.value === 'final' ? 'Select a position' : '', footerError: error.value,
             onProperties: openProperties, onCheck: () => { dialog.value = 'check'; }, onTable: () => { dialog.value = 'table'; },
+            onDelete: (target: GraphSelection) => {
+              if (target.kind === 'state') {
+                removeState(props.model, target.id);
+                selection.value = null; source.value = null; announce('State deleted.');
+              } else {
+                const edges = props.model.transitions.filter(edge => edge.from === target.from && edge.to === target.to);
+                for (const edge of edges) removeTransition(props.model, edge);
+                selection.value = null; announce('Connection deleted.');
+              }
+            },
             onBackground: background, onState: selectState, onEdge: selectEdge, onMove: (id: string, point: Point) => { moveState(props.model, id, point); } }),
         ]),
         showTests.value ? h('aside', { class: 'fl-sidebar fl-right', tabindex: 0, 'aria-label': 'Validation and word testing' }, [

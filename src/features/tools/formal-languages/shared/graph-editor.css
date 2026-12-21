@@ -19,7 +19,7 @@
 .fa-edge, .fa-state { cursor: pointer; outline: none; }
 .fa-edge-hit { fill: none; stroke: transparent; stroke-width: 20; pointer-events: stroke; }
 .fa-edge-line { fill: none; stroke: var(--text-secondary); stroke-width: 2.5; pointer-events: none; }
-.fa-edge-label { fill: var(--text-color); font: 600 17px ui-monospace, monospace; paint-order: stroke; stroke: var(--surface-subtle); stroke-width: 5; stroke-linejoin: round; }
+.fa-edge-label { fill: var(--text-color); font: 600 18.4px ui-monospace, monospace; paint-order: stroke; stroke: var(--surface-subtle); stroke-width: 5; stroke-linejoin: round; }
 .fa-edge-selected .fa-edge-line, .fa-edge-active .fa-edge-line, .fa-edge:focus-visible .fa-edge-line { stroke: var(--brand); stroke-width: 4; }
 .fa-edge-active .fa-edge-label, .fa-edge-selected .fa-edge-label { fill: var(--brand-text); }
 .fa-state-circle { fill: var(--page-background); stroke: var(--text-color); stroke-width: 2.5; }
@@ -28,7 +28,9 @@
 .fa-state-active .fa-state-circle { stroke-dasharray: 6 2; }
 .fa-incomplete-ring { fill: none; stroke: var(--danger); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
 .fa-state-name { fill: var(--text-color); font: 600 17px ui-monospace, monospace; pointer-events: none; }
+.fa-state-value { fill: var(--text-secondary); }
 .fa-state-markers { fill: var(--text-secondary); font: 600 18px ui-monospace, monospace; pointer-events: none; }
+.fa-state-markers-inner { font-size: 14.4px; }
 .fa-trace-list { display: flex; flex-wrap: wrap; gap: 5px; max-height: 220px; overflow: auto; }
 .fa-table-scroll { overflow: auto; max-height: 55vh; }
 .fa-table { width: 100%; border-collapse: collapse; }
@@ -49,8 +51,8 @@
 .fa-state-active .fa-state-circle { stroke-dasharray:none; stroke-width:4; }
 .fa-trace-sweep,.fa-trace-arrival { pointer-events:none; fill:none; stroke:var(--brand); }
 .fa-trace-sweep { stroke-width:6; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:fl-edge-sweep 430ms ease-out forwards; }
-.fa-trace-arrival { stroke-width:2; opacity:0; animation:fl-arrival 480ms 180ms ease-out both; }
+.fa-trace-arrival { stroke-width:1.5; opacity:0; transform-box:fill-box; transform-origin:center; animation:fl-arrival 950ms ease-out both; }
 .fa-state-circle,.fa-edge-line,.fa-edge-label,.fa-final-ring { transition:fill 140ms ease,stroke 140ms ease,stroke-width 140ms ease,opacity 140ms ease; }
 @keyframes fl-edge-sweep { 0% { stroke-dashoffset:1; opacity:1; } 75% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
-@keyframes fl-arrival { from { opacity:.9; stroke-width:4; } to { opacity:0; stroke-width:1; } }
+@keyframes fl-arrival { 0% { opacity:0; transform:scale(0.92); stroke-width:1.5; } 28% { opacity:0.26; transform:scale(1.08); stroke-width:1.4; } 100% { opacity:0; transform:scale(1.55); stroke-width:1.1; } }
 @media (prefers-reduced-motion:reduce) { .fa-trace-sweep,.fa-trace-arrival { display:none; } }

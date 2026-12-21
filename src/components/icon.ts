@@ -87,6 +87,8 @@ const paths: Record<string, string> = {
   feedback: 'M22,22l-4-4H8q-0.82,0-1.41-0.59T6,16V15H17q0.82,0 1.41-0.59T19,13V6h1q0.83,0 1.41,0.59Q22,7.18 22,8V22ZM4,12.18L5.18,11H15V4H4v8.17ZM2,17V4Q2,3.17 2.59,2.59T4,2H15q0.83,0 1.41,0.59T17,4v7q0,0.82-0.59,1.41T15,13H6L2,17Zm2-6V4v7Z',
   bug: 'M8 2l1.9 1.9M14.1 3.9 16 2M9 7.1v-1a3 3 0 1 1 6 0v1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6M12 20v-9M6.5 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M21 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4',
   'external-link': 'M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6',
+  undo: 'M7 19v-2h7.1q1.575 0 2.738-1T18 13.5q0-1.5-1.162-2.5T14.1 10H7.8l2.6 2.6L9 14L4 9l5-5l1.4 1.4L7.8 8h6.3q2.425 0 4.163 1.575T20 13.5q0 2.35-1.737 3.925T14.1 19H7Z',
+  redo: 'M9.9 19q-2.425 0-4.163-1.575T4 13.5q0-2.35 1.738-3.925T9.9 8h6.3l-2.6-2.6L15 4l5 5l-5 5l-1.4-1.4l2.6-2.6H9.9q-1.575 0-2.738 1T6 13.5q0 1.5 1.163 2.5T9.9 17H17v2H9.9Z',
 };
 
 export const Icon = defineComponent({
@@ -102,6 +104,8 @@ export const Icon = defineComponent({
       'aria-hidden': 'true', focusable: 'false',
     }, props.name === 'history-settings' ? [
       h('path', { d: paths['history-settings'], fill: 'currentColor', stroke: 'none' }),
+    ] : props.name === 'undo' || props.name === 'redo' ? [
+      h('path', { d: paths[props.name], fill: 'currentColor', stroke: 'none' }),
     ] : props.name === 'donate' ? [
       h('path', { d: paths.donate, fill: 'currentColor', stroke: 'none' }),
     ] : props.name === 'feedback' ? [

@@ -1,5 +1,6 @@
 import { useViewer, type ViewerAction } from '../../../../components/viewer/use-viewer.ts';
-import { computed, defineComponent, h, onBeforeUnmount, onDeactivated, ref, watch, useId, type PropType } from 'vue';
+import { Icon } from '../../../../components/icon.ts';
+import { computed, defineComponent, h, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch, useId, type PropType } from 'vue';
 import { WIDTH, HEIGHT, GRID, STATE_RADIUS, type GraphData, type Point, type Transition } from './graph-model.ts';
 import { available, snap } from './graph-editing.ts';
 import { connections } from './geometry.ts';
@@ -7,7 +8,7 @@ import { connections } from './geometry.ts';
 export type GraphTool = 'select' | 'state' | 'final' | 'transition';
 export type GraphSelection = { kind: 'state'; id: string } | { kind: 'edge'; from: string; to: string };
 export type GraphContextTarget = GraphSelection | { kind: 'background'; point: Point };
-export interface NodePresentation { shape: 'circle' | 'oval' | 'diamond' | 'rectangle'; label: string; sublabel?: string }
+export interface NodePresentation { shape: 'circle' | 'oval' | 'diamond' | 'rectangle'; label: string; value?: string; sublabel?: string }
 export type GraphContextAction = ViewerAction;
 
 export const AutomataGraph = defineComponent({
@@ -23,6 +24,7 @@ export const AutomataGraph = defineComponent({
     footerError: { type: Boolean, default: false },
     nodePresentation: { type: Function as PropType<(id: string) => NodePresentation>, default: undefined },
     edgeLabel: { type: Function as PropType<(symbol: string) => string>, default: undefined },
+    stackEdgeLabels: { type: Boolean, default: false },
     graphLabel: { type: String, default: 'State graph' },
     tool: { type: String as PropType<GraphTool>, required: true },
     selection: { type: Object as PropType<GraphSelection | null>, default: null },
@@ -35,6 +37,8 @@ export const AutomataGraph = defineComponent({
     incomplete: { type: Array as PropType<string[]>, required: true },
     recenter: { type: Number, default: 0 },
     locate: { type: Object as PropType<{ id: string; token: number } | null>, default: null },
+    canUndo: { type: Boolean, default: false },
+    canRedo: { type: Boolean, default: false },
   },
   emits: {
     background: (_point: Point) => true,
@@ -42,6 +46,9 @@ export const AutomataGraph = defineComponent({
     edge: (_from: string, _to: string) => true,
     move: (_id: string, _point: Point) => true,
     properties: (_selection: GraphSelection) => true,
+    delete: (_selection: GraphSelection) => true,
+    undo: () => true,
+    redo: () => true,
     check: () => true,
     table: () => true,
     toggleTools: () => true,
@@ -95,7 +102,12 @@ export const AutomataGraph = defineComponent({
     const position = ref<{ id: string; point: Point } | null>(null);
     const states = computed(() => props.model.states.map(state =>
       state.id === position.value?.id ? { ...state, ...position.value.point } : state));
-    const edges = computed(() => connections(states.value, props.model.transitions, id => props.nodePresentation?.(id).shape ?? 'circle'));
+    const edges = computed(() => connections(
+      states.value,
+      props.model.transitions,
+      id => props.nodePresentation?.(id).shape ?? 'circle',
+      { labelText: props.edgeLabel, stackLabels: props.stackEdgeLabels },
+    ));
     const view = computed(() => {
       const w = viewport.value.width * 100 / zoom.value, height = viewport.value.height * 100 / zoom.value;
       return { x: center.value.x - w / 2, y: center.value.y - height / 2, w, height };
@@ -111,8 +123,26 @@ export const AutomataGraph = defineComponent({
       for (const edge of edges.value) {
         const points = edge.path.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
         for (let i = 0; i + 1 < points.length; i += 2) { xs.push(points[i]!); ys.push(points[i + 1]!); }
-        const width = edge.symbols.map(symbol => props.edgeLabel ? props.edgeLabel(symbol) : symbol || 'Λ').join(', ').length * 9 / 2 + 10;
-        xs.push(edge.label.x - width, edge.label.x + width); ys.push(edge.label.y - 14, edge.label.y + 14);
+        const labels = edge.symbols.map(symbol => props.edgeLabel ? props.edgeLabel(symbol) : symbol || 'Λ').filter(Boolean);
+        const width = props.stackEdgeLabels
+          ? Math.max(0, ...labels.map(text => text.length)) * 9 / 2 + 10
+          : labels.join(', ').length * 9 / 2 + 10;
+        if (props.stackEdgeLabels && labels.length > 1) {
+          const lineHeight = 20;
+          const span = (labels.length - 1) * lineHeight;
+          const selfState = edge.from === edge.to ? states.value.find(state => state.id === edge.from) : undefined;
+          const minY = selfState
+            ? (edge.label.y >= selfState.y ? edge.label.y - 12 : edge.label.y - span - 12)
+            : edge.label.y - span / 2 - 12;
+          const maxY = selfState
+            ? (edge.label.y >= selfState.y ? edge.label.y + span + 12 : edge.label.y + 12)
+            : edge.label.y + span / 2 + 12;
+          xs.push(edge.label.x - width, edge.label.x + width);
+          ys.push(minY, maxY);
+        } else {
+          xs.push(edge.label.x - width, edge.label.x + width);
+          ys.push(edge.label.y - 14, edge.label.y + 14);
+        }
       }
       const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
       center.value = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
@@ -177,8 +207,41 @@ export const AutomataGraph = defineComponent({
       drag = null; position.value = null; lastStateClick = null;
     }
     onDeactivated(resetInteraction); onBeforeUnmount(resetInteraction);
+    function deleteKey(event: KeyboardEvent, target: GraphSelection | null): boolean {
+      if (!target || event.altKey || event.ctrlKey || event.metaKey) return false;
+      if (event.key !== 'Delete' && event.key !== 'Backspace') return false;
+      event.preventDefault(); event.stopPropagation();
+      emit('delete', target);
+      return true;
+    }
+    function historyKey(event: KeyboardEvent): boolean {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) return false;
+      const key = event.key.toLowerCase();
+      if (key === 'z' && !event.shiftKey) {
+        event.preventDefault(); event.stopPropagation();
+        if (props.canUndo) emit('undo');
+        return true;
+      }
+      if ((key === 'r' && !event.shiftKey) || (key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey)) {
+        event.preventDefault(); event.stopPropagation();
+        if (props.canRedo) emit('redo');
+        return true;
+      }
+      return false;
+    }
+    function globalHistoryKey(event: KeyboardEvent) {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      historyKey(event);
+    }
+    function bindHistory() { window.addEventListener('keydown', globalHistoryKey, true); }
+    function unbindHistory() { window.removeEventListener('keydown', globalHistoryKey, true); }
+    onMounted(bindHistory); onActivated(bindHistory);
+    onDeactivated(unbindHistory); onBeforeUnmount(unbindHistory);
     function keyState(event: KeyboardEvent, id: string) {
       if (contextKey(event, { kind: 'state', id })) return;
+      if (historyKey(event)) return;
+      if (deleteKey(event, { kind: 'state', id })) return;
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); emit('state', id); return; }
       const offsets: Record<string, Point> = { ArrowLeft: { x: -GRID, y: 0 }, ArrowRight: { x: GRID, y: 0 },
         ArrowUp: { x: 0, y: -GRID }, ArrowDown: { x: 0, y: GRID } };
@@ -200,7 +263,10 @@ export const AutomataGraph = defineComponent({
         viewBox: [view.value.x, view.value.y, view.value.w, view.value.height].join(' '),
         'aria-label': props.graphLabel, role: 'group', tabindex: 0, onContextmenu: contextMenu,
         onKeydown: (event: KeyboardEvent) => {
-          if (event.target !== svg.value || (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10'))) return;
+          if (historyKey(event)) return;
+          if (event.target !== svg.value) return;
+          if (deleteKey(event, props.selection)) return;
+          if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
           event.preventDefault(); const rect = svg.value?.getBoundingClientRect();
           if (rect) openMenu({ kind: 'background', point: center.value }, rect.left + rect.width / 2, rect.top + rect.height / 2, svg.value);
         },
@@ -233,25 +299,46 @@ export const AutomataGraph = defineComponent({
             'aria-label': (from?.name ?? '') + ' to ' + (to?.name ?? '') + ' on ' + label,
             onClick: () => emit('edge', edge.from, edge.to),
             onDblclick: () => emit('properties', { kind: 'edge', from: edge.from, to: edge.to }),
-            onKeydown: (event: KeyboardEvent) => { if (contextKey(event, { kind: 'edge', from: edge.from, to: edge.to })) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); emit('edge', edge.from, edge.to); } },
+            onKeydown: (event: KeyboardEvent) => { if (contextKey(event, { kind: 'edge', from: edge.from, to: edge.to }) || historyKey(event) || deleteKey(event, { kind: 'edge', from: edge.from, to: edge.to })) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); emit('edge', edge.from, edge.to); } },
           }, [
             h('path', { d: edge.path, class: 'fa-edge-hit' }),
             h('path', { d: edge.path, class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId(tone) + ')' }),
             active && motionStep.value === props.traceIndex ? h('path', { key: 'sweep-'+props.traceIndex, d: edge.path, pathLength: 1, class: 'fa-trace-sweep', 'aria-hidden': 'true' }) : null,
-            h('text', { x: edge.label.x, y: edge.label.y, class: 'fa-edge-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' },
-              edge.symbols.filter(symbol=>!props.edgeLabel||props.edgeLabel(symbol)).flatMap((symbol,index)=>[
-                index ? h('tspan',{class:'fa-edge-separator'},', ') : null,
-                h('tspan',{class:active&&props.activeEdge?.symbol===symbol?'fa-label-active':undefined},props.edgeLabel?props.edgeLabel(symbol):symbol||'Λ'),
-              ])),
+            (() => {
+              const visibleSymbols = edge.symbols.filter(symbol => !props.edgeLabel || props.edgeLabel(symbol));
+              const lineHeight = 20;
+              const span = (visibleSymbols.length - 1) * lineHeight;
+              const selfState = edge.from === edge.to ? from : undefined;
+              const startY = selfState
+                ? (edge.label.y >= selfState.y ? edge.label.y + 4 : edge.label.y - span - 4)
+                : edge.label.y - span / 2;
+              if (props.stackEdgeLabels && visibleSymbols.length > 1) {
+                return h('text', { x: edge.label.x, y: edge.label.y, class: 'fa-edge-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' },
+                  visibleSymbols.map((symbol, index) => h('tspan', {
+                    x: edge.label.x,
+                    y: startY + index * lineHeight,
+                    class: active && props.activeEdge?.symbol === symbol ? 'fa-label-active' : undefined,
+                  }, props.edgeLabel ? props.edgeLabel(symbol) : symbol || 'Λ')));
+              }
+              return h('text', { x: edge.label.x, y: edge.label.y, class: 'fa-edge-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' },
+                visibleSymbols.flatMap((symbol, index) => [
+                  index ? h('tspan', { class: 'fa-edge-separator' }, ', ') : null,
+                  h('tspan', { class: active && props.activeEdge?.symbol === symbol ? 'fa-label-active' : undefined }, props.edgeLabel ? props.edgeLabel(symbol) : symbol || 'Λ'),
+                ]));
+            })(),
           ]);
         }),
         ...states.value.map(state => {
           const presentation = props.nodePresentation?.(state.id);
           const picked = props.selection?.kind === 'state' && props.selection.id === state.id;
+          const isStart = props.starts.includes(state.id);
+          const innerNote = presentation
+            ? presentation.sublabel ?? ''
+            : isStart && state.final ? '±' : isStart ? '−' : state.final ? '+' : '';
           return h('g', { key: state.id, class: ['fa-state', picked && 'fa-state-selected', props.source === state.id && 'fa-state-source',
             props.active === state.id && 'fa-state-active', visited.value.has(state.id) && 'fa-state-visited'], transform: `translate(${state.x} ${state.y})`,
             'data-state': state.id, tabindex: 0, role: 'button',
-            'aria-label': (presentation?.label ?? state.name) + (props.starts.includes(state.id) ? ', start' : '') + (state.final ? ', final' : ''),
+            'aria-label': (presentation?.label ?? state.name) + (presentation?.value ? ' ' + presentation.value : '') + (presentation?.sublabel ? ' ' + presentation.sublabel : '') + (props.starts.includes(state.id) ? ', start' : '') + (state.final ? ', final' : ''),
             onKeydown: (event: KeyboardEvent) => keyState(event, state.id),
           }, [
             !presentation && props.starts.includes(state.id) ? h('path', { d: 'M -75 0 H -35', class: 'fa-edge-line', 'marker-end': 'url(#' + arrowId('normal') + ')' }) : null,
@@ -262,17 +349,24 @@ export const AutomataGraph = defineComponent({
               h('circle', { r: STATE_RADIUS, class: 'fa-state-circle' }),
             props.incomplete.includes(state.id) ? h('text', { x: STATE_RADIUS + 12, y: -STATE_RADIUS - 7, class: 'fa-incomplete-marker' }, '!') : null,
             !presentation && state.final ? h('circle', { r: STATE_RADIUS - 6, class: 'fa-final-ring' }) : null,
-            props.active === state.id && motionStep.value === props.traceIndex ? h('circle', { key: 'arrival-'+props.traceIndex, r: presentation ? 49 : STATE_RADIUS+6, class: 'fa-trace-arrival', 'aria-hidden': 'true' }) : null,
-            h('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'fa-state-name' },
-              presentation ? presentation.label : state.name.length > 7 ? state.name.slice(0, 6) + '…' : state.name),
-            h('text', { x: 0, y: STATE_RADIUS + 22, 'text-anchor': 'middle', class: 'fa-state-markers' },
-              presentation ? presentation.sublabel ?? '' : (props.starts.includes(state.id) ? '−' : '') + (state.final ? '+' : '')),
+            props.active === state.id && motionStep.value === props.traceIndex ? h('circle', { key: 'arrival-' + props.traceIndex, r: presentation ? 58 : STATE_RADIUS + 14, class: 'fa-trace-arrival', 'aria-hidden': 'true' }) : null,
+            h('text', { y: innerNote ? -5 : 0, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'fa-state-name' }, [
+              presentation ? presentation.label : state.name.length > 7 ? state.name.slice(0, 6) + '…' : state.name,
+              presentation?.value ? h('tspan', { class: 'fa-state-value' }, ' ' + presentation.value) : null,
+            ]),
+            innerNote
+              ? h('text', { x: 0, y: 8, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'fa-state-markers fa-state-markers-inner' }, innerNote)
+              : null,
           ]);
         }),
       ]),
       [
         h('span', { class: props.footerError ? 'fa-error' : 'fl-muted', role: props.footerError ? 'alert' : undefined }, props.footerText),
         button('Properties', () => { if (props.selection) emit('properties', props.selection); }, { disabled: !props.selection }),
+      ],
+      [
+        h('button', { type: 'button', class: 'quiet-button', disabled: !props.canUndo, title: 'Undo (Ctrl/⌘+Z)', 'aria-label': 'Undo', onClick: () => emit('undo') }, [h(Icon, { name: 'undo' })]),
+        h('button', { type: 'button', class: 'quiet-button', disabled: !props.canRedo, title: 'Redo (Ctrl/⌘+R)', 'aria-label': 'Redo', onClick: () => emit('redo') }, [h(Icon, { name: 'redo' })]),
       ],
     );
   },

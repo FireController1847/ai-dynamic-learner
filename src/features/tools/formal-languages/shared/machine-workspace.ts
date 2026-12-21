@@ -4,6 +4,7 @@ import { TraceHistory, InputProgress } from './trace-display.ts';
 import { PopupDialog } from '../../../../components/dialogs/popup-dialog.ts';
 import { downloadText } from '../../../../core/browser/file-download.ts';
 import { AutomataGraph, type GraphTool, type GraphSelection, type GraphContextTarget, type GraphContextAction, type NodePresentation } from './graph.ts';
+import { useGraphHistory } from './use-history.ts';
 import { createId } from '../../../../core/ids.ts';
 import { freePoint, moveState, snap, available, nextName } from './graph-editing.ts';
 import { MAX_STATES, type Point, type Transition } from './graph-model.ts';
@@ -75,9 +76,11 @@ export const MachineWorkspace = defineComponent({
       if (!node) return { shape:'circle',label:'?' };
       const shape = ['START','ACCEPT','REJECT'].includes(node.operation) ? 'oval' :
         ['READ','POP'].includes(node.operation) ? 'diamond' : ['PUSH','ADD'].includes(node.operation) ? 'rectangle' : 'circle';
-      const sub = node.operation === 'PUSH' || node.operation === 'ADD' ? node.value + (props.kind === '2pda' ? ' · stack ' + node.stack : '') :
-        node.operation === 'POP' && props.kind === '2pda' ? 'Stack ' + node.stack : undefined;
-      return { shape, label: name(id), sublabel: sub };
+      const isWrite = node.operation === 'PUSH' || node.operation === 'ADD';
+      const sub = props.kind === '2pda' && (node.operation === 'PUSH' || node.operation === 'POP')
+        ? 'S' + node.stack
+        : undefined;
+      return { shape, label: name(id), value: isWrite ? node.value : undefined, sublabel: sub };
     }
     function announce(text:string, failed = false) { message.value = text; error.value = failed; }
     function attempt(fn:()=>void) { try { fn(); announce(''); } catch(e) { announce(e instanceof Error ? e.message : 'Operation failed.',true); } }
@@ -157,7 +160,20 @@ export const MachineWorkspace = defineComponent({
       const edges = props.model.transitions.filter(e => e.from === target.from && e.to === target.to);
       return [{label:'Properties',run:()=>openProperties(target)},...edges.map(edge=>({label:'Remove '+(displayRule(props.kind,edge.symbol)||'unconditional exit'),run:()=>removeEdge(props.model,props.kind,edge)})),{label:'Delete connection',run:()=>{for(const edge of edges)removeEdge(props.model,props.kind,edge);selection.value=null;}}];
     }
-    function replaceDraft(next:MachineDraft) { Object.assign(props.model,next); selection.value = null; source.value = null; tool.value = 'select'; resetTrace(); recenter.value++; }
+    const history = useGraphHistory<Pick<MachineDraft, 'states' | 'transitions' | 'excluded'>>(
+      () => JSON.stringify({ states: props.model.states, transitions: props.model.transitions, excluded: props.model.excluded }),
+      snapshot => {
+        props.model.states = snapshot.states;
+        props.model.transitions = snapshot.transitions;
+        props.model.excluded = snapshot.excluded;
+        if (source.value && !snapshot.states.some(s => s.id === source.value)) source.value = null;
+        const current = selection.value;
+        if (current && (current.kind === 'state' ? !snapshot.states.some(s => s.id === current.id) :
+          !snapshot.states.some(s => s.id === current.from) || !snapshot.states.some(s => s.id === current.to))) selection.value = null;
+      },
+      () => [props.kind, props.model],
+    );
+    function replaceDraft(next:MachineDraft) { Object.assign(props.model,next); selection.value = null; source.value = null; tool.value = 'select'; resetTrace(); recenter.value++; history.reset(); }
     function request(label:string,apply:()=>void) { pending.value={label,apply}; }
     async function load(event:Event) {
       const field = event.target as HTMLInputElement, selected = field.files?.[0]; field.value = '';
@@ -269,7 +285,7 @@ export const MachineWorkspace = defineComponent({
           card('Workspace',[button('New',()=>request('New',()=>replaceDraft(emptyMachine()))),button('Import',()=>file.value?.click()),button('Export',()=>{void save();}),h('select',{value:'','aria-label':'Load example',onChange:(e:Event)=>{const i=Number(input(e));(e.target as HTMLSelectElement).value='';const example=machineExamples(props.kind)[i];if(example)request('Load example',()=>replaceDraft(example.build()));}},[h('option',{value:'',disabled:true},'Choose an example…'),...machineExamples(props.kind).map((ex,i)=>h('option',{value:String(i)},ex.label))])]),
           ...(tool.value==='transition'?[transitionOptions()]:[]),
         ]):null,
-        h('section',{class:'fl-center fa-center'},[h(AutomataGraph,{model:props.model,starts:starts.value,graphLabel:props.appLabel,tool:tool.value,selection:selection.value,source:source.value,active:current.value?.state??null,activeEdge:current.value?.edge??null,traceIndex:step.value,visitedStates:steps.value.slice(0,step.value+1).map(c=>c.state),traversedEdges:steps.value.slice(0,step.value+1).flatMap(c=>c.edge?[c.edge]:[]),incomplete:issues.value.flatMap(issue=>issue.id?[issue.id]:[]),issueCount:issues.value.length,recenter:recenter.value,locate:locate.value,nodePresentation:presentation,edgeLabel:(label:string)=>displayRule(props.kind,label),contextActions,toolsVisible:showTools.value,detailsVisible:showDetails.value,footerText:error.value?message.value:tool.value==='transition'?(source.value?'Select destination':'Select source'):tool.value==='state'?'Select a position':'',footerError:error.value,onToggleTools:()=>{showTools.value=!showTools.value;},onToggleDetails:()=>{showDetails.value=!showDetails.value;},onProperties:openProperties,onCheck:()=>{dialog.value='check';},onTable:()=>{dialog.value='table';},onState,onEdge,onBackground:(point:Point)=>{if(tool.value==='state')attempt(()=>add(point,operation.value));else{selection.value=null;source.value=null;}},onMove:(id:string,point:Point)=>{moveState(props.model,id,point);}})]),
+        h('section',{class:'fl-center fa-center'},[h(AutomataGraph,{model:props.model,starts:starts.value,graphLabel:props.appLabel,tool:tool.value,selection:selection.value,source:source.value,active:current.value?.state??null,activeEdge:current.value?.edge??null,traceIndex:step.value,visitedStates:steps.value.slice(0,step.value+1).map(c=>c.state),traversedEdges:steps.value.slice(0,step.value+1).flatMap(c=>c.edge?[c.edge]:[]),incomplete:issues.value.flatMap(issue=>issue.id?[issue.id]:[]),issueCount:issues.value.length,recenter:recenter.value,locate:locate.value,canUndo:history.canUndo.value,canRedo:history.canRedo.value,onUndo:history.undo,onRedo:history.redo,nodePresentation:presentation,edgeLabel:(label:string)=>displayRule(props.kind,label),stackEdgeLabels:props.kind==='tm',contextActions,toolsVisible:showTools.value,detailsVisible:showDetails.value,footerText:error.value?message.value:tool.value==='transition'?(source.value?'Select destination':'Select source'):tool.value==='state'?'Select a position':'',footerError:error.value,onToggleTools:()=>{showTools.value=!showTools.value;},onToggleDetails:()=>{showDetails.value=!showDetails.value;},onProperties:openProperties,onCheck:()=>{dialog.value='check';},onTable:()=>{dialog.value='table';},onDelete:(target:GraphSelection)=>{if(target.kind==='state')deleteState(target.id);else{const edges=props.model.transitions.filter(e=>e.from===target.from&&e.to===target.to);for(const edge of edges)removeEdge(props.model,props.kind,edge);selection.value=null;}},onState,onEdge,onBackground:(point:Point)=>{if(tool.value==='state')attempt(()=>add(point,operation.value));else{selection.value=null;source.value=null;}},onMove:(id:string,point:Point)=>{moveState(props.model,id,point);}})]),
         showDetails.value?h('aside',{class:'fl-sidebar fl-right',tabindex:0,'aria-label':'Machine details'},[overview(),tests(),...(selection.value&&dialog.value!=='properties'?[card('Properties',properties())]:[])]):null,
       ]),
       pending.value?h(PopupDialog,{title:'Replace workspace?',headingId:'machine-replace',onClose:()=>{pending.value=null;}},{default:()=>[h('p','Replace '+(pending.value?.label==='Import'?'the saved machine workspace':'the current machine draft')+'?'),h('div',{class:'fa-actions'},[button('Cancel',()=>{pending.value=null;}),button(pending.value?.label??'Replace',()=>{const action=pending.value;pending.value=null;if(action)attempt(()=>{action.apply();recenter.value++;resetTrace();selection.value=null;source.value=null;});},{class:'card-primary-button'})])]}):null,
