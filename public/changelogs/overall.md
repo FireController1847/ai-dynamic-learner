@@ -1,23 +1,23 @@
 ## v1.7.0
 
-<small data-utc="2026-12-21T01:02:17Z">2026-12-21 01:02:17 UTC</small>
+<small data-utc="2026-12-21T01:08:58Z">2026-12-21 01:08:58 UTC</small>
 
 - **Apps:** Added Atomic Editor to Chemistry for building and inspecting atoms and ionic compounds.
 
 <details>
-<summary>View 1 commit</summary>
-<ol><li>Pending commit — Add Atomic Editor v1.0.0 to Dynamic Learner v1.7.0, Review v1.60.0 and Guide v2.26.0</li></ol>
+<summary>View 2 commits</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2e0a9191fdabbe97cfc41928a2c25bb564fd1a39">2e0a9191</a> — Add Atomic Editor with graded embeds</li><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/1b51471247910bf1cc52880f2df440c4dbb121d6">1b514712</a> — Add Donate page and navigation shortcuts</li></ol>
 </details>
 
 ## v1.6.0
 
-<small data-utc="2026-12-20T04:44:49Z">2026-12-20 04:44:49 UTC</small>
+<small data-utc="2026-12-20T05:35:57Z">2026-12-20 05:35:57 UTC</small>
 
 - **Navigation:** Added Changelog and Feedback shortcuts, plus an in-app Feedback form that prefills a GitHub issue.
 
 <details>
 <summary>View 1 commit</summary>
-<ol><li>Pending commit — Add a Feedback page in v1.6.0</li></ol>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/819ee307850774f7545deae63a071ac02b3b9f43">819ee307</a> — Add in-app feedback and issue templates (#42)</li></ol>
 </details>
 
 ## v1.5.4

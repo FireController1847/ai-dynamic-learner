@@ -1,6 +1,6 @@
 ## v1.0.0
 
-<small data-utc="2026-12-21T01:02:17Z">2026-12-21 01:02:17 UTC</small>
+<small data-utc="2026-12-21T01:08:58Z">2026-12-21 01:08:58 UTC</small>
 
 - **Editing:** Build compounds in Text, Bohr, and Lewis views. Enter formulas such as Na⁺Cl⁻, move electrons between atoms, or adjust particles and shells in the sidebar.
 - **Practice:** Configure starting and target compounds, choose which views learners can see and which controls they can edit, and preview the activity.
@@ -8,5 +8,5 @@
 
 <details>
 <summary>View 1 commit</summary>
-<ol><li>Pending commit — Add Atomic Editor v1.0.0 to Dynamic Learner v1.7.0, Review v1.60.0 and Guide v2.26.0</li></ol>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2e0a9191fdabbe97cfc41928a2c25bb564fd1a39">2e0a9191</a> — Add Atomic Editor with graded embeds</li></ol>
 </details>
