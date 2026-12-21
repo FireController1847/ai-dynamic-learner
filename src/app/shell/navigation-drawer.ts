@@ -27,6 +27,7 @@ export const NavigationDrawer = defineComponent({
     logoName: { type: String as PropType<AppIconName>, default: 'dynamic-learner' },
     homeHref: { type: String, required: true },
     changelogHref: { type: String, required: true },
+    donateHref: { type: String, required: true },
     feedbackHref: { type: String, required: true },
     items: { type: Array as PropType<NavigationItem[]>, required: true },
     activePath: { type: String, required: true },
@@ -190,17 +191,23 @@ export const NavigationDrawer = defineComponent({
         slots.footer ? h('div', { class: 'drawer-footer' }, [
           h('nav', { class: 'drawer-utility-navigation', 'aria-label': 'Project information' }, [
             h('a', {
+              href: props.feedbackHref,
+              class: 'quiet-button drawer-utility-link',
+              'aria-current': props.activePath === '/feedback/' ? 'page' : undefined,
+              onClick: (event: MouseEvent) => emit('navigate', event, '/feedback/'),
+            }, [h(Icon, { name: 'feedback' }), 'Feedback']),
+            h('a', {
               href: props.changelogHref,
               class: 'quiet-button drawer-utility-link',
               'aria-current': props.activePath === '/changelog/' ? 'page' : undefined,
               onClick: (event: MouseEvent) => emit('navigate', event, '/changelog/'),
             }, [h(Icon, { name: 'history-settings' }), 'Changelog']),
             h('a', {
-              href: props.feedbackHref,
+              href: props.donateHref,
               class: 'quiet-button drawer-utility-link',
-              'aria-current': props.activePath === '/feedback/' ? 'page' : undefined,
-              onClick: (event: MouseEvent) => emit('navigate', event, '/feedback/'),
-            }, [h(Icon, { name: 'feedback' }), 'Feedback']),
+              'aria-current': props.activePath === '/donate/' ? 'page' : undefined,
+              onClick: (event: MouseEvent) => emit('navigate', event, '/donate/'),
+            }, [h(Icon, { name: 'donate' }), 'Donate']),
           ]),
           slots.footer(),
         ]) : null,
