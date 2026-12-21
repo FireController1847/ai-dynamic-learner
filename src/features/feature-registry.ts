@@ -29,6 +29,7 @@ const TransitionGraph = lazyComponent(() => import(/* webpackChunkName: "feature
 const FiniteAutomata = lazyComponent(() => import(/* webpackChunkName: "feature-finite-automata" */ './tools/formal-languages/finite-automata/finite-automata.ts').then(module => module.FiniteAutomata));
 const RegularExpression = lazyComponent(() => import(/* webpackChunkName: "feature-regular-expression" */ './tools/formal-languages/regular-expression/regular-expression.ts').then(module => module.RegularExpression));
 const PeriodicTable = lazyComponent(() => import(/* webpackChunkName: "feature-periodic-table" */ './tools/chemistry/periodic-table/periodic-table.ts').then(module => module.PeriodicTable));
+const AtomicEditor = lazyComponent(() => import(/* webpackChunkName: "feature-atomic-editor" */ './tools/chemistry/atomic-editor/atomic-editor.ts').then(module => module.AtomicEditor));
 const Calculator = lazyComponent(() => import(/* webpackChunkName: "feature-calculator" */ './tools/calculator/calculator.ts').then(module => module.Calculator));
 const Notebook = lazyComponent(() => import(/* webpackChunkName: "feature-notebook" */ './work/notebook/notebook.ts').then(module => module.Notebook));
 const TodoList = lazyComponent(() => import(/* webpackChunkName: "feature-todo-list" */ './work/todo-list/todo-list.ts').then(module => module.TodoList));
@@ -67,6 +68,7 @@ const renderers: Record<FeatureId, (definition: FeatureDefinition, models: Featu
   'finite-automata': (definition, models) => h(FiniteAutomata, { key: definition.id, model: models['finite-automata'] }),
   'regular-expression': (definition, models) => h(RegularExpression, { key: definition.id, model: models['regular-expression'] }),
   'periodic-table': (definition) => h(PeriodicTable, { key: definition.id }),
+  'atomic-editor': (definition) => h(AtomicEditor, { key: definition.id, title: definition.label }),
   calculator: (definition) => h(Calculator, { key: definition.id, title: definition.label }),
   notebook: (definition, models) => h(Notebook, { key: definition.id, title: definition.label, model: models.notebook }),
   'todo-list': (definition, models) => h(TodoList, { key: definition.id, title: definition.label, model: models['todo-list'] }),
@@ -93,6 +95,7 @@ const routeComponents = {
   'finite-automata': FiniteAutomata,
   'regular-expression': RegularExpression,
   'periodic-table': PeriodicTable,
+  'atomic-editor': AtomicEditor,
   calculator: Calculator,
   notebook: Notebook,
   'todo-list': TodoList,

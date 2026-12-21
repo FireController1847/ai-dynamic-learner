@@ -150,6 +150,12 @@ export const Icon = defineComponent({
           fill: 'currentColor', stroke: 'none', 'text-anchor': 'middle',
           'font-family': 'monospace', 'font-size': 5.5, 'font-weight': 700,
         }, letter))),
+    ] : props.name === 'atomic-editor' ? [
+      ...[0, 60, -60].map(angle => h('ellipse', {
+        cx: 12, cy: 12, rx: 9, ry: 3.6,
+        transform: `rotate(${angle} 12 12)`,
+      })),
+      h('circle', { cx: 12, cy: 12, r: 2.1, fill: 'currentColor', stroke: 'none' }),
     ] : props.name === 'repeat-1' ? [
       h('path', { d: paths['repeat-1'] }),
       h('text', {

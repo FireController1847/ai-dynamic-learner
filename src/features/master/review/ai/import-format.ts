@@ -102,8 +102,8 @@ export function reviewAiPrompt(preferences: ReviewAiPreferences, scope: AiCardSc
       explanation: 'Consider the conventional symbol assigned to each element, not its English initials.' },
     parameterized: { ...(aiChoosesMix ? expressionParameterizedExample : AI_PARAMETERIZED_EXAMPLE),
       explanation: 'Identify the variables, follow the source-supported method, and check each step.' },
-    'embedded-tool': { type: 'embedded-tool', prompt: 'Enter the missing element name.', embed: tools[0]?.example,
-      explanation: 'Use the symbol and atomic number to identify the element.' },
+    'embedded-tool': { type: 'embedded-tool', prompt: tools[0]?.task, embed: tools[0]?.example,
+      explanation: tools[0]?.explanation },
     statement: { type: 'statement', prompt: 'Gold has the chemical symbol Au.' },
   };
   const quality: Record<keyof QuestionWeights, string> = {
@@ -123,8 +123,8 @@ export function reviewAiPrompt(preferences: ReviewAiPreferences, scope: AiCardSc
     'dropdown': 'On Dropdown use type/prompt/choices/matches/explanation, with correct answers inside the matching rows and no top-level answer.',
     'fill-in-the-blanks': 'On fill in the blanks use type/prompt/explanation, with answers embedded in {{markers}}.',
     'embedded-tool': enabledTypes.includes('embedded-tool') ? [
-      'For embedded-tool use type, prompt, explanation, optional context and embed. Require at least one "answer" field inside each worksheet. Omit top-level answer and choices. Only use these tools when relevant:',
-      ...tools.map(tool => tool.prompt()),
+      'For embedded-tool use type, prompt, explanation, optional context and embed. Require at least one gradable answer using the selected tool’s format. Omit top-level answer and choices. Only use these tools when relevant:',
+      ...tools.map((tool, index) => tool.prompt(index > 0)),
     ].join('\n') : '',
     'statement': 'On statements use only type/prompt.',
     'parameterized': 'On parameterized questions use type/prompt/parameters/explanation, and place referenced JavaScript solver packages in the optional top-level solvers array.',

@@ -24,6 +24,14 @@ A table occupies one position in question limits, navigation, retries and Study 
 
 Select **Embedded Tool** in a map stop's Teaching Blocks editor. Pick a registered tool, configure its document using its own authoring controls, and optionally add instructions. Guide accepts illustrations with zero answer slots as well as editable practice. Each block owns its responses through the existing lesson session. **Check answers** provides optional feedback, not a score or a requirement to finish the lesson. Editing the tool configuration replaces the block's response identity so previous answers cannot be reused for different slots; resetting lesson interactions clears saved answers. Guide AI imports accept the same versioned `embed` document.
 
+## Atomic Editor
+
+Set the starting compound, then enable **Set a target compound** to copy it into an independent target editor. Use **Learner preview** to try the configured controls without changing either compound. **Learners can view** controls which views appear in the activity, including read-only playback. The optional `enabledViews` array defaults to all three views. It must contain the initial `view` and have no duplicates. Starting compound, Target compound and Learner preview all use the same view, sidebar and editing settings. To build a compound with a tool learners cannot use, enable it while editing and disable it afterward. Only the text formula can change the number of atoms. Disabling a section locks that editing method. For example, the formula can still change elements when the sidebar element picker is disabled.
+
+Review counts the entire target as one answer. Each atom must match by proton count and individual charge, including duplicates, in any order. Optional neutron and shell checks apply to the same atom. Shell matching includes empty rings. Guide activities without a target have no answer slots and keep edits local to the open diagram.
+
+The `compound` response stores an ordered JSON array of atom states without selection IDs. Use `formatResponse` for readable feedback and the original response string for rendering saved work or an answer key.
+
 ## Periodic Table examples
 
 The following configuration highlights the alkali metals. Students can inspect individual elements while the displayed property stays fixed.
