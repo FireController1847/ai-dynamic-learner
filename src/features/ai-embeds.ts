@@ -1,9 +1,14 @@
 import { h } from 'vue';
 import { periodicTableTool } from './tools/chemistry/periodic-table/embed-registration.ts';
 import { periodicTableExample, periodicTablePrompt } from './tools/chemistry/periodic-table/embed-prompt.ts';
+import { atomicEditorTool } from './tools/chemistry/atomic-editor/embed-registration.ts';
+import { atomicEditorExample, atomicEditorPrompt } from './tools/chemistry/atomic-editor/embed-prompt.ts';
 
 const supportedTools = [
-  { id: periodicTableTool.id, label: periodicTableTool.label, example: periodicTableExample, prompt: periodicTablePrompt },
+  { id: periodicTableTool.id, label: periodicTableTool.label, example: periodicTableExample, prompt: periodicTablePrompt,
+    task: 'Enter the missing element name.', explanation: 'Use the symbol and atomic number to identify the element.' },
+  { id: atomicEditorTool.id, label: atomicEditorTool.label, example: atomicEditorExample, prompt: atomicEditorPrompt,
+    task: 'Form a sodium ion with a +1 charge.', explanation: 'Remove one electron from the neutral sodium atom.' },
 ];
 
 export function promptTools(ids: readonly string[] = []) {

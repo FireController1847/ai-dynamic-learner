@@ -1,7 +1,7 @@
 // Shared by the browser registry and webpack build; keep this data browser-neutral.
 import type { PageMetadataOverrides } from '../core/metadata.ts';
 
-export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine' | 'periodic-table';
+export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine' | 'periodic-table' | 'atomic-editor';
 export type FeatureGroup = 'tools' | 'work' | 'study' | 'master';
 export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'tools', label: 'Tools' },
@@ -28,7 +28,7 @@ export const homeFolderDefinitions: readonly HomeFolderDefinition[] = [
     description: 'Explore formal languages, computational models, and their algorithms.' },
   { id: 'chemistry', group: 'tools', label: 'Chemistry',
     image: 'assets/app-icons/webp/chemistry.webp',
-    description: 'Explore the chemical elements and their arrangement in the periodic table.' },
+    description: 'Explore the periodic table, chemical elements, and atomic structure.' },
 ];
 
 export function homeFolderPath(id: string): `/${string}/` {
@@ -44,7 +44,7 @@ export interface FeatureDefinition {
   version: `${number}.${number}.${number}`;
   path: `/${string}/`;
   icon: string;
-  image: string;
+  image?: string;
   description: string;
   metadata?: PageMetadataOverrides;
 }
@@ -97,6 +97,12 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     group: 'tools', homeFolder: 'chemistry', version: '1.3.0',
     image: 'assets/app-icons/webp/periodic-table.webp',
     description: 'Explore periodic trends, inspect electron shells, and compare elements.',
+  },
+  {
+    id: 'atomic-editor', label: 'Atomic Editor', icon: 'atomic-editor',
+    group: 'tools', homeFolder: 'chemistry', version: '1.0.0',
+    image: 'assets/app-icons/webp/atomic-editor.webp',
+    description: 'Build and inspect atoms and ionic compounds in Text, Bohr, and Lewis dot views.',
   },
   {
     id: 'calculator', label: 'Calculator', icon: 'calculator',
@@ -190,7 +196,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'guide', label: 'Guide', icon: 'document',
     group: 'master',
-    version: '2.25.0',
+    version: '2.26.0',
     image: 'assets/app-icons/webp/guide.webp',
     description: 'Teach and explore ideas through interactive map lessons, Teaching Blocks, or simple lists.',
     metadata: {
@@ -207,7 +213,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
   {
     id: 'knowledge-check', label: 'Review', icon: 'checklist',
     group: 'master',
-    version: '1.59.0',
+    version: '1.60.0',
     image: 'assets/app-icons/webp/knowledge-check.webp',
     description: 'Make knowledge sets to study, quiz yourself, or take a test.',
     metadata: {

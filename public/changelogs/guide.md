@@ -1,3 +1,15 @@
+## v2.26.0
+
+<small data-utc="2026-12-21T01:08:58Z">2026-12-21 01:08:58 UTC</small>
+
+- **Teaching blocks:** Add Atomic Editor as an interactive diagram or set a target for optional practice with feedback.
+- **AI prompts:** Include Atomic Editor view and editing permissions. Periodic Table instructions are shorter.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2e0a9191fdabbe97cfc41928a2c25bb564fd1a39">2e0a9191</a> — Add Atomic Editor with graded embeds</li></ol>
+</details>
+
 ## v2.25.0
 
 <small data-utc="2026-12-19T03:56:11Z">2026-12-19 at 03:56 UTC</small>
@@ -1413,4 +1425,3 @@
 <li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/82e83bd4c9542fa5f066ec63d7e961c53bdd901d">82e83bd4</a> — Add Study Guide app scaffold</li>
 </ol>
 </details>
-

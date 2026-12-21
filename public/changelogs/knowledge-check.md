@@ -1,3 +1,15 @@
+## v1.60.0
+
+<small data-utc="2026-12-21T01:08:58Z">2026-12-21 01:08:58 UTC</small>
+
+- **Embedded questions:** Grade a compound as one answer. Match each atom and its charge in any order, with optional neutron and shell checks.
+- **Authoring:** Choose which Atomic Editor views learners can use and preview their controls. AI prompts support these settings and shorter Periodic Table instructions.
+
+<details>
+<summary>View 1 commit</summary>
+<ol><li><a href="https://github.com/FireController1847/ai-dynamic-learner/commit/2e0a9191fdabbe97cfc41928a2c25bb564fd1a39">2e0a9191</a> — Add Atomic Editor with graded embeds</li></ol>
+</details>
+
 ## v1.59.0
 
 <small data-utc="2026-12-19T03:56:11Z">2026-12-19 at 03:56 UTC</small>

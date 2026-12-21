@@ -14,21 +14,24 @@ export function pageMetadata(route: string, baseUrl: URL | null) {
   const isLanding = canonicalRoute === appConfig.landing.path;
   const isHub = canonicalRoute === '/';
   const isChangelog = canonicalRoute === '/changelog/';
+  const isDonate = canonicalRoute === '/donate/';
   const isFeedback = canonicalRoute === '/feedback/';
   const isProfile = canonicalRoute === '/profile/';
-  const known = !!(feature || folder || isLanding || isHub || isChangelog || isFeedback || isProfile);
+  const known = !!(feature || folder || isLanding || isHub || isChangelog || isDonate || isFeedback || isProfile);
   const indexable = known && !isHub && !isProfile && !feature?.hidden;
   const title = overrides.title ?? (feature ? `${feature.label} · ${appConfig.name}`
     : folder ? `${folder.label} · ${appConfig.name}`
     : isLanding ? appConfig.landing.title
     : isHub ? `All apps · ${appConfig.name}`
     : isChangelog ? `Changelog · ${appConfig.name}`
+    : isDonate ? `Donate · ${appConfig.name}`
     : isFeedback ? `Feedback · ${appConfig.name}`
     : isProfile ? `Profile · ${appConfig.name}` : `Page not found · ${appConfig.name}`);
   const description = overrides.description ?? feature?.description ?? folder?.description ??
     (isLanding ? appConfig.landing.description
       : isHub ? 'Open your Dynamic Learner workspace and find all your learning apps.'
       : isChangelog ? 'Release notes and improvements across Dynamic Learner and its learning apps.'
+      : isDonate ? 'Support Dynamic Learner development through GitHub Sponsors.'
       : isFeedback ? 'Report a bug or request a feature for Dynamic Learner.'
       : isProfile ? 'Manage your Dynamic Learner account and workspace synchronization.' : 'This page could not be found.');
   const canonicalUrl = known ? absoluteUrl(canonicalRoute, baseUrl) : null;

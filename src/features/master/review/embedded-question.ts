@@ -13,7 +13,8 @@ export function toolActivity(question: Question, response?: QuestionResponse) {
 export function toolResults(question: Question, response?: QuestionResponse) {
   const { tool, responses } = toolActivity(question, response);
   return tool.evaluate(responses).map((result, index) => ({
-    ...result, label: tool.slots[index].label, response: responses[result.id],
+    ...result, label: tool.slots[index].label, response: tool.formatResponse(result.id, responses[result.id]),
+    expected: tool.formatResponse(result.id, result.expected),
   }));
 }
 

@@ -10,9 +10,10 @@ const socialImage: Readonly<SocialImage> = Object.freeze({
 
 export const appConfig = Object.freeze({
   name: 'Dynamic Learner',
-  version: '1.6.0',
+  version: '1.7.0',
   description: 'A browser-native collection of focused learning tools for studying, organizing material, and reviewing at your own pace.',
   repositoryUrl: 'https://github.com/FireController1847/ai-dynamic-learner',
+  sponsorsUrl: 'https://github.com/sponsors/FireController1847',
   landing: Object.freeze({
     path: '/landing/',
     title: 'Dynamic Learner — Free Study Tools for Students',

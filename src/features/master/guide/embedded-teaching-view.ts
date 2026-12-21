@@ -62,7 +62,7 @@ export const GuideEmbeddedTool = defineComponent({
           h('ol', { class: 'guide-embedded-tool-results' }, results.map((result, index) =>
             h('li', { key: result.id }, [
               h('strong', tool.slots[index].label + ' · '),
-              result.correct ? 'Correct' : (result.answered ? 'Try again' : 'Unanswered') + ' · Answer: ' + result.expected,
+              result.correct ? 'Correct' : (result.answered ? 'Try again' : 'Unanswered') + ' · Answer: ' + tool.formatResponse(result.id, result.expected),
             ]))),
         ]) : null,
       ]);

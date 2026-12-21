@@ -1,0 +1,676 @@
+.atomic-editor-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.atomic-editor-canvas {
+  position: relative;
+  overflow: clip;
+  contain: layout style paint;
+}
+
+.atomic-editor-svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.atomic-editor-canvas.is-shell-hover:not(.viewer-dragging):not(.is-electron-dragging) {
+  cursor: copy;
+}
+
+.atomic-editor-canvas.is-electron-dragging {
+  cursor: grabbing;
+}
+
+.compound-bond {
+  stroke: var(--brand);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  opacity: 0.45;
+  pointer-events: stroke;
+}
+
+.lewis-brackets path {
+  fill: none;
+  stroke: var(--text-color);
+  stroke-width: 2;
+  stroke-linecap: square;
+  pointer-events: stroke;
+}
+
+.lewis-charge {
+  fill: var(--brand-text);
+  font-size: 16px;
+  font-weight: 700;
+  pointer-events: all;
+}
+
+.lewis-symbol {
+  fill: var(--text-color);
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  pointer-events: all;
+}
+
+.atom-hover-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  max-width: 240px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--page-background);
+  color: var(--text-color);
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.atom-hover-tooltip strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.atom-hover-tooltip span {
+  color: var(--text-secondary);
+}
+
+.atom-selection-ring {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.atom-node-caption {
+  fill: var(--text-color);
+  font-size: 20px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.atom-shell-electrons {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  will-change: transform;
+  animation: atom-spin linear infinite;
+}
+
+.atom-world.is-dragging .atom-shell-electrons {
+  animation-play-state: paused;
+}
+
+.atom-orbit {
+  fill: none;
+  stroke: var(--control-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.85;
+  pointer-events: none;
+  transition: stroke var(--motion-fast), opacity var(--motion-fast), stroke-width var(--motion-fast);
+}
+
+.atom-orbit.is-hover {
+  stroke: var(--brand);
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+  opacity: 0.6;
+}
+
+.atom-orbit.is-target {
+  stroke: var(--brand);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+/* Lewis dot diagram styling */
+.lewis-hit-box {
+  fill: var(--page-background);
+  stroke: var(--border-color);
+  stroke-width: 1.5;
+  pointer-events: all;
+  cursor: pointer;
+  transition: stroke var(--motion-fast), fill var(--motion-fast);
+}
+
+.atom-node--lewis.is-selected .lewis-hit-box {
+  stroke: var(--brand);
+  stroke-width: 2;
+  background: var(--brand-tint);
+}
+
+.atom-node--lewis.is-hover .lewis-hit-box {
+  stroke: var(--brand);
+  fill: var(--surface-subtle);
+}
+
+.atom-node--lewis.is-target .lewis-hit-box {
+  stroke: var(--brand);
+  stroke-width: 2.5;
+  fill: var(--brand-tint);
+}
+
+.atom-nucleus {
+  pointer-events: all;
+}
+
+.lewis-action-btn {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.lewis-action-btn rect {
+  fill: var(--page-background);
+  stroke: var(--control-border);
+  stroke-width: 1.25;
+  transition: fill var(--motion-fast), border-color var(--motion-fast), stroke var(--motion-fast);
+}
+
+.lewis-action-btn text {
+  fill: var(--text-color);
+  font-size: 16px;
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lewis-action-btn:hover:not(.is-disabled) rect {
+  fill: var(--brand-tint);
+  stroke: var(--brand);
+}
+
+.lewis-action-btn:hover:not(.is-disabled) text {
+  fill: var(--brand-text);
+}
+
+.lewis-action-btn.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Textual compound editor view */
+.viewer-frame:has(> .atom-text-view):not(.viewer-frame-expanded) {
+  height: 100%;
+}
+
+.viewer-frame:has(> .atom-text-view) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.viewer-frame:has(> .atom-text-view):not(.viewer-frame-expanded) .viewer-toolbar {
+  display: none;
+}
+
+.viewer-frame-expanded:has(> .atom-text-view) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.viewer-frame-expanded:has(> .atom-text-view) .viewer-toolbar > :not(.viewer-expand) {
+  display: none;
+}
+
+.atom-text-view {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-color);
+  background: var(--surface-workspace);
+}
+
+.atom-equation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--page-background);
+}
+
+.atom-equation-expr {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.atom-formula-box {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--page-background);
+}
+
+.atom-formula-box p { margin: 0; font-size: 12px; }
+
+.atom-formula-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.atom-formula-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 8px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.atom-formula-input.is-error {
+  border-color: var(--danger);
+}
+
+.atom-formula-error {
+  color: var(--danger);
+}
+
+.atom-insert-pad {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--page-background);
+}
+
+.atom-insert-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.atom-insert-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.atom-insert-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.atom-insert-btn {
+  min-width: 32px;
+  min-height: 30px;
+  padding: 2px 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.atom-parsed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 520px) {
+  .atom-insert-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+.atom-electron-hit {
+  fill: transparent;
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+}
+
+.atom-world.is-dragging .atom-electron-hit {
+  cursor: grabbing;
+}
+
+.atom-electron-hit:hover + .atom-electron {
+  stroke: var(--brand-text);
+  stroke-width: 2.5;
+}
+
+.atom-electron {
+  fill: var(--brand);
+  stroke: var(--page-background);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.atom-electron.is-source {
+  opacity: 0.22;
+}
+
+.atom-electron--dragging {
+  stroke: var(--page-background);
+  stroke-width: 2.5;
+}
+
+.atom-electron--dragging.is-removing,
+.atom-electron.is-removing {
+  fill: var(--danger);
+}
+
+.atom-drag-label {
+  fill: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.atom-drag-label.is-removing {
+  fill: var(--danger);
+}
+
+.atom-proton {
+  fill: var(--brand);
+  pointer-events: none;
+}
+
+.atom-neutron {
+  fill: var(--text-secondary);
+  pointer-events: none;
+}
+
+@keyframes atom-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atom-shell-electrons { animation: none; }
+}
+
+/* Header view-mode segmented toggle */
+.atom-view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--page-background);
+}
+
+.atom-view-toggle .quiet-button {
+  border: 0;
+  border-radius: 0;
+  min-height: 28px;
+  padding-inline: 10px;
+}
+
+.atom-view-toggle .quiet-button + .quiet-button {
+  border-left: 1px solid var(--control-border);
+}
+
+.atom-view-toggle .quiet-button.is-active {
+  background: var(--brand-tint);
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+.atom-hint-active {
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+/* Compound sidebar card */
+.compound-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compound-formula {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.compound-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.compound-chip {
+  min-height: 28px;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.compound-chip.is-active {
+  border-color: var(--brand);
+  color: var(--brand-text);
+  background: var(--brand-tint);
+}
+
+.atom-selected-section {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.atom-compact-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.atom-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.atom-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 12px;
+}
+
+.atom-status {
+  padding: 2px 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.atom-status--ion {
+  border-color: var(--brand);
+  color: var(--brand-text);
+  background: var(--brand-tint);
+}
+
+.atom-status--modified {
+  border-color: var(--warning-border);
+  color: var(--warning);
+  background: var(--warning-tint);
+}
+
+.atom-status--invalid {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+
+.atom-note--modified { color: var(--warning); }
+.atom-note--invalid { color: var(--danger); }
+
+.atom-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atom-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.atom-row + .atom-row {
+  padding-top: 7px;
+  border-top: 1px solid var(--border-color);
+}
+
+.atom-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.atom-row--neutrons .atom-dot {
+  background: var(--text-secondary);
+}
+
+.atom-row--shells .atom-dot {
+  border: 1.5px solid var(--control-border);
+  background: transparent;
+}
+
+.atom-row-label {
+  font-size: 13px;
+}
+
+.atom-stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.atom-stepper .icon-button {
+  width: 28px;
+  height: 28px;
+}
+
+.atom-stepper output {
+  min-width: 28px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+.atom-shell-list {
+  display: grid;
+  gap: 0;
+}
+
+.atom-shell-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.atom-shell-row + .atom-shell-row {
+  padding-top: 4px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-color);
+}
+
+.atom-shell-name {
+  font-size: 13px;
+}
+
+.atom-ion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.atom-ion-actions .quiet-button.is-active {
+  border-color: var(--brand);
+  color: var(--brand-text);
+  background: var(--brand-tint);
+}
+
+/* Embedded tool wrapper & author controls */
+.ab-embed {
+  min-width: 0;
+}
+
+.ab-author {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ab-author-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.ab-author-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+:is(.ab-author, .ab-embed) > .atomic-editor-page {
+  height: clamp(420px, 65vh, 680px);
+}
+
+.ab-author-controls button[aria-pressed="true"] {
+  background: var(--brand-tint);
+  color: var(--brand-text);
+  border-color: var(--brand);
+}
+
+.atom-electron-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.atom-electron-controls select {
+  width: auto;
+  min-height: 30px;
+  font-size: inherit;
+}
+
+.atom-electron-controls .quiet-button {
+  min-width: 30px;
+}
+
+.atom-electron-controls + .viewer-summary {
+  flex-basis: 14rem;
+}

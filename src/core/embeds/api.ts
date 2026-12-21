@@ -36,6 +36,7 @@ export interface ToolDefinition<C, View> {
 
 export interface AnswerRule extends AnswerSlot {
   expected: string;
+  format?: (value: string) => string;
   accepts: (input: string) => boolean;
 }
 
@@ -93,9 +94,13 @@ export function defineTool<C, View>(definition: ToolDefinition<C, View>) {
       });
     }
 
+    function formatResponse(id: string, value: string) {
+      return byId.get(id)?.format?.(value) ?? value;
+    }
+
     const author = definition.author;
     return {
-      document: document(config), slots, parseResponses, evaluate, render,
+      document: document(config), slots, parseResponses, formatResponse, evaluate, render,
       author: author && ((replace: (next: ToolEmbed<C>) => void) => author(config, next => replace(document(next)))),
     };
   }

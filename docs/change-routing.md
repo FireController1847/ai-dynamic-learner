@@ -50,6 +50,7 @@ Use this as a starting-file index, not a feature specification. Follow imports o
 | Embedded tool contracts and registry | `src/core/embeds/api.ts`, `src/features/embed-registry.ts`, [host integration](tool-embeds.md) |
 | Periodic Table embedding | `src/features/tools/chemistry/periodic-table/embed.ts`, `embed-model.ts`, `embed-view.ts`, `embed.css` |
 | Chemistry / Periodic Table | `src/features/tools/chemistry/periodic-table/` |
+| Chemistry / Atomic Editor | `src/features/tools/chemistry/atomic-editor/` (atom model, SVG view and controls) |
 | Calculator | `src/features/tools/calculator/` |
 | Notebook composition/library | `src/features/work/notebook/notebook.ts`, `library.ts`, `library-model.ts`, `document-types.ts` |
 | Notebook Markdown | `markdown-editor.ts`, `markdown-renderer.ts`, `markdown-outline.ts`, `document-files.ts` |

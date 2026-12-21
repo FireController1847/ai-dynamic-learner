@@ -41,6 +41,7 @@ const TipsExperience = lazyComponent(() => import(/* webpackChunkName: "page-tip
 const GlobalStatistics = lazyComponent(() => import(/* webpackChunkName: "page-global-statistics" */ '../components/statistics/global-statistics.ts').then(module => module.GlobalStatistics));
 const WorkspaceTools = lazyComponent(() => import(/* webpackChunkName: "page-workspace-tools" */ './workspace/workspace-tools.ts').then(module => module.WorkspaceTools));
 const ChangelogPage = lazyComponent(() => import(/* webpackChunkName: "page-changelog-page" */ './shell/changelog-page.ts').then(module => module.ChangelogPage));
+const DonatePage = lazyComponent(() => import(/* webpackChunkName: "page-donate-page" */ './shell/donate-page.ts').then(module => module.DonatePage));
 const FeedbackPage = lazyComponent(() => import(/* webpackChunkName: "page-feedback-page" */ './shell/feedback-page.ts').then(module => module.FeedbackPage));
 const ProfilePage = lazyComponent(() => import(/* webpackChunkName: "page-profile-page" */ './account/profile-page.ts').then(module => module.ProfilePage));
 
@@ -271,17 +272,19 @@ const App = defineComponent({
     });
     const activeFeature = computed(() => features.find((feature) => feature.path === currentPath.value));
     const isChangelog = computed(() => currentPath.value === '/changelog/');
+    const isDonate = computed(() => currentPath.value === '/donate/');
     const isFeedback = computed(() => currentPath.value === '/feedback/');
     const isProfile = computed(() => currentPath.value === '/profile/');
     const accountChecking = computed(() => accountSession.state.value.status === 'checking');
     const guestAccount = computed(() => !accountChecking.value && accountSession.state.value.status !== 'authenticated');
-    const isStandalonePage = computed(() => isChangelog.value || isFeedback.value || isProfile.value);
+    const isStandalonePage = computed(() => isChangelog.value || isDonate.value || isFeedback.value || isProfile.value);
     // Start the selected route's existing async chunk while storage opens.
     // Do not download Home if the account-aware welcome decision may redirect.
     watch([currentPath, landing.pending], ([_path, pending]) => {
       if (pending) return;
       if (isHome.value) preloadLazyComponent(HomePage);
       else if (isChangelog.value) preloadLazyComponent(ChangelogPage);
+      else if (isDonate.value) preloadLazyComponent(DonatePage);
       else if (isFeedback.value) preloadLazyComponent(FeedbackPage);
       else if (isProfile.value) preloadLazyComponent(ProfilePage);
       else activeFeature.value?.preload();
@@ -409,6 +412,17 @@ const App = defineComponent({
           ]) : null,
           h('span', { class: 'header-action-divider', 'aria-hidden': 'true' }),
           h('a', {
+            href: pageHref('/feedback/'),
+            class: 'quiet-button app-header-action header-shortcut',
+            title: 'Feedback',
+            'aria-label': 'Open feedback page',
+            'aria-current': isFeedback.value ? 'page' : undefined,
+            onClick: (event: MouseEvent) => navigate(event, '/feedback/'),
+          }, [
+            h(Icon, { name: 'feedback' }),
+            h('span', { class: 'app-header-action-label' }, 'Feedback'),
+          ]),
+          h('a', {
             href: pageHref('/changelog/'),
             class: 'quiet-button app-header-action header-shortcut',
             title: 'Changelog',
@@ -420,15 +434,15 @@ const App = defineComponent({
             h('span', { class: 'app-header-action-label' }, 'Changelog'),
           ]),
           h('a', {
-            href: pageHref('/feedback/'),
+            href: pageHref('/donate/'),
             class: 'quiet-button app-header-action header-shortcut',
-            title: 'Feedback',
-            'aria-label': 'Open feedback page',
-            'aria-current': isFeedback.value ? 'page' : undefined,
-            onClick: (event: MouseEvent) => navigate(event, '/feedback/'),
+            title: 'Donate',
+            'aria-label': 'Open donate page',
+            'aria-current': isDonate.value ? 'page' : undefined,
+            onClick: (event: MouseEvent) => navigate(event, '/donate/'),
           }, [
-            h(Icon, { name: 'feedback' }),
-            h('span', { class: 'app-header-action-label' }, 'Feedback'),
+            h(Icon, { name: 'donate' }),
+            h('span', { class: 'app-header-action-label' }, 'Donate'),
           ]),
         ];
     }
@@ -470,9 +484,9 @@ const App = defineComponent({
               : h(Icon, { name: 'folder', class: 'app-logo app-header-logo' })
           : currentPath.value === '/'
             ? h(AppIcon, { name: 'dynamic-learner', imageClass: 'app-logo app-header-logo' })
-            : h(Icon, { name: isChangelog.value ? 'history-settings' : isFeedback.value ? 'feedback' : isProfile.value ? (guestAccount.value ? 'log-in' : 'user-round') : 'document' }),
+            : h(Icon, { name: isChangelog.value ? 'history-settings' : isDonate.value ? 'donate' : isFeedback.value ? 'feedback' : isProfile.value ? (guestAccount.value ? 'log-in' : 'user-round') : 'document' }),
         h('div', { class: 'app-header-title' }, [
-          h('h1', isChangelog.value ? 'Changelog' : isFeedback.value ? 'Feedback' : isProfile.value ? (guestAccount.value ? 'Sign in' : 'Profile')
+          h('h1', isChangelog.value ? 'Changelog' : isDonate.value ? 'Donate' : isFeedback.value ? 'Feedback' : isProfile.value ? (guestAccount.value ? 'Sign in' : 'Profile')
             : activeFeature.value?.label ?? activeFolder.value?.label ?? (currentPath.value === '/' ? appConfig.name : 'Page not found')),
           compactHeader.value ? null : renderSyncStatus(false),
         ]),
@@ -493,6 +507,7 @@ const App = defineComponent({
         logoName: 'dynamic-learner',
         homeHref: pageHref('/'),
         changelogHref: pageHref('/changelog/'),
+        donateHref: pageHref('/donate/'),
         feedbackHref: pageHref('/feedback/'),
         items: navigationItems,
         activePath: currentPath.value,
@@ -598,7 +613,7 @@ const App = defineComponent({
           inert: isStandalonePage.value ? false : (workspace.compatibility.value?.readOnly ?? false),
           'aria-busy': !isStandalonePage.value && !workspace.ready.value && !workspace.storageProblem.value,
         }, [
-          isChangelog.value ? h(ChangelogPage) : isFeedback.value ? h(FeedbackPage) : isProfile.value ? h(ProfilePage, {
+          isChangelog.value ? h(ChangelogPage) : isDonate.value ? h(DonatePage, { onNavigate: navigate }) : isFeedback.value ? h(FeedbackPage) : isProfile.value ? h(ProfilePage, {
             session: accountSession,
             cloudSync,
           }) : !workspace.ready.value

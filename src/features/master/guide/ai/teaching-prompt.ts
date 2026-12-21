@@ -57,8 +57,8 @@ export function guideToolInstructions(options: GuideAiPromptOptions): string[] {
   if (!tools.length) return [];
   return [
     'Use embedded-tool in lesson.blocks only for relevant exploration or ungraded practice. Answer fields are optional. Example with optional Markdown caption: ' +
-      JSON.stringify({ kind: 'embedded-tool', title: 'Element names', caption: 'Identify the missing name.', embed: tools[0].example }),
-    ...tools.map(tool => tool.prompt()),
+      JSON.stringify({ kind: 'embedded-tool', title: tools[0].label, caption: tools[0].task, embed: tools[0].example }),
+    ...tools.map((tool, index) => tool.prompt(index > 0)),
   ];
 }
 
