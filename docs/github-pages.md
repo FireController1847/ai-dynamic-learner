@@ -8,7 +8,7 @@ Dynamic Learner publishes the normal webpack production build; there is no deplo
 
 The public introduction is `/landing/`, with its own canonical URL, search description, social metadata, and free WebApplication structured data. The hub at `/` remains a direct utility route (noindex, follow) and uses landing metadata when shared; individual public apps and folders keep their own canonicals and search metadata. Profile is not indexed. Production builds with a configured base URL emit `sitemap.xml` for the landing page and public routes, plus a root `robots.txt` when deployed at the origin root. The landing document is complete native HTML with inline CSS and crawlable text, illustrations, and links; Vue is never loaded. Deferred JavaScript only enables background interactions and live theme changes. A bare hub visit with no guest exploration marker or current-month account marker redirects before the workspace initializes; ambiguous visits preserve the account-aware welcome decision.
 
-The HTML `<base>` and webpack `publicPath` must resolve to the same Pages root. Navigation uses `document.baseURI`, so direct route loads and in-app navigation work under the repository subpath. Legacy feature routes are declared in `src/features/feature-definitions.ts`; the build generates redirect-only HTML pages that replace the browser location before the application loads. The redirects preserve query strings and fragments when JavaScript is enabled, with a fallback link and refresh for non-JavaScript visitors. The local development server responds to legacy GET and HEAD requests with HTTP 308 redirects.
+The standalone 404 document also inlines the shared Fluent foundation and its own stylesheet, with no external CSS or application bundle. The HTML `<base>` and webpack `publicPath` must resolve to the same Pages root. Navigation uses `document.baseURI`, so direct route loads and in-app navigation work under the repository subpath. Legacy feature routes are declared in `src/features/feature-definitions.ts`; the build generates redirect-only HTML pages that replace the browser location before the application loads. The redirects preserve query strings and fragments when JavaScript is enabled, with a fallback link and refresh for non-JavaScript visitors. The local development server responds to legacy GET and HEAD requests with HTTP 308 redirects.
 
 ## Automatic verification
 
@@ -24,7 +24,7 @@ Do not hand-edit generated Pages output or maintain a separate publishing branch
 
 ## Local development
 
-`npm start` serves the canonical routes with live reload. Known routes missing their trailing slash redirect to the slash form; unknown routes/assets should remain 404s.
+`npm start` serves the canonical routes with live reload. Known routes missing their trailing slash redirect to the slash form; other unknown GET and HEAD requests return the generated `404.html` document with HTTP 404.
 
 ## When changing deployment
 

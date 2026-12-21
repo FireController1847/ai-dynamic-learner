@@ -1,3 +1,14 @@
+## v1.7.1
+
+<small data-utc="2026-12-21T16:43:51Z">2026-12-21 16:43:51 UTC</small>
+
+- **Appearance:** Restyle the standalone Page not found document with the shared Fluent light/dark design, product branding, and a clear return action while keeping every style inline. Unknown local development requests also return this page with HTTP 404.
+
+<details>
+<summary>View 1 commit</summary>
+Release commit link pending.
+</details>
+
 ## v1.7.0
 
 <small data-utc="2026-12-21T01:08:58Z">2026-12-21 01:08:58 UTC</small>

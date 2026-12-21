@@ -14,13 +14,24 @@ import { canonicalFeatureRoute, featureDefinitions } from './src/features/featur
 import { appConfig } from './src/app/app-config.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const landingStyleFiles = [
+const foundationStyleFiles = [
   'src/styles/foundation/tokens.css',
   'src/styles/foundation/themes.css',
   'src/styles/foundation/base.css',
-  'src/styles/landing/landing.css',
-  'src/styles/landing/landing-backdrop.css',
 ].map(path => fileURLToPath(new URL(path, import.meta.url)));
+const landingStyleFiles = [
+  ...foundationStyleFiles,
+  ...['src/styles/landing/landing.css', 'src/styles/landing/landing-backdrop.css']
+    .map(path => fileURLToPath(new URL(path, import.meta.url))),
+];
+const notFoundStyleFiles = [
+  ...foundationStyleFiles,
+  fileURLToPath(new URL('src/styles/not-found/not-found.css', import.meta.url)),
+];
+const inlinePageStyles = [
+  { outputName: 'landing/index.html', files: landingStyleFiles },
+  { outputName: '404.html', files: notFoundStyleFiles },
+];
 
 export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configuration & { devServer: DevServerConfiguration } => {
   const production = argv.mode === 'production';
@@ -112,17 +123,21 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
         templateContent: notFoundPage(site.basePath),
         inject: false,
       }),
-      // The public document includes its entire small stylesheet in the head.
-      // No external CSS, Vue mount or network-loaded script gates first paint.
+      // Public standalone documents include their entire small stylesheet in
+      // the head. No external CSS, Vue mount or network-loaded script gates
+      // first paint.
       {
         apply(compiler) {
-          compiler.hooks.thisCompilation.tap('NativeLandingStyles', compilation => {
-            for (const file of landingStyleFiles) compilation.fileDependencies.add(file);
-            HtmlWebpackPlugin.getHooks(compilation).beforeEmit.tap('NativeLandingStyles', data => {
-              if (data.outputName !== 'landing/index.html') return data;
-              const styles = landingStyleFiles.map(file => readFileSync(file, 'utf8')).join('\n');
+          compiler.hooks.thisCompilation.tap('NativeInlinePageStyles', compilation => {
+            for (const { files } of inlinePageStyles) {
+              for (const file of files) compilation.fileDependencies.add(file);
+            }
+            HtmlWebpackPlugin.getHooks(compilation).beforeEmit.tap('NativeInlinePageStyles', data => {
+              const page = inlinePageStyles.find(candidate => candidate.outputName === data.outputName);
+              if (!page) return data;
+              const styles = page.files.map(file => readFileSync(file, 'utf8')).join('\n');
               if (/<\/style/i.test(styles) || /@import\b|url\s*\(/i.test(styles)) {
-                throw new Error('Landing inline styles must be self-contained.');
+                throw new Error(`${page.outputName} inline styles must be self-contained.`);
               }
               data.html = data.html.replace('</head>', () => '<style>' + styles + '</style></head>');
               return data;
@@ -222,7 +237,7 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
       hot: false,
       liveReload: true,
       client: { overlay: { errors: true, warnings: false } },
-      setupMiddlewares(middlewares) {
+      setupMiddlewares(middlewares, devServer) {
         middlewares.unshift({
           name: 'canonical-page-paths',
           middleware(request: IncomingMessage, response: ServerResponse, next: () => void) {
@@ -243,6 +258,38 @@ export default (_env: unknown, argv: { mode?: Configuration['mode'] }): Configur
               return;
             }
             next();
+          },
+        });
+        middlewares.push({
+          name: 'not-found-page',
+          middleware(request: IncomingMessage, response: ServerResponse, next: (error?: unknown) => void) {
+            if (!['GET', 'HEAD'].includes(request.method ?? '')) {
+              next();
+              return;
+            }
+            const devMiddleware = devServer.middleware;
+            if (!devMiddleware) {
+              next();
+              return;
+            }
+            devMiddleware.waitUntilValid(() => {
+              const filename = devMiddleware.getFilenameFromUrl(`${site.basePath}404.html`);
+              if (!filename) {
+                next();
+                return;
+              }
+              try {
+                const body = devMiddleware.context.outputFileSystem.readFileSync(filename);
+                response.writeHead(404, {
+                  'Content-Type': 'text/html; charset=utf-8',
+                  'Content-Length': Buffer.byteLength(body),
+                  'Cache-Control': 'no-store',
+                });
+                response.end(request.method === 'HEAD' ? undefined : body);
+              } catch (error) {
+                next(error);
+              }
+            });
           },
         });
         return middlewares;
