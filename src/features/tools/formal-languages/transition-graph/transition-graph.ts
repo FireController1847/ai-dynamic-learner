@@ -13,6 +13,7 @@ import { emptyTransitionGraph, exportTransitionGraph, importTransitionGraph, tra
   normalizeLabel, validLabel, MAX_LABEL, type TransitionGraphModel } from './model.ts';
 import '../shared/workspace.css';
 import '../shared/graph-editor.css';
+import '../shared/machine-workspace.css';
 
 const input = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
 const labelOf = (value: string) => value || 'Λ';
@@ -25,8 +26,13 @@ const tools: { id: GraphTool; label: string }[] = [
 
 export const TransitionGraph = defineComponent({
   name: 'TransitionGraph',
-  props: { model: { type: Object as PropType<TransitionGraphModel>, required: true } },
-  setup(props) {
+  props: {
+    model: { type: Object as PropType<TransitionGraphModel>, required: true },
+    variant: { type: String, default: '' },
+    variants: { type: Array as PropType<readonly { value: string; label: string }[]>, default: () => [] },
+  },
+  emits: { variant: (_value: string) => true },
+  setup(props, { emit }) {
     const tool = ref<GraphTool>('select');
     const selection = ref<GraphSelection | null>(null);
     const source = ref<string | null>(null), label = ref('a'), destination = ref('');
@@ -235,6 +241,9 @@ export const TransitionGraph = defineComponent({
       h('div', { class: 'visually-hidden', role: 'status' }, error.value ? '' : message.value),
       h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
         onChange: (event: Event) => { void importFile(event); } }),
+      props.variants.length ? h('div', { class: 'machine-variants', role: 'group', 'aria-label': 'Automaton variant' },
+        props.variants.map(v => button(v.label, () => emit('variant', v.value), { 'aria-pressed': props.variant === v.value,
+          class: ['quiet-button', props.variant === v.value && 'fa-tool-active'] }))) : null,
       h('div', { class: ['fl-workspace', !showTools.value && 'fl-no-left', !showTests.value && 'fl-no-right'] }, [
         showTools.value ? h('aside', { class: 'fl-sidebar fl-left', tabindex: 0, 'aria-label': 'Graph tools' }, [
           h('section', { class: 'fl-card fa-panel' }, [

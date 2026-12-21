@@ -8,10 +8,12 @@ import { useGraphHistory } from '../shared/use-history.ts';
 import { examples } from './examples.ts';
 import { addState, alphabetOf, completeWithSink, freePoint, graphIssues, missingTransitions, moveState, removeState,
   renameTransition, setTransition, targetOf, traceWord } from './machine.ts';
-import { emptyFiniteAutomata, exportFiniteAutomata, finiteAutomataIsEmpty, importFiniteAutomata, MAX_STATES, MAX_WORD,
-  validSymbol, type FiniteAutomataModel, type Point } from './model.ts';
+import { automataModes, emptyFiniteAutomata, exportFiniteAutomata, finiteAutomataIsEmpty, importFiniteAutomata, MAX_STATES, MAX_WORD,
+  validSymbol, type AutomataModel, type FiniteAutomataModel, type Point } from './model.ts';
+import { TransitionGraph } from '../transition-graph/transition-graph.ts';
 import '../shared/workspace.css';
 import '../shared/graph-editor.css';
+import '../shared/machine-workspace.css';
 
 const input = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
 const tools: { id: GraphTool; label: string }[] = [
@@ -21,10 +23,15 @@ const tools: { id: GraphTool; label: string }[] = [
   { id: 'transition', label: 'Add transition' },
 ];
 
-export const FiniteAutomata = defineComponent({
-  name: 'FiniteAutomata',
-  props: { model: { type: Object as PropType<FiniteAutomataModel>, required: true } },
-  setup(props) {
+export const FiniteAutomataEditor = defineComponent({
+  name: 'FiniteAutomataEditor',
+  props: {
+    model: { type: Object as PropType<FiniteAutomataModel>, required: true },
+    variant: { type: String, default: '' },
+    variants: { type: Array as PropType<readonly { value: string; label: string }[]>, default: () => [] },
+  },
+  emits: { variant: (_value: string) => true },
+  setup(props, { emit }) {
     const tool = ref<GraphTool>('select');
     const selection = ref<GraphSelection | null>(null);
     const source = ref<string | null>(null);
@@ -242,6 +249,9 @@ export const FiniteAutomata = defineComponent({
       h('div', { class: 'visually-hidden', role: 'status' }, error.value ? '' : message.value),
       h('input', { type: 'file', ref: fileInput, accept: '.json,application/json', hidden: true,
         onChange: (event: Event) => { void importFile(event); } }),
+      props.variants.length ? h('div', { class: 'machine-variants', role: 'group', 'aria-label': 'Automaton variant' },
+        props.variants.map(v => button(v.label, () => emit('variant', v.value), { 'aria-pressed': props.variant === v.value,
+          class: ['quiet-button', props.variant === v.value && 'fa-tool-active'] }))) : null,
       h('div', { class: ['fl-workspace', !showTools.value && 'fl-no-left', !showTests.value && 'fl-no-right'] }, [
         showTools.value ? h('aside', { class: 'fl-sidebar fl-left', tabindex: 0, 'aria-label': 'Graph tools' }, [
           h('section', { class: 'fl-card fa-panel' }, [
@@ -338,5 +348,24 @@ export const FiniteAutomata = defineComponent({
             button('Locate', () => { selection.value = { kind: 'state', id: edge.from }; locate.value = { id: edge.from, token: Date.now() }; dialog.value = null; }),
           ]))) : h('ul', issues.value.map(issue => h('li', issue))) ] }) : null,
     ]);
+  },
+});
+
+const automataVariants = [
+  { value: 'fa', label: 'FA (deterministic)' },
+  { value: 'tg', label: 'TG (nondeterministic)' },
+] as const;
+
+export const FiniteAutomata = defineComponent({
+  name: 'FiniteAutomata',
+  props: { model: { type: Object as PropType<AutomataModel>, required: true } },
+  setup(props) {
+    const onVariant = (value: string) => {
+      const next = automataModes.find(mode => mode === value);
+      if (next) props.model.mode = next;
+    };
+    return () => props.model.mode === 'tg'
+      ? h(TransitionGraph, { model: props.model.variants.tg, variant: props.model.mode, variants: automataVariants, onVariant })
+      : h(FiniteAutomataEditor, { model: props.model.variants.fa, variant: props.model.mode, variants: automataVariants, onVariant });
   },
 });

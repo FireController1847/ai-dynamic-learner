@@ -5,9 +5,7 @@ import type { PushdownModel, MachineDraft } from './tools/formal-languages/share
 
 import type { ContextFreeGrammarModel } from './tools/formal-languages/context-free-grammar/model.ts';
 
-import type { TransitionGraphModel } from './tools/formal-languages/transition-graph/model.ts';
-
-import type { FiniteAutomataModel } from './tools/formal-languages/finite-automata/model.ts';
+import type { AutomataModel } from './tools/formal-languages/finite-automata/model.ts';
 
 import type { RegularExpressionModel } from './tools/formal-languages/regular-expression/model.ts';
 
@@ -25,7 +23,6 @@ const PushdownAutomata = lazyComponent(() => import(/* webpackChunkName: "featur
 const TuringMachine = lazyComponent(() => import(/* webpackChunkName: "feature-turing-machine" */ './tools/formal-languages/turing-machine/turing-machine.ts').then(module => module.TuringMachine));
 const PostMachine = lazyComponent(() => import(/* webpackChunkName: "feature-post-machine" */ './tools/formal-languages/post-machine/post-machine.ts').then(module => module.PostMachine));
 const ContextFreeGrammar = lazyComponent(() => import(/* webpackChunkName: "feature-context-free-grammar" */ './tools/formal-languages/context-free-grammar/context-free-grammar.ts').then(module => module.ContextFreeGrammar));
-const TransitionGraph = lazyComponent(() => import(/* webpackChunkName: "feature-transition-graph" */ './tools/formal-languages/transition-graph/transition-graph.ts').then(module => module.TransitionGraph));
 const FiniteAutomata = lazyComponent(() => import(/* webpackChunkName: "feature-finite-automata" */ './tools/formal-languages/finite-automata/finite-automata.ts').then(module => module.FiniteAutomata));
 const RegularExpression = lazyComponent(() => import(/* webpackChunkName: "feature-regular-expression" */ './tools/formal-languages/regular-expression/regular-expression.ts').then(module => module.RegularExpression));
 const PeriodicTable = lazyComponent(() => import(/* webpackChunkName: "feature-periodic-table" */ './tools/chemistry/periodic-table/periodic-table.ts').then(module => module.PeriodicTable));
@@ -45,8 +42,7 @@ export interface FeatureModels {
   'turing-machine': MachineDraft;
   'post-machine': MachineDraft;
   'context-free-grammar': ContextFreeGrammarModel;
-  'transition-graph': TransitionGraphModel;
-  'finite-automata': FiniteAutomataModel;
+  'finite-automata': AutomataModel;
   'regular-expression': RegularExpressionModel;
   'guide': GuideModel;
   'knowledge-check': KnowledgeCheckModel;
@@ -64,7 +60,6 @@ const renderers: Record<FeatureId, (definition: FeatureDefinition, models: Featu
   'turing-machine': (definition, models) => h(TuringMachine, { key: definition.id, model: models['turing-machine'] }),
   'post-machine': (definition, models) => h(PostMachine, { key: definition.id, model: models['post-machine'] }),
   'context-free-grammar': (definition, models) => h(ContextFreeGrammar, { key: definition.id, model: models['context-free-grammar'] }),
-  'transition-graph': (definition, models) => h(TransitionGraph, { key: definition.id, model: models['transition-graph'] }),
   'finite-automata': (definition, models) => h(FiniteAutomata, { key: definition.id, model: models['finite-automata'] }),
   'regular-expression': (definition, models) => h(RegularExpression, { key: definition.id, model: models['regular-expression'] }),
   'periodic-table': (definition) => h(PeriodicTable, { key: definition.id }),
@@ -91,7 +86,6 @@ const routeComponents = {
   'turing-machine': TuringMachine,
   'post-machine': PostMachine,
   'context-free-grammar': ContextFreeGrammar,
-  'transition-graph': TransitionGraph,
   'finite-automata': FiniteAutomata,
   'regular-expression': RegularExpression,
   'periodic-table': PeriodicTable,

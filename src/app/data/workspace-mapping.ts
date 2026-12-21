@@ -221,6 +221,8 @@ export async function hydrateWorkspace(store: Pick<IndexedDataStore, 'all'> & Pa
     const state = featureState.get(app);
     if (state !== undefined) featureModels[app] = state;
   }
+  const legacyTg = featureState.get('transition-graph');
+  if (legacyTg !== undefined) featureModels['transition-graph'] = legacyTg;
 
   const groups = getRows('libraryNodes');
   for (const app of LIBRARY_APPS) {

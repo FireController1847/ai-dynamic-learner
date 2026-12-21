@@ -1,7 +1,7 @@
 // Shared by the browser registry and webpack build; keep this data browser-neutral.
 import type { PageMetadataOverrides } from '../core/metadata.ts';
 
-export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'transition-graph' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine' | 'periodic-table' | 'atomic-editor';
+export type FeatureId = 'calculator' | 'notebook' | 'todo-list' | 'solve-it-grid' | 'index-cards' | 'word-search' | 'crossword' | 'guide' | 'knowledge-check' | 'regular-expression' | 'finite-automata' | 'context-free-grammar' | 'pushdown-automata' | 'turing-machine' | 'post-machine' | 'periodic-table' | 'atomic-editor';
 export type FeatureGroup = 'tools' | 'work' | 'study' | 'master';
 export const featureGroups: readonly { id: FeatureGroup; label: string }[] = [
   { id: 'tools', label: 'Tools' },
@@ -60,13 +60,7 @@ const featureEntries: readonly Omit<FeatureDefinition, 'path'>[] = [
     id: 'finite-automata', label: 'Finite Automata', icon: 'finite-automata',
     group: 'tools', homeFolder: 'formal-languages', version: '1.3.0',
     image: 'assets/app-icons/webp/finite-automata.webp',
-    description: 'Draw deterministic finite automata, inspect transitions, and trace words through states.',
-  },
-  {
-    id: 'transition-graph', label: 'Transition Graph', icon: 'transition-graph',
-    group: 'tools', homeFolder: 'formal-languages', version: '1.3.0',
-    image: 'assets/app-icons/webp/transition-graph.webp',
-    description: 'Draw nondeterministic word-labeled graphs and explore accepting paths.',
+    description: 'Draw deterministic finite automata and nondeterministic transition graphs, inspect transitions, and trace words through states.',
   },
   {
     id: 'context-free-grammar', label: 'Context-Free Grammar', icon: 'context-free-grammar',
@@ -241,6 +235,7 @@ export const legacyFeatureRoutes: Readonly<Record<string, string>> = {
   '/study-guide/': '/guide/',
   '/knowledge-check/': '/review/',
   '/knowledge-set/': '/review/',
+  '/formal-languages/transition-graph/': '/formal-languages/finite-automata/',
 };
 
 export function canonicalFeatureRoute(path: string): string {

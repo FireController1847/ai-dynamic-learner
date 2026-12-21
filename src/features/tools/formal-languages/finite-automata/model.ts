@@ -2,13 +2,44 @@ import { isRecord } from '../../../../core/validation.ts';
 import { isValidId } from '../../../../core/ids.ts';
 
 import { MAX_STATES, MAX_SYMBOLS, MAX_WORD, WIDTH, HEIGHT, validSymbol, hasOnly, coord, type State, type Transition } from '../shared/graph-model.ts';
+import { emptyTransitionGraph, transitionGraphIsEmpty, validateTransitionGraph, type TransitionGraphModel } from '../transition-graph/model.ts';
 export * from '../shared/graph-model.ts';
+
+export const automataModes = ['fa', 'tg'] as const;
+export type AutomataMode = typeof automataModes[number];
 
 export interface FiniteAutomataModel {
   states: State[];
   start: string | null;
   transitions: Transition[];
   word: string;
+}
+
+export interface AutomataModel {
+  mode: AutomataMode;
+  variants: {
+    fa: FiniteAutomataModel;
+    tg: TransitionGraphModel;
+  };
+}
+
+export function emptyAutomata(): AutomataModel {
+  return { mode: 'fa', variants: { fa: emptyFiniteAutomata(), tg: emptyTransitionGraph() } };
+}
+export function automataIsEmpty(value: unknown): boolean {
+  if (isRecord(value) && Object.hasOwn(value, 'variants')) {
+    return isRecord(value.variants) && finiteAutomataIsEmpty(value.variants.fa) && transitionGraphIsEmpty(value.variants.tg);
+  }
+  return finiteAutomataIsEmpty(value);
+}
+export function validateAutomata(value: unknown): asserts value is AutomataModel {
+  if (!isRecord(value) || !hasOnly(value, ['mode', 'variants']) ||
+      !automataModes.includes(value.mode as AutomataMode) ||
+      !isRecord(value.variants) || !hasOnly(value.variants, ['fa', 'tg'])) {
+    throw new Error('Invalid Finite Automata workspace.');
+  }
+  validateFiniteAutomata(value.variants.fa);
+  validateTransitionGraph(value.variants.tg);
 }
 export function emptyFiniteAutomata(): FiniteAutomataModel {
   return { states: [], start: null, transitions: [], word: '' };

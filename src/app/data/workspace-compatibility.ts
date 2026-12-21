@@ -41,8 +41,18 @@ export interface WorkspaceCompatibility {
   readOnly: boolean;
 }
 
+const LEGACY_FEATURE_STATE_APPS = new Set<string>(['transition-graph']);
+
+function isLegacyAutomataRow(store: DataStoreName, row: IndexedRow): boolean {
+  return store === 'featureState' && (
+    row.app === 'transition-graph' ||
+    (row.app === 'finite-automata' && !Object.hasOwn(row, 'variants'))
+  );
+}
+
 /** Owner of an ordinary row, or null for non-feature metadata. */
 export function rowOwner(store: DataStoreName, row: IndexedRow): string | null {
+  if (store === 'featureState' && row.app === 'transition-graph') return 'finite-automata';
   if (store === 'featureState' || store === 'libraryNodes' || store === 'collections' ||
       store === 'statisticsApps' || store === 'statisticsEntries') {
     return typeof row.app === 'string' ? row.app.split(':')[0]! : null;
@@ -51,7 +61,10 @@ export function rowOwner(store: DataStoreName, row: IndexedRow): string | null {
 }
 
 export function rowIsUnknown(store: DataStoreName, row: IndexedRow): boolean {
-  if (store === 'featureState' || store === 'libraryNodes') {
+  if (store === 'featureState') {
+    return typeof row.app === 'string' && !knownFeatures.has(row.app) && !LEGACY_FEATURE_STATE_APPS.has(row.app);
+  }
+  if (store === 'libraryNodes') {
     return typeof row.app === 'string' && !knownFeatures.has(row.app);
   }
   if (store === 'collections') {
@@ -143,7 +156,7 @@ export async function compatibleWorkspace(raw: ReadonlyMap<DataStoreName, Indexe
     for (const [store, rows] of raw) {
       if (!WORKSPACE_RECORD_STORES.includes(store)) continue;
       for (const row of rows) {
-        if (rowIsUnknown(store, row)) continue;
+        if (rowIsUnknown(store, row) || isLegacyAutomataRow(store, row)) continue;
         try {
           const saved = writable.get(store + '|' + JSON.stringify(dataPrimaryKey(store, row)));
           if (!saved || Object.keys(row).some(key => key !== 'revision' && !Object.hasOwn(saved, key))) {

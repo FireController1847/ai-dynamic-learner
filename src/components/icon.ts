@@ -7,7 +7,6 @@ const paths: Record<string, string> = {
   'turing-machine': 'M1 8h22v8H1zM8 8v8m8-8v8M12 1v5m-3-3 3 3 3-3',
   'post-machine': 'M2 8h20v8H2zM8 8v8m8-8v8M2 3h18m-3-3 3 3-3 3',
   'context-free-grammar': 'M12 3v5M5 13V8h14v5M2 13h6v6H2zM16 13h6v6h-6zM9 1h6v5H9z',
-  'transition-graph': 'M7 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM19 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM13 15a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM8 9l3 6m-4-2 4 2 1-4m6-2-3 6m4-2-4 2-1-4',
   'finite-automata': 'M9 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM23 17a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM21 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 8l7 5m-4 0 4 0-1-4',
   'regular-expression': 'M4 19h4M6 19V5M6 5h8M12 5v6m-3-4h6m-5 6 4 4m0-4-4 4M18 13v8m-4-4h8',
   folder: 'M3 5h6l2 2h10v13H3Z',
